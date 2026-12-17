@@ -1,910 +1,116 @@
 <!DOCTYPE html>
-<!--
-  สื่อการสอนโต้ตอบสด (100% Offline): จำลอง Firewall Filter Rules & เกมจับผิด Phishing URL (สัปดาห์ที่ 15)
-  วิชา 21900-1005 เครือข่ายคอมพิวเตอร์ (ปวช.1)
-  ผู้จัดทำ: คุณ ชนกันต์ แสงขัติย์ — สาขาวิชาเทคโนโลยีสารสนเทศ วิทยาลัยเทคโนโลยีโปลิเทคนิคลานนา เชียงใหม่
--->
-<html lang="th">
+<html lang="th" data-theme="light">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>สื่อโต้ตอบสด ปวช.1 — จำลอง Firewall Filter Rules • จับผิด Phishing • สุ่มเลขที่</title>
-<style>
-  :root {
-    --bg: #0f172a; --panel: #1e293b; --panel-2: #0b1220; --line: #334155;
-    --teal: #14b8a6; --teal-b: #5eead4; --amber: #f59e0b; --amber-b: #fbbf24;
-    --blue: #3b82f6; --coral: #f43f5e; --coral-b: #fb7185;
-    --violet: #8b5cf6; --emerald: #10b981; --em-b: #6ee7b7;
-    --text: #f8fafc; --muted: #94a3b8;
-  }
-  * { box-sizing: border-box; font-family: 'Prompt', 'Leelawadee UI', 'Tahoma', sans-serif; }
-  body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
-
-  header {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 14px 30px; background: rgba(30,41,59,0.95);
-    border-bottom: 1px solid var(--line); flex-wrap: wrap; gap: 12px;
-    position: sticky; top: 0; z-index: 20;
-  }
-  .brand { font-size: 20px; font-weight: 700; color: var(--teal-b); letter-spacing: 0.2px; }
-  .tabs { display: flex; gap: 10px; flex-wrap: wrap; }
-  .tab {
-    background: transparent; color: var(--muted); border: 1px solid var(--line);
-    padding: 10px 20px; border-radius: 999px; font-size: 16px; font-weight: 600;
-    cursor: pointer; transition: 0.2s;
-  }
-  .tab:hover { border-color: var(--teal-b); color: #fff; }
-  .tab.active { background: var(--teal); color: #042f2e; border-color: var(--teal); font-weight: 700; }
-
-  main { flex: 1; padding: 22px 30px 36px; max-width: 1360px; width: 100%; margin: 0 auto; }
-  .view { display: none; }
-  .view.active { display: block; animation: fadeIn 0.22s ease; }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-
-  /* Common Buttons & Inputs */
-  .btn {
-    padding: 10px 18px; border-radius: 12px; border: none;
-    font-size: 15.5px; font-weight: 700; cursor: pointer; transition: 0.15s;
-    display: inline-flex; align-items: center; gap: 6px;
-  }
-  .btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
-  .btn:active { transform: translateY(0); }
-  .btn-teal { background: var(--teal); color: #042f2e; }
-  .btn-emerald { background: var(--emerald); color: #022c22; }
-  .btn-amber { background: var(--amber); color: #1e293b; }
-  .btn-blue { background: var(--blue); color: #fff; }
-  .btn-coral { background: var(--coral); color: #fff; }
-  .btn-violet { background: var(--violet); color: #fff; }
-  .btn-ghost { background: var(--panel); color: #cbd5e1; border: 1px solid var(--line); }
-  .btn-sm { padding: 7px 13px; font-size: 14px; border-radius: 10px; }
-  .btn-xs { padding: 4px 9px; font-size: 13px; border-radius: 8px; }
-  .mono { font-family: 'Consolas', monospace; }
-
-  input[type="text"], input[type="number"], select {
-    background: var(--bg); color: #fff; border: 2px solid var(--line);
-    border-radius: 10px; padding: 8px 12px; font-size: 16px; outline: none;
-  }
-  input:focus, select:focus { border-color: var(--teal-b); }
-
-  /* ================= TAB 1: FIREWALL PLAYGROUND ================= */
-  .fw-layout { display: grid; grid-template-columns: 1.35fr 1fr; gap: 22px; align-items: start; }
-  @media (max-width: 1020px) { .fw-layout { grid-template-columns: 1fr; } }
-
-  .card {
-    background: var(--panel); border: 1px solid var(--line);
-    border-radius: 20px; padding: 20px 22px;
-  }
-  .card-title {
-    font-size: 20px; font-weight: 700; margin: 0 0 14px 0;
-    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
-  }
-  .preset-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
-
-  /* Rules Table */
-  .rule-list { display: flex; flex-direction: column; gap: 10px; }
-  .rule-row {
-    display: grid; grid-template-columns: 44px 1fr 125px 115px 96px;
-    gap: 10px; align-items: center;
-    background: var(--bg); border: 2px solid var(--line); border-radius: 14px;
-    padding: 10px 14px; transition: 0.2s;
-  }
-  .rule-row.matched-allow {
-    border-color: var(--emerald); background: rgba(16,185,129,0.16);
-    box-shadow: 0 0 0 3px rgba(16,185,129,0.28);
-  }
-  .rule-row.matched-block {
-    border-color: var(--coral); background: rgba(244,63,94,0.16);
-    box-shadow: 0 0 0 3px rgba(244,63,94,0.28);
-  }
-  .rule-num {
-    width: 34px; height: 34px; border-radius: 10px; background: var(--panel);
-    border: 1px solid var(--line); display: flex; align-items: center; justify-content: center;
-    font-weight: 800; font-family: 'Consolas', monospace; color: var(--amber-b); font-size: 16px;
-  }
-  .rule-name { font-weight: 700; font-size: 16.5px; color: #f8fafc; }
-  .rule-sub { font-size: 13.5px; color: var(--muted); }
-  .port-pill {
-    font-family: 'Consolas', monospace; font-size: 14.5px; font-weight: 700;
-    background: #172554; color: #93c5fd; border: 1px solid #3b82f6;
-    padding: 5px 10px; border-radius: 999px; text-align: center;
-  }
-  .toggle-act {
-    width: 100%; padding: 8px 10px; border-radius: 10px; border: none;
-    font-weight: 800; font-size: 14.5px; cursor: pointer; transition: 0.15s;
-    font-family: 'Consolas', monospace;
-  }
-  .toggle-act.allow { background: var(--emerald); color: #022c22; box-shadow: 0 4px 14px rgba(16,185,129,0.35); }
-  .toggle-act.block { background: var(--coral); color: #fff; box-shadow: 0 4px 14px rgba(244,63,94,0.35); }
-  .rule-ops { display: flex; gap: 4px; justify-content: flex-end; }
-
-  .default-rule {
-    margin-top: 10px; padding: 10px 14px; border-radius: 12px;
-    border: 1px dashed var(--muted); background: rgba(15,23,42,0.55);
-    display: flex; justify-content: space-between; align-items: center;
-    font-size: 14.5px; color: var(--muted);
-  }
-  .default-rule strong { color: var(--coral-b); }
-
-  /* Add Custom Rule Form */
-  .add-rule-box {
-    margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line);
-    display: grid; grid-template-columns: 1.5fr 0.9fr 0.85fr 0.95fr auto; gap: 8px; align-items: center;
-  }
-  @media (max-width: 720px) { .add-rule-box { grid-template-columns: 1fr 1fr; } }
-
-  /* Packet Launcher & Live Stage */
-  .pkt-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-  .pkt-chip {
-    padding: 9px 14px; border-radius: 12px; background: var(--bg);
-    border: 2px solid var(--line); color: #e2e8f0; font-size: 15px; font-weight: 700;
-    cursor: pointer; transition: 0.15s;
-  }
-  .pkt-chip:hover { border-color: var(--teal-b); }
-  .pkt-chip.selected { background: rgba(20,184,166,0.22); border-color: var(--teal-b); color: var(--teal-b); }
-
-  .custom-pkt-row {
-    display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
-    margin-bottom: 16px; padding: 10px 12px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line);
-  }
-
-  .fire-btn {
-    width: 100%; padding: 16px; font-size: 20px; border-radius: 16px;
-    background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff;
-    border: none; font-weight: 800; cursor: pointer;
-    box-shadow: 0 10px 26px rgba(245,158,11,0.35); transition: 0.18s;
-  }
-  .fire-btn:hover { filter: brightness(1.08); transform: translateY(-2px); }
-
-  /* Animated Visual Pipeline */
-  .stage-box {
-    margin-top: 16px; padding: 18px; border-radius: 16px;
-    background: var(--panel-2); border: 2px solid var(--line);
-    text-align: center; min-height: 175px; display: flex; flex-direction: column; justify-content: center; gap: 10px;
-    transition: 0.25s;
-  }
-  .stage-box.ok {
-    border-color: var(--emerald); background: rgba(6,78,59,0.55);
-    box-shadow: 0 0 28px rgba(16,185,129,0.28);
-  }
-  .stage-box.blocked {
-    border-color: var(--coral); background: rgba(76,5,25,0.65);
-    box-shadow: 0 0 28px rgba(244,63,94,0.3);
-  }
-  .stage-flow {
-    display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap;
-    font-family: 'Consolas', monospace; font-size: 16px; font-weight: 700;
-  }
-  .flow-node {
-    padding: 7px 13px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line);
-  }
-  .verdict-big { font-size: 28px; font-weight: 800; line-height: 1.2; }
-  .verdict-sub { font-size: 16px; color: #e2e8f0; }
-
-  /* Packet Log */
-  .log-wrap { margin-top: 18px; }
-  .log-list {
-    max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px;
-    background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px;
-  }
-  .log-item {
-    display: flex; justify-content: space-between; align-items: center; gap: 10px;
-    padding: 7px 10px; border-radius: 8px; background: rgba(30,41,59,0.75);
-    font-size: 14px; font-family: 'Consolas', monospace;
-  }
-  .badge-ok { background: #064e3b; color: #6ee7b7; padding: 3px 9px; border-radius: 999px; font-weight: 700; }
-  .badge-no { background: #4c0519; color: #fda4af; padding: 3px 9px; border-radius: 999px; font-weight: 700; }
-
-  /* ================= TAB 2: PHISHING GAME ================= */
-  .phish-top {
-    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
-    margin-bottom: 18px;
-  }
-  .case-dots { display: flex; gap: 8px; }
-  .case-dot {
-    width: 44px; height: 44px; border-radius: 12px; border: 2px solid var(--line);
-    background: var(--panel); color: #cbd5e1; font-size: 18px; font-weight: 800;
-    cursor: pointer; transition: 0.15s; font-family: 'Consolas', monospace;
-  }
-  .case-dot.active { border-color: var(--amber-b); background: var(--amber); color: #0f172a; }
-  .case-dot.done-ok { border-color: var(--emerald); background: #064e3b; color: #6ee7b7; }
-  .case-dot.done-no { border-color: var(--coral); background: #4c0519; color: #fda4af; }
-
-  .browser-mock {
-    background: var(--panel); border: 2px solid var(--line); border-radius: 22px;
-    overflow: hidden; margin-bottom: 20px; box-shadow: 0 14px 36px rgba(0,0,0,0.3);
-  }
-  .browser-bar {
-    background: #0b1220; padding: 14px 20px; display: flex; align-items: center; gap: 14px;
-    border-bottom: 1px solid var(--line);
-  }
-  .dots-mac { display: flex; gap: 7px; }
-  .dots-mac span { width: 13px; height: 13px; border-radius: 50%; display: inline-block; }
-  .url-box {
-    flex: 1; background: #1e293b; border: 2px solid #475569; border-radius: 999px;
-    padding: 12px 22px; font-family: 'Consolas', monospace; font-size: 24px; font-weight: 700;
-    color: #f8fafc; word-break: break-all; display: flex; align-items: center; gap: 10px;
-  }
-  .url-hl-bad { background: var(--coral); color: #fff; padding: 2px 8px; border-radius: 8px; }
-  .url-hl-good { background: var(--emerald); color: #022c22; padding: 2px 8px; border-radius: 8px; }
-  .browser-body { padding: 24px 28px; }
-  .sms-context {
-    font-size: 20px; color: #e2e8f0; background: rgba(15,23,42,0.65);
-    border-left: 5px solid var(--amber-b); padding: 16px 20px; border-radius: 12px; line-height: 1.5;
-  }
-
-  .vote-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; }
-  .vote-btn {
-    padding: 22px; border-radius: 18px; font-size: 24px; font-weight: 800; cursor: pointer;
-    border: 3px solid transparent; transition: 0.18s;
-  }
-  .vote-safe { background: #064e3b; color: #6ee7b7; border-color: var(--emerald); }
-  .vote-safe:hover { background: var(--emerald); color: #022c22; transform: translateY(-2px); }
-  .vote-fake { background: #4c0519; color: #fda4af; border-color: var(--coral); }
-  .vote-fake:hover { background: var(--coral); color: #fff; transform: translateY(-2px); }
-
-  .explain-box {
-    display: none; padding: 22px 26px; border-radius: 18px; font-size: 19.5px; line-height: 1.55;
-    margin-bottom: 16px;
-  }
-  .explain-box.show { display: block; animation: fadeIn 0.25s ease; }
-  .explain-box.win { background: rgba(6,78,59,0.7); border: 2px solid var(--emerald); color: #ecfdf5; }
-  .explain-box.lose { background: rgba(76,5,25,0.75); border: 2px solid var(--coral); color: #fff1f2; }
-
-  /* ================= TAB 3: PICKER & TIMER ================= */
-  .picker-wrap { display: grid; grid-template-columns: 1.15fr 1fr; gap: 26px; align-items: stretch; }
-  @media (max-width: 900px) { .picker-wrap { grid-template-columns: 1fr; } }
-  .panel-box {
-    background: var(--panel); border: 1px solid var(--line); border-radius: 24px;
-    padding: 30px; text-align: center; display: flex; flex-direction: column; justify-content: space-between;
-  }
-  .wheel-num { font-size: 132px; font-weight: 800; color: var(--amber-b); line-height: 1.05; margin: 14px 0; font-family: 'Consolas', monospace; }
-  .timer-num { font-size: 124px; font-weight: 800; color: var(--teal-b); line-height: 1.05; margin: 14px 0; font-family: 'Consolas', monospace; }
-  .timer-num.danger { color: var(--coral-b); animation: pulse 0.7s infinite; }
-  @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
-  .called-list { margin-top: 14px; font-size: 15px; color: var(--muted); min-height: 26px; }
-</style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>สัปดาห์ที่ 15: จำลอง Firewall Filter Rules &amp; Phishing URL | 21900-1005 เครือข่ายคอมพิวเตอร์</title>
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230F766E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='2' width='6' height='6' rx='1'/%3E%3Crect x='2' y='16' width='6' height='6' rx='1'/%3E%3Crect x='16' y='16' width='6' height='6' rx='1'/%3E%3Cpath d='M12 8v4M5 16v-2a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v2'/%3E%3C/svg%3E"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="../assets/css/tokens.css" />
+  <link rel="stylesheet" href="../assets/css/app.css" />
+  <script defer src="../assets/js/icons.js"></script>
+  <script defer src="../assets/js/labs/w15-firewall-phishing-lab.js"></script>
 </head>
 <body>
-<header>
-  <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
-    <a href="../index.html" style="text-decoration:none;color:#cbd5e1;background:#0f172a;border:1px solid #334155;padding:7px 14px;border-radius:999px;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px;">← หน้าหลัก</a>
-    <div class="brand">⚡ สื่อโต้ตอบสด ปวช.1 • จำลอง Firewall Filter Rules</div>
-  </div>
-  <div class="tabs">
-    <button class="tab active" onclick="showTab('fw', this)">1. จำลองกฎ Firewall (สด!)</button>
-    <button class="tab" onclick="showTab('phish', this)">2. เกมจับผิด Phishing URL (5 เคส)</button>
-    <button class="tab" onclick="showTab('pick', this)">3. สุ่มเลขที่ & จับเวลา 15/30 วิ</button>
-  </div>
-</header>
+  <a href="#lab-main" class="skip-link">ข้ามไปยังเนื้อหาหลัก</a>
 
-<main>
-  <!-- ==================== TAB 1: LIVE FIREWALL RULE PLAYGROUND ==================== -->
-  <section id="fw" class="view active">
-    <div class="fw-layout">
-      <!-- LEFT: RULES TABLE -->
-      <div class="card">
-        <div class="card-title">
-          <span>🛡️ ตารางกฎคัดกรองแพ็กเก็ต (Inbound Filter Rules — อ่านจากบนลงล่าง!)</span>
-          <span style="font-size:14px;color:var(--amber-b);font-weight:600;">คลิกปุ่ม ALLOW / BLOCK หรือย้ายลำดับ ▲▼ ได้สดๆ!</span>
-        </div>
-
-        <div class="preset-bar">
-          <button class="btn btn-teal btn-sm" onclick="loadPreset('lab9')">📋 ชุดมาตรฐาน Lab 9</button>
-          <button class="btn btn-amber btn-sm" onclick="loadPreset('topdown')">⚠️ โจทย์กับดัก: Block All บนสุด!</button>
-          <button class="btn btn-coral btn-sm" onclick="loadPreset('open')">🔓 โหมดเปิดทุกพอร์ต (เสี่ยง)</button>
-        </div>
-
-        <div class="rule-list" id="ruleList"></div>
-
-        <div class="default-rule">
-          <span>กฎข้อสุดท้ายอัตโนมัติ (Implicit Default Policy) : แพ็กเก็ตที่ไม่ตรงกฎใดเลย</span>
-          <strong>🛑 BLOCK (Default Deny)</strong>
-        </div>
-
-        <!-- ADD CUSTOM RULE -->
-        <div class="add-rule-box">
-          <input type="text" id="newRuleName" placeholder="ชื่อกฎ เช่น RDP Remote">
-          <select id="newRuleProto">
-            <option value="TCP">TCP</option>
-            <option value="UDP">UDP</option>
-            <option value="ICMP">ICMP</option>
-            <option value="ANY">ANY</option>
-          </select>
-          <input type="text" id="newRulePort" placeholder="Port / ANY" value="3389">
-          <select id="newRuleAction">
-            <option value="BLOCK">BLOCK</option>
-            <option value="ALLOW">ALLOW</option>
-          </select>
-          <button class="btn btn-blue btn-sm" onclick="addCustomRule()">+ เพิ่มกฎ</button>
-        </div>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="../index.html#/home" class="brand-link" aria-label="กลับหน้าหลักรายวิชา 21900-1005">
+        <span class="brand-mark" id="brand-mark-icon"></span>
+        <span class="brand-text">
+          <span class="brand-code">21900-1005 • สัปดาห์ที่ 15</span>
+          <span class="brand-title">Firewall &amp; Phishing</span>
+        </span>
+      </a>
+      <nav class="topbar-nav" aria-label="เมนูหลัก">
+        <a href="../index.html#/home" class="nav-link">หน้าหลักอีเลิร์นนิง</a>
+        <a href="../index.html#/roadmap" class="nav-link">แผน 17 สัปดาห์</a>
+        <a href="../index.html#/unit/w15/slides" class="nav-link">สไลด์ ส.15</a>
+        <a href="../index.html#/unit/w15/study" class="nav-link">ใบงาน ส.15</a>
+      </nav>
+      <div class="topbar-actions">
+        <a href="../index.html#/home" class="btn btn-ghost btn-sm">หน้าหลัก</a>
+        <button type="button" class="btn btn-ghost btn-sm" data-theme-toggle aria-pressed="false" aria-label="สลับโหมดสีหน้าจอ">โหมดมืด</button>
       </div>
+    </div>
+  </header>
 
-      <!-- RIGHT: PACKET CANNON + LIVE RESULT + LOG -->
-      <div class="card">
-        <div class="card-title">
-          <span>🚀 เครื่องยิงแพ็กเก็ตทดสอบ (Packet Simulator)</span>
-          <button class="btn btn-violet btn-sm" onclick="fireAllMain()">⚡ ยิงรัว 5 พอร์ตหลัก!</button>
-        </div>
-
-        <div style="font-size:14.5px;color:var(--muted);margin-bottom:8px;">เลือกแพ็กเก็ตที่จะยิงเข้าด่าน Firewall :</div>
-        <div class="pkt-chips" id="pktChips">
-          <button class="pkt-chip selected" onclick="selectPkt('HTTPS Web', 'TCP', '443', this)">HTTPS :443</button>
-          <button class="pkt-chip" onclick="selectPkt('HTTP Web', 'TCP', '80', this)">HTTP :80</button>
-          <button class="pkt-chip" onclick="selectPkt('Telnet Remote', 'TCP', '23', this)">Telnet :23</button>
-          <button class="pkt-chip" onclick="selectPkt('SSH Admin', 'TCP', '22', this)">SSH :22</button>
-          <button class="pkt-chip" onclick="selectPkt('ICMP Ping', 'ICMP', 'ANY', this)">ICMP Ping</button>
-          <button class="pkt-chip" onclick="selectPkt('RDP Remote', 'TCP', '3389', this)">RDP :3389</button>
-        </div>
-
-        <div class="custom-pkt-row">
-          <span style="font-size:14px;color:var(--muted);">หรือกำหนดพอร์ตเอง:</span>
-          <select id="testProto" style="padding:6px 8px;font-size:15px;">
-            <option value="TCP">TCP</option>
-            <option value="UDP">UDP</option>
-            <option value="ICMP">ICMP</option>
-          </select>
-          <input type="text" id="testPort" value="443" style="width:92px;padding:6px 8px;text-align:center;" class="mono">
-          <input type="text" id="testLabel" value="HTTPS Web" style="flex:1;min-width:120px;padding:6px 10px;font-size:15px;">
-        </div>
-
-        <button class="fire-btn" onclick="fireCurrentPacket()">🚀 ยิงแพ็กเก็ตทดสอบเข้า Firewall!</button>
-
-        <!-- ANIMATED VERDICT STAGE -->
-        <div class="stage-box" id="stageBox">
-          <div style="color:var(--muted);font-size:17px;">กดปุ่ม "🚀 ยิงแพ็กเก็ตทดสอบ!" เพื่อดูการทำงานแบบบนลงล่าง (Top-Down)</div>
-        </div>
-
-        <!-- LIVE PACKET LOG -->
-        <div class="log-wrap">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <span style="font-size:15px;font-weight:700;color:#cbd5e1;">📜 บันทึกแพ็กเก็ตสด (Live Security Event Log)</span>
-            <button class="btn btn-ghost btn-xs" onclick="clearLogs()">ล้าง Log</button>
+  <main id="lab-main" class="app-main" tabindex="-1">
+    <div class="container">
+      <section class="workspace-header" style="margin-bottom: var(--space-200);">
+        <div class="workspace-title-row">
+          <div>
+            <span class="badge badge-demo">หน่วยที่ 5 • สัปดาห์ที่ 15</span>
+            <h1 style="margin-top: 8px; font-size: var(--text-2xl);">ห้องปฏิบัติการจำลอง: Top-Down Firewall Rules &amp; Phishing URL Forensics</h1>
+            <p style="color: var(--ink-muted); font-size: var(--text-sm); margin-top: 4px;">
+              ทดลองเรียงลำดับกฎ Firewall แบบอ่านจากบนลงล่าง ยิงแพ็กเก็ตทดสอบพอร์ต 23 / 80 / 443 และฝึกจับผิดลิงก์หลอกลวง 5 เคสจริง
+            </p>
           </div>
-          <div class="log-list" id="logList">
-            <div style="color:var(--muted);font-size:14px;text-align:center;padding:12px;">ยังไม่มีประวัติการยิงแพ็กเก็ต</div>
-          </div>
+          <a href="../index.html#/unit/w15/lab" class="btn btn-secondary btn-sm">เปิดในห้องเรียน 3 เสาหลัก</a>
+        </div>
+      </section>
+
+      <aside class="review-bridge" data-testid="lab-review-bridge" aria-label="ทางลัดทบทวนสไลด์และใบงาน">
+        <div class="review-bridge-copy">
+          <span id="bridge-icon"></span>
+          <span>ยังไม่เข้าใจเนื้อหาหรือคำนวณไม่ถูก? เปิดสไลด์บทเรียน หรืออ่านใบเนื้อหา/ทำใบงานทบทวนได้เลย</span>
+        </div>
+        <div class="review-bridge-actions">
+          <a href="../index.html#/unit/w15/slides" class="btn btn-primary btn-sm" data-testid="jump-to-slides">เปิดสไลด์บทเรียน</a>
+          <a href="../index.html#/unit/w15/study" class="btn btn-secondary btn-sm" data-testid="jump-to-study">อ่านใบเนื้อหา &amp; ทำใบงาน</a>
+        </div>
+      </aside>
+
+      <div id="lab-root" data-testid="lab-container"></div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <div class="footer-title">สื่อการสอนอีเลิร์นนิง รายวิชา 21900-1005 เครือข่ายคอมพิวเตอร์ (Demo v2.0)</div>
+        <div class="footer-meta">
+          ผู้พัฒนาและเจ้าของผลงาน: <strong>คุณ ชนกันต์ แสงขัติย์</strong> (Chanakan) — สาขาวิชาเทคโนโลยีสารสนเทศ วิทยาลัยเทคโนโลยีโปลิเทคนิคลานนา เชียงใหม่
         </div>
       </div>
-    </div>
-  </section>
-
-  <!-- ==================== TAB 2: PHISHING URL DETECTOR GAME ==================== -->
-  <section id="phish" class="view">
-    <div class="phish-top">
-      <div>
-        <h2 style="margin:0;font-size:26px;color:var(--amber-b);">🎣 เกมจับผิด Phishing URL — 5 เคสจริง!</h2>
-        <div style="color:var(--muted);font-size:15.5px;margin-top:4px;">ให้นักเรียนโหวตว่าลิงก์นี้ "ปลอดภัย" หรือ "ลิงก์ปลอม" ก่อนกดเฉลย!</div>
-      </div>
-      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
-        <div style="font-size:18px;font-weight:700;color:var(--em-b);" id="phishScore">คะแนนห้อง: 0 / 5</div>
-        <div class="case-dots" id="caseDots"></div>
-        <button class="btn btn-ghost btn-sm" onclick="resetPhishGame()">เริ่มเกมใหม่</button>
+      <div class="footer-links">
+        <a href="../index.html#/home">หน้าหลัก</a>
+        <a href="../index.html#/unit/w15/slides">สไลด์ ส.15</a>
+        <a href="../index.html#/unit/w15/study">ใบงาน ส.15</a>
       </div>
     </div>
+  </footer>
 
-    <div class="browser-mock">
-      <div class="browser-bar">
-        <div class="dots-mac">
-          <span style="background:#ef4444;"></span>
-          <span style="background:#f59e0b;"></span>
-          <span style="background:#10b981;"></span>
-        </div>
-        <div class="url-box" id="phishUrlBar"></div>
-      </div>
-      <div class="browser-body">
-        <div style="font-size:14.5px;color:var(--teal-b);font-weight:700;margin-bottom:8px;" id="phishCaseTag"></div>
-        <div class="sms-context" id="phishContext"></div>
-      </div>
-    </div>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (!window.NetLab) return;
+      window.NetLab.initTheme();
 
-    <div class="vote-row">
-      <button class="vote-btn vote-safe" onclick="answerPhish(false)">✅ ปลอดภัย (เว็บจริง 100%)</button>
-      <button class="vote-btn vote-fake" onclick="answerPhish(true)">🚨 ลิงก์ปลอม (Phishing!)</button>
-    </div>
+      var brandMark = document.getElementById('brand-mark-icon');
+      if (brandMark && window.NetLab.icons) brandMark.innerHTML = window.NetLab.icons.svg('shield', 'nl-icon');
 
-    <div class="explain-box" id="phishExplain"></div>
+      var bridgeIcon = document.getElementById('bridge-icon');
+      if (bridgeIcon && window.NetLab.icons) bridgeIcon.innerHTML = window.NetLab.icons.svg('book', 'nl-icon');
 
-    <div style="display:flex;justify-content:space-between;align-items:center;">
-      <button class="btn btn-ghost" onclick="stepPhish(-1)">◀ เคสก่อนหน้า</button>
-      <button class="btn btn-amber" onclick="revealPhishOnly()">🔍 เฉลย & ไฮไลต์โดเมนหลักทันที</button>
-      <button class="btn btn-teal" onclick="stepPhish(1)">เคสถัดไป ▶</button>
-    </div>
-  </section>
+      var toggleBtn = document.querySelector('[data-theme-toggle]');
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', function () { window.NetLab.toggleTheme(); });
+      }
 
-  <!-- ==================== TAB 3: STUDENT PICKER + COUNTDOWN ==================== -->
-  <section id="pick" class="view">
-    <div class="picker-wrap">
-      <!-- STUDENT PICKER -->
-      <div class="panel-box">
-        <div>
-          <h2 style="margin:0;color:var(--amber-b);font-size:26px;">🎲 สุ่มเลขที่นักเรียนตอบคำถาม</h2>
-          <div style="margin-top:14px;display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;">
-            <span style="color:var(--muted);">ตั้งแต่เลขที่</span>
-            <input type="number" id="minNo" value="1" min="1" max="100" style="width:76px;text-align:center;" class="mono">
-            <span style="color:var(--muted);">ถึง</span>
-            <input type="number" id="maxNo" value="40" min="1" max="100" style="width:76px;text-align:center;" class="mono">
-          </div>
-        </div>
-        <div class="wheel-num" id="pickedNum">--</div>
-        <div>
-          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-            <button class="btn btn-amber" style="font-size:20px;padding:14px 32px;" onclick="rollStudent()">🎯 กดสุ่มเลขที่!</button>
-            <button class="btn btn-ghost" onclick="resetCalled()">ล้างรายชื่อที่สุ่มแล้ว</button>
-          </div>
-          <div class="called-list" id="calledList">ยังไม่ได้สุ่มเลขที่ (ระบบจะไม่สุ่มซ้ำจนกว่าจะกดล้าง)</div>
-        </div>
-      </div>
-
-      <!-- COUNTDOWN TIMER -->
-      <div class="panel-box">
-        <div>
-          <h2 style="margin:0;color:var(--teal-b);font-size:26px;">⏱️ จับเวลาตอบคำถามสด</h2>
-          <div style="margin-top:14px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-            <button class="btn btn-blue btn-sm" onclick="setTimer(15)">15 วินาที</button>
-            <button class="btn btn-teal btn-sm" onclick="setTimer(30)">30 วินาที</button>
-            <button class="btn btn-violet btn-sm" onclick="setTimer(60)">60 วินาที</button>
-          </div>
-        </div>
-        <div class="timer-num" id="timerDisplay">30</div>
-        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-          <button class="btn btn-emerald" style="font-size:19px;padding:12px 28px;" id="timerStartBtn" onclick="toggleTimer()">▶ เริ่มจับเวลา</button>
-          <button class="btn btn-ghost" onclick="resetTimer()">↺ รีเซ็ต</button>
-        </div>
-      </div>
-    </div>
-  </section>
-</main>
-
-<script>
-// ==================== NAVIGATION ====================
-function showTab(id, btn) {
-  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-  if (btn) btn.classList.add('active');
-}
-
-// ==================== WEB AUDIO BEEP (100% OFFLINE) ====================
-function playTone(freq, durMs, type) {
-  try {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = type || 'sine';
-    osc.frequency.value = freq;
-    gain.gain.setValueAtTime(0.14, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + durMs / 1000);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start();
-    osc.stop(ctx.currentTime + durMs / 1000);
-  } catch (e) {}
-}
-
-// ==================== TAB 1: FIREWALL PLAYGROUND ====================
-let rules = [];
-let matchedRuleIndex = -1;
-let matchedResult = '';
-let logs = [];
-
-const PRESETS = {
-  lab9: [
-    { name: 'HTTPS Web Server', proto: 'TCP', port: '443', action: 'ALLOW' },
-    { name: 'HTTP Web Traffic', proto: 'TCP', port: '80', action: 'ALLOW' },
-    { name: 'Telnet Remote (เสี่ยง!)', proto: 'TCP', port: '23', action: 'BLOCK' },
-    { name: 'SSH Admin Remote', proto: 'TCP', port: '22', action: 'BLOCK' },
-    { name: 'ICMP Ping Echo', proto: 'ICMP', port: 'ANY', action: 'ALLOW' }
-  ],
-  topdown: [
-    { name: 'BLOCK ALL TRAFFIC (กับดักบนสุด!)', proto: 'ANY', port: 'ANY', action: 'BLOCK' },
-    { name: 'HTTPS Web Server', proto: 'TCP', port: '443', action: 'ALLOW' },
-    { name: 'HTTP Web Traffic', proto: 'TCP', port: '80', action: 'ALLOW' },
-    { name: 'ICMP Ping Echo', proto: 'ICMP', port: 'ANY', action: 'ALLOW' }
-  ],
-  open: [
-    { name: 'HTTPS Web Server', proto: 'TCP', port: '443', action: 'ALLOW' },
-    { name: 'HTTP Web Traffic', proto: 'TCP', port: '80', action: 'ALLOW' },
-    { name: 'Telnet Remote', proto: 'TCP', port: '23', action: 'ALLOW' },
-    { name: 'SSH Admin', proto: 'TCP', port: '22', action: 'ALLOW' },
-    { name: 'RDP Remote Desktop', proto: 'TCP', port: '3389', action: 'ALLOW' }
-  ]
-};
-
-function loadPreset(key) {
-  rules = PRESETS[key].map(r => Object.assign({}, r));
-  matchedRuleIndex = -1;
-  matchedResult = '';
-  renderRules();
-}
-
-function renderRules() {
-  const list = document.getElementById('ruleList');
-  list.innerHTML = '';
-  rules.forEach((r, idx) => {
-    const row = document.createElement('div');
-    row.className = 'rule-row';
-    if (idx === matchedRuleIndex) {
-      row.classList.add(matchedResult === 'ALLOW' ? 'matched-allow' : 'matched-block');
-    }
-    const portText = r.proto === 'ICMP' ? 'ICMP' : (r.proto === 'ANY' ? 'ANY' : (r.proto + ' :' + r.port));
-    row.innerHTML =
-      '<div class="rule-num">#' + (idx + 1) + '</div>' +
-      '<div><div class="rule-name">' + escapeHtml(r.name) + '</div>' +
-      '<div class="rule-sub">ลำดับตรวจข้อที่ ' + (idx + 1) + '</div></div>' +
-      '<div class="port-pill">' + escapeHtml(portText) + '</div>' +
-      '<button class="toggle-act ' + (r.action === 'ALLOW' ? 'allow' : 'block') + '" onclick="toggleRuleAction(' + idx + ')">' +
-        (r.action === 'ALLOW' ? '✓ ALLOW' : '✕ BLOCK') + '</button>' +
-      '<div class="rule-ops">' +
-        '<button class="btn btn-ghost btn-xs" title="เลื่อนขึ้น" onclick="moveRule(' + idx + ',-1)">▲</button>' +
-        '<button class="btn btn-ghost btn-xs" title="เลื่อนลง" onclick="moveRule(' + idx + ',1)">▼</button>' +
-        '<button class="btn btn-ghost btn-xs" title="ลบกฎ" onclick="deleteRule(' + idx + ')">✕</button>' +
-      '</div>';
-    list.appendChild(row);
-  });
-}
-
-function escapeHtml(str) {
-  return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
-
-function toggleRuleAction(idx) {
-  rules[idx].action = rules[idx].action === 'ALLOW' ? 'BLOCK' : 'ALLOW';
-  matchedRuleIndex = -1;
-  renderRules();
-}
-
-function moveRule(idx, delta) {
-  const ni = idx + delta;
-  if (ni < 0 || ni >= rules.length) return;
-  const tmp = rules[idx];
-  rules[idx] = rules[ni];
-  rules[ni] = tmp;
-  matchedRuleIndex = -1;
-  renderRules();
-}
-
-function deleteRule(idx) {
-  rules.splice(idx, 1);
-  matchedRuleIndex = -1;
-  renderRules();
-}
-
-function addCustomRule() {
-  const name = document.getElementById('newRuleName').value.trim() || 'Custom Port Rule';
-  const proto = document.getElementById('newRuleProto').value;
-  let port = document.getElementById('newRulePort').value.trim().toUpperCase() || 'ANY';
-  if (proto === 'ICMP' || proto === 'ANY') port = 'ANY';
-  const action = document.getElementById('newRuleAction').value;
-  rules.push({ name, proto, port, action });
-  document.getElementById('newRuleName').value = '';
-  matchedRuleIndex = -1;
-  renderRules();
-}
-
-function selectPkt(label, proto, port, btn) {
-  document.querySelectorAll('.pkt-chip').forEach(c => c.classList.remove('selected'));
-  if (btn) btn.classList.add('selected');
-  document.getElementById('testLabel').value = label;
-  document.getElementById('testProto').value = proto;
-  document.getElementById('testPort').value = port;
-}
-
-function evaluatePacket(label, proto, port) {
-  const pNorm = String(port).trim().toUpperCase();
-  for (let i = 0; i < rules.length; i++) {
-    const r = rules[i];
-    const protoMatch = r.proto === 'ANY' || r.proto === proto;
-    const portMatch = r.port === 'ANY' || proto === 'ICMP' || r.port === pNorm;
-    if (protoMatch && portMatch) {
-      return { action: r.action, ruleIdx: i, ruleName: r.name, isDefault: false };
-    }
-  }
-  return { action: 'BLOCK', ruleIdx: -1, ruleName: 'Implicit Default Deny (ไม่ตรงกฎใดเลย)', isDefault: true };
-}
-
-function fireCurrentPacket() {
-  const label = document.getElementById('testLabel').value.trim() || 'Custom Packet';
-  const proto = document.getElementById('testProto').value;
-  const port = proto === 'ICMP' ? 'ANY' : (document.getElementById('testPort').value.trim() || '80');
-  runSinglePacket(label, proto, port, true);
-}
-
-function runSinglePacket(label, proto, port, playSound) {
-  const res = evaluatePacket(label, proto, port);
-  matchedRuleIndex = res.ruleIdx;
-  matchedResult = res.action;
-  renderRules();
-
-  const stage = document.getElementById('stageBox');
-  stage.className = 'stage-box ' + (res.action === 'ALLOW' ? 'ok' : 'blocked');
-  const pktDesc = proto === 'ICMP' ? 'ICMP Ping' : (proto + ' Port ' + port);
-  const matchInfo = res.isDefault
-    ? 'ไม่ตรงกฎใดเลย → โดนกฎ Default Deny ข้อสุดท้าย!'
-    : ('ตรงเงื่อนไขกฎข้อ #' + (res.ruleIdx + 1) + ' (' + res.ruleName + ') จึงตัดสินทันที!');
-
-  if (res.action === 'ALLOW') {
-    stage.innerHTML =
-      '<div class="stage-flow">' +
-        '<span class="flow-node">📦 ' + escapeHtml(label) + ' (' + escapeHtml(pktDesc) + ')</span>' +
-        '<span>➔</span><span class="flow-node">🛡️ Firewall</span><span>➔</span>' +
-        '<span class="flow-node" style="border-color:#10b981;color:#6ee7b7;">💻 เข้า LAN สำเร็จ!</span>' +
-      '</div>' +
-      '<div class="verdict-big" style="color:#6ee7b7;">✅ ALLOWED — ผ่านด่านได้!</div>' +
-      '<div class="verdict-sub">' + escapeHtml(matchInfo) + '</div>';
-    if (playSound) playTone(660, 180, 'triangle');
-  } else {
-    stage.innerHTML =
-      '<div class="stage-flow">' +
-        '<span class="flow-node">📦 ' + escapeHtml(label) + ' (' + escapeHtml(pktDesc) + ')</span>' +
-        '<span>➔</span><span class="flow-node" style="border-color:#f43f5e;color:#fda4af;">🛑 สกัดกั้น!</span>' +
-      '</div>' +
-      '<div class="verdict-big" style="color:#fb7185;">🛑 BLOCKED — ถูกบล็อกทันที!</div>' +
-      '<div class="verdict-sub">' + escapeHtml(matchInfo) + '</div>';
-    if (playSound) playTone(210, 240, 'sawtooth');
-  }
-
-  const now = new Date();
-  const ts = now.toTimeString().slice(0, 8);
-  logs.unshift({
-    ts, label, pktDesc,
-    ruleStr: res.isDefault ? 'Default Deny' : ('Rule #' + (res.ruleIdx + 1)),
-    action: res.action
-  });
-  if (logs.length > 25) logs.pop();
-  renderLogs();
-}
-
-function fireAllMain() {
-  const batch = [
-    ['HTTPS Web', 'TCP', '443'],
-    ['HTTP Web', 'TCP', '80'],
-    ['Telnet Remote', 'TCP', '23'],
-    ['SSH Admin', 'TCP', '22'],
-    ['ICMP Ping', 'ICMP', 'ANY']
-  ];
-  batch.forEach((item, i) => {
-    setTimeout(() => runSinglePacket(item[0], item[1], item[2], i === batch.length - 1), i * 320);
-  });
-}
-
-function renderLogs() {
-  const wrap = document.getElementById('logList');
-  if (logs.length === 0) {
-    wrap.innerHTML = '<div style="color:var(--muted);font-size:14px;text-align:center;padding:12px;">ยังไม่มีประวัติการยิงแพ็กเก็ต</div>';
-    return;
-  }
-  wrap.innerHTML = logs.map(l =>
-    '<div class="log-item">' +
-      '<span style="color:var(--muted);">[' + l.ts + ']</span>' +
-      '<span style="flex:1;color:#f8fafc;">' + escapeHtml(l.label) + ' (' + escapeHtml(l.pktDesc) + ')</span>' +
-      '<span style="color:#fbbf24;">' + escapeHtml(l.ruleStr) + '</span>' +
-      '<span class="' + (l.action === 'ALLOW' ? 'badge-ok' : 'badge-no') + '">' +
-        (l.action === 'ALLOW' ? 'ALLOWED' : 'BLOCKED') + '</span>' +
-    '</div>'
-  ).join('');
-}
-
-function clearLogs() {
-  logs = [];
-  renderLogs();
-}
-
-// ==================== TAB 2: PHISHING URL GAME (5 REAL CASES) ====================
-const PHISH_CASES = [
-  {
-    tag: 'เคสที่ 1 / 5  •  SMS แจ้งเตือนบัญชีธนาคารถูกระงับ',
-    context: 'SMS จาก "K-Alert": บัญชีของท่านถูกระงับชั่วคราว กรุณายืนยันรหัส OTP ภายใน 15 นาที ที่ลิงก์ด้านบน',
-    prefix: '🔒 https://',
-    domain: 'kbank-verify-login.xyz',
-    suffix: '/th/otp-confirm',
-    isFake: true,
-    explain: '🚨 ลิงก์ปลอม (Phishing)! แม้จะมีรูปแม่กุญแจ HTTPS แต่โดเมนหลักหน้าเครื่องหมาย / คือ "kbank-verify-login.xyz" ซึ่งเป็นนามสกุลราคาถูก .xyz ไม่ใช่เว็บจริงของธนาคาร (kasikornbank.com)!'
-  },
-  {
-    tag: 'เคสที่ 2 / 5  •  หน้าเว็บธนาคารกสิกรไทยทางการ',
-    context: 'ต้องการตรวจสอบโปรโมชั่นบัตรเดบิตผ่านเบราว์เซอร์โดยพิมพ์ชื่อเว็บไซต์ทางการด้วยตนเอง',
-    prefix: '🔒 https://www.',
-    domain: 'kasikornbank.com',
-    suffix: '/th/personal',
-    isFake: false,
-    explain: '✅ ปลอดภัย (เว็บจริง 100%)! โดเมนหลักหน้าเครื่องหมาย / คือ "kasikornbank.com" ตรงกับชื่อองค์กรจริง ไม่มีคำหลอกหรือนามสกุลแปลกปลอม'
-  },
-  {
-    tag: 'เคสที่ 3 / 5  •  SMS แจ้งพัสดุตกค้างให้โอนค่าธรรมเนียม 25 บาท',
-    context: 'SMS จาก "ThaiPost-Delivery": พัสดุหมายเลข TH8821 ที่อยู่ไม่ครบถ้วน กรุณากดยืนยันและชำระค่าส่งซ้ำ 25 บาท',
-    prefix: '🔒 https://',
-    domain: 'thaipost-parcel-fee.com',
-    suffix: '/track?id=TH8821',
-    isFake: true,
-    explain: '🚨 ลิงก์ปลอม (Phishing)! เว็บไปรษณีย์ไทยจริงคือ thailandpost.co.th ไม่ใช่ "thaipost-parcel-fee.com" และไปรษณีย์ไม่มีนโยบายส่ง SMS เก็บค่าส่งเพิ่มผ่านลิงก์!'
-  },
-  {
-    tag: 'เคสที่ 4 / 5  •  หน้าลงชื่อเข้าใช้ Google Account เพื่อส่งใบงานที่ 5',
-    context: 'เข้า Google Drive เพื่ออัปโหลดใบงานวิชาเครือข่ายคอมพิวเตอร์ ระบบพาไปหน้า Login ด้านบน',
-    prefix: '🔒 https://accounts.',
-    domain: 'google.com',
-    suffix: '/signin/v2',
-    isFake: false,
-    explain: '✅ ปลอดภัย (เว็บจริง 100%)! accounts เป็น Subdomain ที่ถูกต้องภายใต้โดเมนหลัก "google.com" (ดูคำก่อนเครื่องหมาย / ตัวแรกเสมอ)'
-  },
-  {
-    tag: 'เคสที่ 5 / 5  •  ลิงก์เช็กเกรดเฉลี่ยที่แชร์ต่อกันในกลุ่มแชต',
-    context: 'ข้อความในแชต: "ด่วน! เกรดเทอม 2 ออกแล้ว รีบกรอกรหัสนักศึกษา + รหัสผ่านเช็กเกรดก่อนระบบปิด!"',
-    prefix: '🔒 https://lanna-poly-ac-th.',
-    domain: 'free-login.net',
-    suffix: '/grade',
-    isFake: true,
-    explain: '🚨 ลิงก์ปลอม (Phishing ตัวแสบ)! แฮกเกอร์เอาคำว่า lanna-poly-ac-th ไปหลอกไว้เป็น Subdomain ด้านหน้า แต่โดเมนจริงที่คุมเว็บนี้คือ "free-login.net" เพื่อขโมยรหัสผ่านนักเรียน!'
-  }
-];
-
-let phishIdx = 0;
-let phishResults = [null, null, null, null, null]; // null | true (correct) | false (wrong)
-let phishRevealed = [false, false, false, false, false];
-
-function renderPhish() {
-  const c = PHISH_CASES[phishIdx];
-  const rev = phishRevealed[phishIdx];
-
-  document.getElementById('phishCaseTag').textContent = c.tag;
-  document.getElementById('phishContext').textContent = c.context;
-
-  const urlBar = document.getElementById('phishUrlBar');
-  if (!rev) {
-    urlBar.textContent = c.prefix + c.domain + c.suffix;
-  } else {
-    const hlClass = c.isFake ? 'url-hl-bad' : 'url-hl-good';
-    urlBar.innerHTML =
-      '<span>' + escapeHtml(c.prefix) + '</span>' +
-      '<span class="' + hlClass + '">' + escapeHtml(c.domain) + '</span>' +
-      '<span>' + escapeHtml(c.suffix) + '</span>';
-  }
-
-  const exp = document.getElementById('phishExplain');
-  if (rev) {
-    exp.textContent = c.explain;
-    exp.className = 'explain-box show ' + (c.isFake ? 'lose' : 'win');
-  } else {
-    exp.className = 'explain-box';
-  }
-
-  // Score & dots
-  const score = phishResults.filter(x => x === true).length;
-  document.getElementById('phishScore').textContent = 'คะแนนห้อง: ' + score + ' / ' + PHISH_CASES.length;
-
-  const dots = document.getElementById('caseDots');
-  dots.innerHTML = '';
-  PHISH_CASES.forEach((_, i) => {
-    const b = document.createElement('button');
-    b.className = 'case-dot' +
-      (i === phishIdx ? ' active' : '') +
-      (phishResults[i] === true ? ' done-ok' : (phishResults[i] === false ? ' done-no' : ''));
-    b.textContent = String(i + 1);
-    b.onclick = () => { phishIdx = i; renderPhish(); };
-    dots.appendChild(b);
-  });
-}
-
-function answerPhish(guessIsFake) {
-  const c = PHISH_CASES[phishIdx];
-  const correct = guessIsFake === c.isFake;
-  phishResults[phishIdx] = correct;
-  phishRevealed[phishIdx] = true;
-  playTone(correct ? 740 : 220, correct ? 200 : 260, correct ? 'triangle' : 'sawtooth');
-  renderPhish();
-}
-
-function revealPhishOnly() {
-  phishRevealed[phishIdx] = true;
-  renderPhish();
-}
-
-function stepPhish(delta) {
-  phishIdx = (phishIdx + delta + PHISH_CASES.length) % PHISH_CASES.length;
-  renderPhish();
-}
-
-function resetPhishGame() {
-  phishIdx = 0;
-  phishResults = [null, null, null, null, null];
-  phishRevealed = [false, false, false, false, false];
-  renderPhish();
-}
-
-// ==================== TAB 3: STUDENT PICKER & TIMER ====================
-let calledSet = [];
-let rolling = false;
-
-function rollStudent() {
-  if (rolling) return;
-  const minN = Math.max(1, parseInt(document.getElementById('minNo').value, 10) || 1);
-  const maxN = Math.max(minN, parseInt(document.getElementById('maxNo').value, 10) || 40);
-  const pool = [];
-  for (let i = minN; i <= maxN; i++) {
-    if (!calledSet.includes(i)) pool.push(i);
-  }
-  if (pool.length === 0) {
-    alert('สุ่มครบทุกเลขที่แล้ว! กดปุ่ม "ล้างรายชื่อที่สุ่มแล้ว" เพื่อเริ่มรอบใหม่');
-    return;
-  }
-  rolling = true;
-  const out = document.getElementById('pickedNum');
-  let ticks = 0;
-  const iv = setInterval(() => {
-    out.textContent = String(pool[Math.floor(Math.random() * pool.length)]).padStart(2, '0');
-    ticks++;
-    if (ticks >= 16) {
-      clearInterval(iv);
-      const winner = pool[Math.floor(Math.random() * pool.length)];
-      calledSet.push(winner);
-      out.textContent = String(winner).padStart(2, '0');
-      document.getElementById('calledList').textContent = 'สุ่มไปแล้ว (' + calledSet.length + ' คน) : เลขที่ ' + calledSet.join(', ');
-      playTone(880, 220, 'triangle');
-      rolling = false;
-    }
-  }, 55);
-}
-
-function resetCalled() {
-  calledSet = [];
-  document.getElementById('pickedNum').textContent = '--';
-  document.getElementById('calledList').textContent = 'ล้างรายชื่อแล้ว พร้อมสุ่มรอบใหม่!';
-}
-
-let timerBase = 30;
-let timerLeft = 30;
-let timerIv = null;
-
-function updateTimerUI() {
-  const el = document.getElementById('timerDisplay');
-  el.textContent = String(timerLeft);
-  if (timerLeft <= 5 && timerLeft > 0) el.classList.add('danger');
-  else if (timerLeft === 0) el.classList.add('danger');
-  else el.classList.remove('danger');
-}
-
-function setTimer(sec) {
-  stopTimer();
-  timerBase = sec;
-  timerLeft = sec;
-  updateTimerUI();
-}
-
-function stopTimer() {
-  if (timerIv) { clearInterval(timerIv); timerIv = null; }
-  document.getElementById('timerStartBtn').textContent = '▶ เริ่มจับเวลา';
-}
-
-function toggleTimer() {
-  if (timerIv) {
-    stopTimer();
-    return;
-  }
-  if (timerLeft <= 0) timerLeft = timerBase;
-  document.getElementById('timerStartBtn').textContent = '⏸ หยุดชั่วคราว';
-  timerIv = setInterval(() => {
-    timerLeft--;
-    updateTimerUI();
-    if (timerLeft <= 3 && timerLeft > 0) playTone(520, 90, 'sine');
-    if (timerLeft <= 0) {
-      stopTimer();
-      playTone(260, 420, 'sawtooth');
-    }
-  }, 1000);
-}
-
-function resetTimer() {
-  stopTimer();
-  timerLeft = timerBase;
-  updateTimerUI();
-}
-
-// ==================== INIT ====================
-loadPreset('lab9');
-renderPhish();
-updateTimerUI();
-</script>
+      var root = document.getElementById('lab-root');
+      var ctrl = new AbortController();
+      if (root && window.NetLab.labs && window.NetLab.labs.w15) {
+        window.NetLab.labs.w15.mount(root, { signal: ctrl.signal });
+      }
+      window.addEventListener('pagehide', function () { ctrl.abort(); }, { once: true });
+    });
+  </script>
 </body>
 </html>

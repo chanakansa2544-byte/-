@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<!-- saved from url=(0621)file:///H:/My%20Drive/%E0%B8%9D%E0%B8%B6%E0%B8%81%E0%B8%AA%E0%B8%AD%E0%B8%99%E0%B9%82%E0%B8%9B%E0%B8%A5%E0%B8%B4/%E0%B9%80%E0%B8%97%E0%B8%AD%E0%B8%A1%202/21900-1005%20%E0%B9%80%E0%B8%84%E0%B8%A3%E0%B8%B7%E0%B8%AD%E0%B8%82%E0%B9%88%E0%B8%B2%E0%B8%A2%E0%B8%84%E0%B8%AD%E0%B8%A1%E0%B8%9E%E0%B8%B4%E0%B8%A7%E0%B9%80%E0%B8%95%E0%B8%AD%E0%B8%A3%E0%B9%8C/%E0%B8%AA%E0%B9%84%E0%B8%A5%E0%B8%94%E0%B9%8C%E0%B8%AA%E0%B8%AD%E0%B8%99/%E0%B8%AA%E0%B8%B7%E0%B9%88%E0%B8%AD%E0%B9%82%E0%B8%95%E0%B9%89%E0%B8%95%E0%B8%AD%E0%B8%9A_HTML/%E0%B8%88%E0%B8%B3%E0%B8%A5%E0%B8%AD%E0%B8%87_DHCP_DORA_%E0%B9%81%E0%B8%A5%E0%B8%B0_DNS_%E0%B8%AA13.html -->
+<html lang="th"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>สื่อโต้ตอบสด ปวช.1 • จำลอง DHCP &amp; DNS</title>
+<style>
+  :root {
+    --bg: #0f172a; --panel: #1e293b; --panel2: #162033; --line: #334155;
+    --teal: #14b8a6; --teal-b: #5eead4; --amber: #f59e0b; --amber-b: #fbbf24;
+    --blue: #3b82f6; --coral: #f43f5e; --violet: #8b5cf6; --emerald: #10b981;
+    --text: #f8fafc; --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; font-family: 'Prompt', 'Leelawadee UI', 'Tahoma', sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 14px 32px; background: rgba(30,41,59,0.95); border-bottom: 1px solid var(--line); flex-wrap: wrap; gap: 12px; }
+  .brand { font-size: 20px; font-weight: 700; color: var(--teal-b); letter-spacing: 0.2px; }
+  .tabs { display: flex; gap: 10px; flex-wrap: wrap; }
+  .tab { background: transparent; color: var(--muted); border: 1px solid var(--line); padding: 10px 22px; border-radius: 999px; font-size: 16px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+  .tab.active { background: var(--teal); color: #042f2e; border-color: var(--teal); }
+  main { flex: 1; padding: 22px 34px; max-width: 1360px; width: 100%; margin: 0 auto; }
+  .view { display: none; }
+  .view.active { display: block; animation: fadeIn 0.22s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 18px 22px; margin-bottom: 18px; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .between { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+
+  .btn { padding: 10px 18px; border-radius: 12px; border: none; font-size: 15.5px; font-weight: 700; cursor: pointer; transition: 0.15s; }
+  .btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+  .btn-teal { background: var(--teal); color: #042f2e; }
+  .btn-amber { background: var(--amber); color: #0f172a; }
+  .btn-blue { background: var(--blue); color: #fff; }
+  .btn-coral { background: var(--coral); color: #fff; }
+  .btn-emerald { background: var(--emerald); color: #042f2e; }
+  .btn-ghost { background: var(--panel2); color: #cbd5e1; border: 1px solid var(--line); }
+  .btn-sm { padding: 6px 13px; font-size: 13.5px; border-radius: 999px; }
+
+  input, select { background: #0f172a; color: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 8px 12px; font-size: 16px; font-weight: 600; outline: none; transition: 0.15s; }
+  input.mono, select.mono { font-family: 'Consolas', monospace; color: var(--teal-b); }
+  input:focus, select:focus { border-color: var(--teal-b); box-shadow: 0 0 0 3px rgba(94,234,212,0.18); }
+  label.fld { display: flex; flex-direction: column; gap: 5px; font-size: 13.5px; color: var(--muted); font-weight: 600; }
+
+  /* TAB 1: DHCP DORA */
+  .dora-pills { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+  .dora-pill { background: var(--panel2); border: 2px solid var(--line); border-radius: 14px; padding: 12px 14px; text-align: center; transition: 0.25s; opacity: 0.55; }
+  .dora-pill.active { opacity: 1; transform: translateY(-3px); box-shadow: 0 10px 24px rgba(0,0,0,0.35); }
+  .dora-pill.done { opacity: 0.92; border-color: var(--emerald); }
+  .dora-pill .ltr { font-size: 28px; font-weight: 800; font-family: 'Consolas', monospace; }
+  .dora-pill .nm { font-size: 15px; font-weight: 700; margin-top: 2px; }
+  .dora-pill .sub { font-size: 13px; color: var(--muted); }
+
+  .stage-arena { display: grid; grid-template-columns: 270px 1fr 270px; gap: 18px; align-items: center; background: #0b1220; border: 2px solid var(--line); border-radius: 18px; padding: 24px; margin-bottom: 18px; min-height: 230px; position: relative; }
+  .node-box { background: var(--panel); border: 2px solid var(--blue); border-radius: 16px; padding: 18px; text-align: center; transition: 0.25s; }
+  .node-box.server { border-color: var(--teal); }
+  .node-box.offline { border-color: var(--coral); opacity: 0.6; }
+  .node-title { font-size: 20px; font-weight: 800; color: #fff; }
+  .node-ip { font-family: 'Consolas', monospace; font-size: 18px; font-weight: 700; color: var(--teal-b); margin-top: 8px; background: #0f172a; padding: 6px 10px; border-radius: 8px; }
+  .node-meta { font-size: 13.5px; color: var(--muted); margin-top: 8px; line-height: 1.5; }
+
+  .wire-lane { position: relative; height: 155px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+  .wire-track { width: 100%; height: 6px; background: var(--line); border-radius: 99px; position: relative; overflow: visible; }
+  .packet-fly { position: absolute; top: -24px; left: 50%; transform: translateX(-50%); padding: 9px 18px; border-radius: 999px; font-size: 16px; font-weight: 800; white-space: nowrap; box-shadow: 0 8px 22px rgba(0,0,0,0.45); transition: left 0.55s cubic-bezier(.22,.61,.36,1), background 0.25s; }
+  .packet-fly.pos-left { left: 18%; }
+  .packet-fly.pos-mid { left: 50%; }
+  .packet-fly.pos-right { left: 82%; }
+  .wire-msg { margin-top: 40px; font-size: 17.5px; font-weight: 600; color: #e2e8f0; text-align: center; min-height: 48px; }
+  .wire-detail { font-family: 'Consolas', monospace; font-size: 14.5px; color: var(--amber-b); margin-top: 4px; text-align: center; }
+
+  .tbl-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 15.5px; }
+  th { background: #0b1220; color: var(--teal-b); text-align: left; padding: 11px 14px; border-bottom: 2px solid var(--line); }
+  td { padding: 10px 14px; border-bottom: 1px solid rgba(51,65,85,0.65); }
+  tr:hover td { background: rgba(51,65,85,0.28); }
+  .mono-cell { font-family: 'Consolas', monospace; font-weight: 700; color: #fbbf24; }
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; }
+  .b-ok { background: rgba(16,185,129,0.2); color: #6ee7b7; border: 1px solid #10b981; }
+  .b-warn { background: rgba(244,63,94,0.2); color: #fda4af; border: 1px solid #f43f5e; }
+  .b-rec { background: rgba(59,130,246,0.2); color: #93c5fd; border: 1px solid #3b82f6; font-family: 'Consolas', monospace; }
+
+  /* TAB 2: DNS LOOKUP */
+  .dns-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; }
+  .dns-hops { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: 10px; align-items: center; background: #0b1220; border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+  .hop-box { background: var(--panel); border: 2px solid var(--line); border-radius: 12px; padding: 12px; text-align: center; transition: 0.25s; }
+  .hop-box.lit { border-color: var(--emerald); box-shadow: 0 0 18px rgba(16,185,129,0.3); }
+  .hop-arrow { font-size: 22px; color: var(--muted); font-weight: 800; }
+  .hop-arrow.lit { color: var(--amber-b); }
+
+  .term { background: #090e1a; border: 2px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .term-bar { background: #1e293b; padding: 9px 16px; font-size: 14px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+  .dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+  .term-body { padding: 16px 18px; font-family: 'Consolas', monospace; font-size: 15.5px; line-height: 1.65; color: #e2e8f0; min-height: 230px; white-space: pre-wrap; }
+
+  /* TAB 3: PICKER + TIMER */
+  .picker-wrap { display: grid; grid-template-columns: 1.2fr 1fr; gap: 26px; align-items: stretch; }
+  .panel-box { background: var(--panel); border: 1px solid var(--line); border-radius: 24px; padding: 32px; text-align: center; display: flex; flex-direction: column; justify-content: space-between; }
+  .wheel-num { font-size: 120px; font-weight: 800; color: var(--amber-b); line-height: 1.05; margin: 16px 0; font-family: 'Consolas', monospace; }
+  .timer-num { font-size: 118px; font-weight: 800; color: var(--teal-b); line-height: 1.05; margin: 16px 0; font-family: 'Consolas', monospace; }
+  .timer-num.danger { color: #fb7185; }
+  .called-list { margin-top: 14px; font-size: 15px; color: var(--muted); min-height: 24px; }
+
+  @media (max-width: 980px) {
+    .stage-arena, .dns-grid, .picker-wrap { grid-template-columns: 1fr; }
+    .dora-pills { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+    <a href="../index.html" style="text-decoration:none;color:#cbd5e1;background:#0f172a;border:1px solid #334155;padding:7px 14px;border-radius:999px;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px;">← หน้าหลัก</a>
+    <div class="brand">⚡ สื่อโต้ตอบสด ปวช.1 • จำลอง DHCP &amp; DNS</div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('dhcp', this)">1. จำลอง DHCP (D-O-R-A)</button>
+    <button class="tab" onclick="showTab('dns', this)">2. ทดสอบ DNS &amp; แก้ Record สด</button>
+    <button class="tab" onclick="showTab('pick', this)">3. สุ่มเลขที่ &amp; จับเวลา</button>
+  </div>
+</header>
+
+<main>
+  <!-- TAB 1: DHCP DORA SIMULATOR -->
+  <section id="dhcp" class="view active">
+    <div class="card">
+      <div class="between" style="margin-bottom:12px;">
+        <div style="font-size:18px;font-weight:700;color:var(--teal-b);">⚙️ ตั้งค่า DHCP Server Scope </div>
+        <div class="row">
+          <button class="btn btn-ghost btn-sm" onclick="applyDhcpPreset('192.168.1',100,150,8,'192.168.1.1','8.8.8.8')">ห้องแล็บ (.100–.150)</button>
+          <button class="btn btn-ghost btn-sm" onclick="applyDhcpPreset('192.168.10',50,80,24,'192.168.10.1','1.1.1.1')">ออฟฟิศ (.50–.80)</button>
+          <button class="btn btn-ghost btn-sm" onclick="applyDhcpPreset('10.0.1',10,12,1,'10.0.1.1','8.8.8.8')">จำลอง Pool เต็มเร็ว (.10–.12)</button>
+        </div>
+      </div>
+      <div class="row">
+        <label class="fld">Network 3 ชุดแรก
+          <input id="netPrefix" class="mono" value="192.168.1" style="width:145px;" onchange="syncDhcpConfig()">
+        </label>
+        <label class="fld">Start IP (เริ่มแจก)
+          <input id="poolStart" type="number" class="mono" value="100" min="2" max="253" style="width:105px;" onchange="syncDhcpConfig()">
+        </label>
+        <label class="fld">End IP (สิ้นสุด)
+          <input id="poolEnd" type="number" class="mono" value="150" min="2" max="254" style="width:105px;" onchange="syncDhcpConfig()">
+        </label>
+        <label class="fld">Lease Time (ชม.)
+          <input id="leaseHrs" type="number" class="mono" value="8" min="1" max="168" style="width:110px;" onchange="syncDhcpConfig()">
+        </label>
+        <label class="fld">Default Gateway
+          <input id="gwIp" class="mono" value="192.168.1.1" style="width:155px;" onchange="syncDhcpConfig()">
+        </label>
+        <label class="fld">DNS Server
+          <input id="dnsIp" class="mono" value="8.8.8.8" style="width:140px;" onchange="syncDhcpConfig()">
+        </label>
+      </div>
+      <div class="between" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line);">
+        <div class="row">
+          <button class="btn btn-teal" onclick="spawnNewClient()">➕ เพิ่มเครื่องใหม่ต่อ LAN</button>
+          <button class="btn btn-amber" id="btnNextStep" onclick="nextDoraStep()" disabled="">▶ ก้าวถัดไป (D → O → R → A)</button>
+          <button class="btn btn-blue" id="btnAutoDora" onclick="autoRunDora()" disabled="">⏩ รันครบ 4 ขั้นอัตโนมัติ</button>
+          <button class="btn btn-ghost" onclick="toggleDhcpPower()" id="btnPower">🟢 สถานะ Server: เปิดทำงาน</button>
+        </div>
+        <div class="row">
+          <span id="poolBadge" class="badge b-ok">Pool ว่าง: 51 / 51 IP</span>
+          <button class="btn btn-ghost btn-sm" onclick="clearLeases()">🗑 ล้างตาราง Lease</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DORA 4-Step Indicator -->
+    <div class="dora-pills">
+      <div class="dora-pill" id="pillD" style="border-color:#f59e0b;"><div class="ltr" style="color:#fbbf24;">D</div><div class="nm">1. Discover</div><div class="sub">Client ตะโกนหา Server (Broadcast)</div></div>
+      <div class="dora-pill" id="pillO" style="border-color:#14b8a6;"><div class="ltr" style="color:#5eead4;">O</div><div class="nm">2. Offer</div><div class="sub">Server เสนอเลข IP ที่ว่าง</div></div>
+      <div class="dora-pill" id="pillR" style="border-color:#3b82f6;"><div class="ltr" style="color:#93c5fd;">R</div><div class="nm">3. Request</div><div class="sub">Client ตกลงขอใช้เลขนี้</div></div>
+      <div class="dora-pill" id="pillA" style="border-color:#10b981;"><div class="ltr" style="color:#6ee7b7;">A</div><div class="nm">4. Acknowledge</div><div class="sub">Server อนุมัติ + แจกครบ 4 ค่า</div></div>
+    </div>
+
+    <!-- Visual Stage -->
+    <div class="stage-arena">
+      <div class="node-box" id="clientNode">
+        <div class="node-title" id="cName">ยังไม่มีเครื่องใหม่</div>
+        <div class="node-ip" id="cIp">IP: 0.0.0.0</div>
+        <div class="node-meta" id="cMeta">กดปุ่ม "➕ เพิ่มเครื่องใหม่ต่อ LAN"<br>เพื่อเริ่มจำลองวงจร DORA</div>
+      </div>
+
+      <div class="wire-lane">
+        <div class="wire-track">
+          <div class="packet-fly pos-mid" id="pktFly" style="background:#334155;color:#cbd5e1;">พร้อมเริ่มจำลอง DORA</div>
+        </div>
+        <div class="wire-msg" id="wireMsg">คลิกปุ่ม ➕ เพิ่มเครื่องใหม่ต่อ LAN เพื่อดูซองข้อมูลวิ่งทีละขั้น!</div>
+        <div class="wire-detail" id="wireDetail">UDP Port 68 (Client) ⇄ UDP Port 67 (Server)</div>
+      </div>
+
+      <div class="node-box server" id="serverNode">
+        <div class="node-title">DHCP Server</div>
+        <div class="node-ip" id="sIp">192.168.1.1</div>
+        <div class="node-meta" id="sMeta">Pool: .100 – .150<br>Lease: 8 ชม. • DNS: 8.8.8.8</div>
+      </div>
+    </div>
+
+    <!-- Live Lease Table -->
+    <div class="card">
+      <div class="between" style="margin-bottom:10px;">
+        <div style="font-size:17px;font-weight:700;color:var(--amber-b);">📋 ตารางการเช่า IP สด (Active DHCP Lease Table)</div>
+        <div style="font-size:14px;color:var(--muted);">* กด "Release" เพื่อจำลองคำสั่ง ipconfig /release คืน IP กลับเข้ากองกลาง</div>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr><th>ชื่อเครื่อง</th><th>MAC Address</th><th>IP ที่ได้รับ</th><th>Gateway / DNS</th><th>อายุเช่า (Lease)</th><th>สถานะ</th><th>จัดการ</th></tr>
+          </thead>
+          <tbody id="leaseBody">
+            <tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px;">ยังไม่มีเครื่องที่เช่า IP — กดปุ่ม "➕ เพิ่มเครื่องใหม่ต่อ LAN" ด้านบนได้เลย!</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: LIVE DNS LOOKUP & CUSTOM RECORD EDITOR -->
+  <section id="dns" class="view">
+    <div class="dns-grid">
+      <!-- Left: Lookup & Terminal -->
+      <div>
+        <div class="card">
+          <div style="font-size:18px;font-weight:700;color:var(--teal-b);margin-bottom:10px;">🔍 ทดสอบแปลชื่อโดเมนสด (Live nslookup Simulator)</div>
+          <div class="row" style="margin-bottom:10px;">
+            <input id="dnsQuery" class="mono" value="google.com" placeholder="พิมพ์ชื่อโดเมน เช่น google.com" style="flex:1;min-width:210px;" onkeydown="if(event.key==='Enter') runNslookup()">
+            <select id="dnsTypeFilter" class="mono" style="width:110px;">
+              <option value="ALL">ALL</option>
+              <option value="A">A</option>
+              <option value="AAAA">AAAA</option>
+              <option value="CNAME">CNAME</option>
+              <option value="MX">MX</option>
+            </select>
+            <button class="btn btn-teal" onclick="runNslookup()">🔍 รัน nslookup</button>
+          </div>
+          <div class="row">
+            <span style="font-size:13.5px;color:var(--muted);">กดทดสอบไว:</span>
+            <button class="btn btn-ghost btn-sm" onclick="quickDns('google.com')">google.com</button>
+            <button class="btn btn-ghost btn-sm" onclick="quickDns('lannapoly.ac.th')">lannapoly.ac.th</button>
+            <button class="btn btn-ghost btn-sm" onclick="quickDns('www.lannapoly.ac.th')">www.lannapoly.ac.th</button>
+            <button class="btn btn-ghost btn-sm" onclick="quickDns('youtube.com')">youtube.com</button>
+            <button class="btn btn-ghost btn-sm" onclick="quickDns('notfound.test')">เว็บไม่มีจริง (NXDOMAIN)</button>
+          </div>
+        </div>
+
+        <!-- 3-Hop Visual Journey -->
+        <div class="dns-hops">
+          <div class="hop-box lit" id="hop1"><div style="font-weight:800;color:#93c5fd;">1. Client PC</div><div style="font-size:13px;color:var(--muted);" id="hop1Txt">ถามหา: youtube.com</div></div>
+          <div class="hop-arrow lit" id="arr1">──▶</div>
+          <div class="hop-box lit" id="hop2"><div style="font-weight:800;color:#fbbf24;">2. DNS Server</div><div style="font-size:13px;color:var(--muted);" id="hop2Txt">ค้นหาในตาราง DNS...</div></div>
+          <div class="hop-arrow lit" id="arr2">──▶</div>
+          <div class="hop-box lit" id="hop3"><div style="font-weight:800;color:#6ee7b7;">3. เป้าหมาย IP</div><div style="font-size:13px;color:var(--muted);" id="hop3Txt">✓ 142.250.71.142</div></div>
+        </div>
+
+        <!-- Authentic Terminal -->
+        <div class="term">
+          <div class="term-bar">
+            <span class="dot" style="background:#ef4444;"></span>
+            <span class="dot" style="background:#f59e0b;"></span>
+            <span class="dot" style="background:#10b981;"></span>
+            <span style="margin-left:8px;">Command Prompt — nslookup (Live Simulation)</span>
+          </div>
+          <div class="term-body" id="dnsTermOut">C:\Users\Student&gt; nslookup youtube.com
+Server:   dns-resolver.local
+Address:  8.8.8.8
+
+Non-authoritative answer:
+  [A    ]  youtube.com  --&gt;  142.250.71.142
+
+✓ Resolved in 12 ms — Browser พร้อมเชื่อมต่อปลายทางแล้ว!</div>
+        </div>
+      </div>
+
+      <!-- Right: Custom DNS Record Editor -->
+      <div class="card">
+        <div style="font-size:18px;font-weight:700;color:var(--amber-b);margin-bottom:10px;">🛠️ เพิ่ม / แก้ไข DNS Record สดในห้องเรียน!</div>
+        <div style="font-size:14px;color:var(--muted);margin-bottom:12px;">ครูสามารถลองสร้างโดเมนชื่อห้องเรียนหรือชื่อนักเรียน แล้วให้กด nslookup ดูผลได้ทันที!</div>
+        <div class="row" style="margin-bottom:12px;">
+          <input id="newHost" class="mono" placeholder="เช่น lab302.local" style="flex:1;min-width:150px;">
+          <select id="newType" class="mono" style="width:98px;">
+            <option value="A">A</option>
+            <option value="CNAME">CNAME</option>
+            <option value="AAAA">AAAA</option>
+            <option value="MX">MX</option>
+          </select>
+          <input id="newVal" class="mono" placeholder="เช่น 192.168.1.25" style="flex:1;min-width:150px;">
+          <button class="btn btn-amber" onclick="addCustomRecord()">➕ เพิ่ม Record</button>
+        </div>
+
+        <div class="tbl-wrap" style="max-height:385px;overflow-y:auto;">
+          <table>
+            <thead>
+              <tr><th>Domain Name</th><th>Type</th><th>Value (IP / Alias)</th><th></th></tr>
+            </thead>
+            <tbody id="dnsTableBody">
+    <tr>
+      <td style="font-family:Consolas,monospace;color:#5eead4;cursor:pointer;" onclick="quickDns('google.com')">google.com</td>
+      <td><span class="badge b-rec">A</span></td>
+      <td style="font-family:Consolas,monospace;color:#fbbf24;">142.250.199.46</td>
+      <td><button class="btn btn-ghost btn-sm" onclick="delRecord(0)">ลบ</button></td>
+    </tr>
+    <tr>
+      <td style="font-family:Consolas,monospace;color:#5eead4;cursor:pointer;" onclick="quickDns('google.com')">google.com</td>
+      <td><span class="badge b-rec">AAAA</span></td>
+      <td style="font-family:Consolas,monospace;color:#fbbf24;">2404:6800:4001:80e::200e</td>
+      <td><button class="btn btn-ghost btn-sm" onclick="delRecord(1)">ลบ</button></td>
+    </tr>
+    <tr>
+      <td style="font-family:Consolas,monospace;color:#5eead4;cursor:pointer;" onclick="quickDns('google.com')">google.com</td>
+      <td><span class="badge b-rec">MX</span></td>
+      <td style="font-family:Consolas,monospace;color:#fbbf24;">smtp.google.com (priority 10)</td>
+      <td><button class="btn btn-ghost btn-sm" onclick="delRecord(2)">ลบ</button></td>
+    </tr>
+    <tr>
+      <td style="font-family:Consolas,monospace;color:#5eead4;cursor:pointer;" onclick="quickDns('lannapoly.ac.th')">lannapoly.ac.th</td>
+      <td><span class="badge b-rec">A</span></td>
+      <td style="font-family:Consolas,monospace;color:#fbbf24;">203.154.91.112</td>
+      <td><button class="btn btn-ghost btn-sm" onclick="delRecord(3)">ลบ</button></td>
+    </tr>
+    <tr>
+      <td style="font-family:Consolas,monospace;color:#5eead4;cursor:pointer;" onclick="quickDns('www.lannapoly.ac.th')">www.lannapoly.ac.th</td>
+      <td><span class="badge b-rec">CNAME</span></td>
+      <td style="font-family:Consolas,monospace;color:#fbbf24;">lannapoly.ac.th</td>
+      <td><button class="btn btn-ghost btn-sm" onclick="delRecord(4)">ลบ</button></td>
+    </tr>
+    <tr>
+      <td style="font-family:Consolas,monospace;color:#5eead4;cursor:pointer;" onclick="quickDns('lannapoly.ac.th')">lannapoly.ac.th</td>
+      <td><span class="badge b-rec">MX</span></td>
+      <td style="font-family:Consolas,monospace;color:#fbbf24;">mail.lannapoly.ac.th (priority 10)</td>
+      <td><button class="btn btn-ghost btn-sm" onclick="delRecord(5)">ลบ</button></td>
+    </tr>
+    <tr>
+      <td style="font-family:Consolas,monospace;color:#5eead4;cursor:pointer;" onclick="quickDns('youtube.com')">youtube.com</td>
+      <td><span class="badge b-rec">A</span></td>
+      <td style="font-family:Consolas,monospace;color:#fbbf24;">142.250.71.142</td>
+      <td><button class="btn btn-ghost btn-sm" onclick="delRecord(6)">ลบ</button></td>
+    </tr>
+    <tr>
+      <td style="font-family:Consolas,monospace;color:#5eead4;cursor:pointer;" onclick="quickDns('server.lab302.local')">server.lab302.local</td>
+      <td><span class="badge b-rec">A</span></td>
+      <td style="font-family:Consolas,monospace;color:#fbbf24;">192.168.1.10</td>
+      <td><button class="btn btn-ghost btn-sm" onclick="delRecord(7)">ลบ</button></td>
+    </tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: STUDENT PICKER & TIMER -->
+  <section id="pick" class="view">
+    <div class="picker-wrap">
+      <div class="panel-box">
+        <div>
+          <div style="font-size:24px;font-weight:700;color:var(--amber-b);">🎲 สุ่มเลขที่ผู้โชคดีตอบคำถาม!</div>
+          <div style="margin-top:12px;color:var(--muted);">จำนวนนักเรียนในห้อง : <input type="number" id="maxStu" value="35" min="1" max="60" style="width:85px;text-align:center;"> คน</div>
+        </div>
+        <div class="wheel-num" id="pickedNum">?</div>
+        <div>
+          <div class="row" style="justify-content:center;">
+            <button class="btn btn-amber" style="font-size:21px;padding:13px 32px;" onclick="spinStudent()">สุ่มเลขที่เลย!</button>
+            <button class="btn btn-ghost" onclick="resetCalled()">ล้างประวัติ</button>
+          </div>
+          <div class="called-list" id="calledList">ยังไม่ได้สุ่ม</div>
+        </div>
+      </div>
+
+      <div class="panel-box">
+        <div style="font-size:24px;font-weight:700;color:var(--teal-b);">⏱️ จับเวลาคิดคำตอบ</div>
+        <div class="timer-num" id="timerOut">15</div>
+        <div class="row" style="justify-content:center;">
+          <button class="btn btn-blue" onclick="startTimer(15)">เริ่ม 15 วิ</button>
+          <button class="btn btn-blue" onclick="startTimer(30)">เริ่ม 30 วิ</button>
+          <button class="btn btn-ghost" onclick="stopTimer()">หยุด</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+/* ===== NAVIGATION ===== */
+function showTab(id, el) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  el.classList.add('active');
+}
+
+/* ===== TAB 1: DHCP DORA SIMULATOR ===== */
+let dhcpOnline = true;
+let leases = [];
+let clientCounter = 0;
+let activeSession = null; // { name, mac, offeredIp, step: 0..4, failReason }
+let autoTimer = null;
+
+function getCfg() {
+  const prefix = (document.getElementById('netPrefix').value || '192.168.1').trim();
+  let s = Math.max(2, Math.min(253, parseInt(document.getElementById('poolStart').value) || 100));
+  let e = Math.max(s, Math.min(254, parseInt(document.getElementById('poolEnd').value) || 150));
+  const hrs = Math.max(1, parseInt(document.getElementById('leaseHrs').value) || 8);
+  const gw = (document.getElementById('gwIp').value || `${prefix}.1`).trim();
+  const dns = (document.getElementById('dnsIp').value || '8.8.8.8').trim();
+  return { prefix, s, e, hrs, gw, dns };
+}
+
+function syncDhcpConfig() {
+  const c = getCfg();
+  document.getElementById('sIp').textContent = c.gw;
+  document.getElementById('sMeta').innerHTML = `Pool: .${c.s} – .${c.e}<br>Lease: ${c.hrs} ชม. • DNS: ${c.dns}`;
+  updatePoolBadge();
+}
+
+function applyDhcpPreset(prefix, s, e, hrs, gw, dns) {
+  document.getElementById('netPrefix').value = prefix;
+  document.getElementById('poolStart').value = s;
+  document.getElementById('poolEnd').value = e;
+  document.getElementById('leaseHrs').value = hrs;
+  document.getElementById('gwIp').value = gw;
+  document.getElementById('dnsIp').value = dns;
+  clearLeases();
+  syncDhcpConfig();
+}
+
+function randMac() {
+  const hex = () => Math.floor(Math.random() * 256).toString(16).padStart(2, '0').toUpperCase();
+  return `00:1A:2B:${hex()}:${hex()}:${hex()}`;
+}
+
+function findNextFreeIp() {
+  const c = getCfg();
+  const used = new Set(leases.filter(l => l.status === 'Active').map(l => l.ip));
+  for (let i = c.s; i <= c.e; i++) {
+    const candidate = `${c.prefix}.${i}`;
+    if (!used.has(candidate)) return candidate;
+  }
+  return null;
+}
+
+function updatePoolBadge() {
+  const c = getCfg();
+  const total = Math.max(1, c.e - c.s + 1);
+  const used = leases.filter(l => l.status === 'Active' && l.ip.startsWith(c.prefix + '.')).length;
+  const free = Math.max(0, total - used);
+  const el = document.getElementById('poolBadge');
+  el.textContent = `Pool ว่าง: ${free} / ${total} IP`;
+  el.className = 'badge ' + (free > 0 ? 'b-ok' : 'b-warn');
+}
+
+function toggleDhcpPower() {
+  dhcpOnline = !dhcpOnline;
+  const btn = document.getElementById('btnPower');
+  const sNode = document.getElementById('serverNode');
+  if (dhcpOnline) {
+    btn.textContent = '🟢 สถานะ Server: เปิดทำงาน';
+    sNode.classList.remove('offline');
+  } else {
+    btn.textContent = '🔴 สถานะ Server: ปิด/ล่ม! (ทดสอบ APIPA)';
+    sNode.classList.add('offline');
+  }
+}
+
+function resetDoraPills() {
+  ['pillD', 'pillO', 'pillR', 'pillA'].forEach(id => {
+    document.getElementById(id).classList.remove('active', 'done');
+  });
+}
+
+function spawnNewClient() {
+  if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+  clientCounter++;
+  const deviceTypes = ['PC-Lab', 'Laptop-นศ.', 'Phone-WiFi', 'Tablet-IT'];
+  const name = `${deviceTypes[(clientCounter - 1) % deviceTypes.length]}-${String(clientCounter).padStart(2, '0')}`;
+  const mac = randMac();
+  activeSession = { name, mac, offeredIp: null, step: 0, failReason: null };
+  resetDoraPills();
+  document.getElementById('cName').textContent = name;
+  document.getElementById('cIp').textContent = 'IP: 0.0.0.0 (ยังไม่มี IP)';
+  document.getElementById('cMeta').innerHTML = `MAC: ${mac}<br>สถานะ: เพิ่งเชื่อมต่อเครือข่าย LAN`;
+  const pkt = document.getElementById('pktFly');
+  pkt.className = 'packet-fly pos-left';
+  pkt.style.background = '#334155';
+  pkt.style.color = '#f8fafc';
+  pkt.textContent = 'พร้อมส่ง DISCOVER';
+  document.getElementById('wireMsg').textContent = `${name} เพิ่งเสียบสาย LAN — กด "▶ ก้าวถัดไป" เพื่อเริ่มขั้นที่ 1 (D)!`;
+  document.getElementById('wireDetail').textContent = 'Src: 0.0.0.0:68  ──▶  Dst: 255.255.255.255:67';
+  document.getElementById('btnNextStep').disabled = false;
+  document.getElementById('btnAutoDora').disabled = false;
+}
+
+function nextDoraStep() {
+  if (!activeSession) return;
+  const c = getCfg();
+  const pkt = document.getElementById('pktFly');
+  activeSession.step++;
+
+  if (activeSession.step === 1) {
+    // D: DISCOVER
+    resetDoraPills();
+    document.getElementById('pillD').classList.add('active');
+    pkt.className = 'packet-fly pos-right';
+    pkt.style.background = '#f59e0b';
+    pkt.style.color = '#0f172a';
+    pkt.textContent = '1. DHCP DISCOVER (Broadcast) ▶';
+    document.getElementById('wireMsg').textContent = `📢 ${activeSession.name}: "มี DHCP Server อยู่แถวนี้ไหม? ขอ IP หน่อย!"`;
+    document.getElementById('wireDetail').textContent = `Broadcast 255.255.255.255 (UDP 67) • Client MAC: ${activeSession.mac}`;
+  } else if (activeSession.step === 2) {
+    // O: OFFER (check if offline or pool full!)
+    document.getElementById('pillD').classList.replace('active', 'done');
+    const freeIp = dhcpOnline ? findNextFreeIp() : null;
+    if (!dhcpOnline || !freeIp) {
+      const apipa = `169.254.${Math.floor(Math.random()*200)+10}.${Math.floor(Math.random()*240)+5}`;
+      activeSession.failReason = !dhcpOnline ? 'DHCP Server ปิด/ล่ม!' : 'IP Pool เต็มหมดแล้ว!';
+      pkt.className = 'packet-fly pos-mid';
+      pkt.style.background = '#f43f5e';
+      pkt.style.color = '#fff';
+      pkt.textContent = `⚠ ไม่มี Offer! (${activeSession.failReason})`;
+      document.getElementById('cIp').textContent = `IP: ${apipa} (APIPA!)`;
+      document.getElementById('cMeta').innerHTML = `MAC: ${activeSession.mac}<br><span style="color:#fda4af;">⚠ ขอ IP ไม่สำเร็จ ได้เลข APIPA 169.254.x.x</span>`;
+      document.getElementById('wireMsg').textContent = `❌ ${activeSession.failReason} — Windows จ่ายเลข APIPA (${apipa}) ให้ตัวเอง (เล่นเน็ตไม่ได้!)`;
+      document.getElementById('wireDetail').textContent = 'ทางแก้: ตรวจสอบสาย/เปิด DHCP Server หรือขยาย IP Pool แล้วรัน ipconfig /renew';
+      leases.unshift({ name: activeSession.name, mac: activeSession.mac, ip: apipa, gwDns: 'ไม่มี Gateway / DNS', lease: 'APIPA (No Lease)', status: 'APIPA' });
+      renderLeases();
+      finishSession();
+      return;
+    }
+    activeSession.offeredIp = freeIp;
+    document.getElementById('pillO').classList.add('active');
+    pkt.className = 'packet-fly pos-left';
+    pkt.style.background = '#14b8a6';
+    pkt.style.color = '#042f2e';
+    pkt.textContent = `◀ 2. DHCP OFFER (${freeIp})`;
+    document.getElementById('wireMsg').textContent = `💬 DHCP Server: "อยู่นี่จ้า! เสนอ IP ${freeIp} (เช่าได้ ${c.hrs} ชม.) รับไหม?"`;
+    document.getElementById('wireDetail').textContent = `Offer IP: ${freeIp} • Mask: 255.255.255.0 • GW: ${c.gw}`;
+  } else if (activeSession.step === 3) {
+    // R: REQUEST
+    document.getElementById('pillO').classList.replace('active', 'done');
+    document.getElementById('pillR').classList.add('active');
+    pkt.className = 'packet-fly pos-right';
+    pkt.style.background = '#3b82f6';
+    pkt.style.color = '#fff';
+    pkt.textContent = `3. DHCP REQUEST (${activeSession.offeredIp}) ▶`;
+    document.getElementById('wireMsg').textContent = `🙋 ${activeSession.name}: "ตกลงครับ! ขอจองและใช้งาน ${activeSession.offeredIp} เลย!"`;
+    document.getElementById('wireDetail').textContent = `Requesting IP: ${activeSession.offeredIp} from Server ${c.gw}`;
+  } else if (activeSession.step === 4) {
+    // A: ACKNOWLEDGE
+    document.getElementById('pillR').classList.replace('active', 'done');
+    document.getElementById('pillA').classList.add('active', 'done');
+    pkt.className = 'packet-fly pos-left';
+    pkt.style.background = '#10b981';
+    pkt.style.color = '#042f2e';
+    pkt.textContent = `✓ 4. DHCP ACK (${activeSession.offeredIp})`;
+    document.getElementById('cIp').textContent = `IP: ${activeSession.offeredIp} ✓`;
+    document.getElementById('cMeta').innerHTML = `Mask: 255.255.255.0 | GW: ${c.gw}<br>DNS: ${c.dns} | Lease: ${c.hrs} ชม.`;
+    document.getElementById('wireMsg').textContent = `🎉 สำเร็จครบวงจร D-O-R-A! ${activeSession.name} ได้รับ IP ${activeSession.offeredIp} พร้อมเล่นเน็ตทันที!`;
+    document.getElementById('wireDetail').textContent = `บันทึกเข้า Lease Table เรียบร้อย (ต่ออายุ T1 ที่ ${(c.hrs/2).toFixed(1)} ชม.)`;
+    leases.unshift({
+      name: activeSession.name, mac: activeSession.mac, ip: activeSession.offeredIp,
+      gwDns: `${c.gw} / ${c.dns}`, lease: `${c.hrs} ชม. (T1: ${(c.hrs/2).toFixed(1)} ชม.)`, status: 'Active'
+    });
+    renderLeases();
+    finishSession();
+  }
+}
+
+function finishSession() {
+  if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+  document.getElementById('btnNextStep').disabled = true;
+  document.getElementById('btnAutoDora').disabled = true;
+  updatePoolBadge();
+}
+
+function autoRunDora() {
+  if (!activeSession) return;
+  document.getElementById('btnAutoDora').disabled = true;
+  nextDoraStep();
+  autoTimer = setInterval(() => {
+    if (!activeSession || activeSession.step >= 4 || activeSession.failReason) {
+      clearInterval(autoTimer); autoTimer = null;
+      return;
+    }
+    nextDoraStep();
+  }, 950);
+}
+
+function renderLeases() {
+  const tb = document.getElementById('leaseBody');
+  if (!leases.length) {
+    tb.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px;">ยังไม่มีเครื่องที่เช่า IP — กดปุ่ม "➕ เพิ่มเครื่องใหม่ต่อ LAN" ด้านบนได้เลย!</td></tr>';
+    updatePoolBadge();
+    return;
+  }
+  tb.innerHTML = leases.map((l, idx) => `
+    <tr>
+      <td><strong>${l.name}</strong></td>
+      <td style="font-family:Consolas,monospace;color:#94a3b8;">${l.mac}</td>
+      <td class="mono-cell">${l.ip}</td>
+      <td style="font-family:Consolas,monospace;font-size:14px;">${l.gwDns}</td>
+      <td>${l.lease}</td>
+      <td><span class="badge ${l.status==='Active' ? 'b-ok' : 'b-warn'}">${l.status==='Active' ? '✓ Active' : '⚠ APIPA'}</span></td>
+      <td><button class="btn btn-ghost btn-sm" onclick="releaseLease(${idx})">Release คืน IP</button></td>
+    </tr>`).join('');
+  updatePoolBadge();
+}
+
+function releaseLease(idx) {
+  leases.splice(idx, 1);
+  renderLeases();
+}
+
+function clearLeases() {
+  if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+  leases = [];
+  activeSession = null;
+  resetDoraPills();
+  renderLeases();
+}
+
+/* ===== TAB 2: LIVE DNS LOOKUP & CUSTOM RECORD EDITOR ===== */
+let dnsRecords = [
+  { host: 'google.com', type: 'A', val: '142.250.199.46' },
+  { host: 'google.com', type: 'AAAA', val: '2404:6800:4001:80e::200e' },
+  { host: 'google.com', type: 'MX', val: 'smtp.google.com (priority 10)' },
+  { host: 'lannapoly.ac.th', type: 'A', val: '203.154.91.112' },
+  { host: 'www.lannapoly.ac.th', type: 'CNAME', val: 'lannapoly.ac.th' },
+  { host: 'lannapoly.ac.th', type: 'MX', val: 'mail.lannapoly.ac.th (priority 10)' },
+  { host: 'youtube.com', type: 'A', val: '142.250.71.142' },
+  { host: 'server.lab302.local', type: 'A', val: '192.168.1.10' },
+];
+
+function renderDnsTable() {
+  const tb = document.getElementById('dnsTableBody');
+  tb.innerHTML = dnsRecords.map((r, i) => `
+    <tr>
+      <td style="font-family:Consolas,monospace;color:#5eead4;cursor:pointer;" onclick="quickDns('${r.host}')">${r.host}</td>
+      <td><span class="badge b-rec">${r.type}</span></td>
+      <td style="font-family:Consolas,monospace;color:#fbbf24;">${r.val}</td>
+      <td><button class="btn btn-ghost btn-sm" onclick="delRecord(${i})">ลบ</button></td>
+    </tr>`).join('');
+}
+
+function addCustomRecord() {
+  const host = (document.getElementById('newHost').value || '').trim().toLowerCase();
+  const type = document.getElementById('newType').value;
+  const val  = (document.getElementById('newVal').value || '').trim();
+  if (!host || !val) { alert('กรุณากรอกชื่อ Domain และค่า IP / Alias ให้ครบครับ'); return; }
+  dnsRecords.unshift({ host, type, val });
+  document.getElementById('newHost').value = '';
+  document.getElementById('newVal').value = '';
+  renderDnsTable();
+  quickDns(host);
+}
+
+function delRecord(idx) {
+  dnsRecords.splice(idx, 1);
+  renderDnsTable();
+}
+
+function quickDns(domain) {
+  document.getElementById('dnsQuery').value = domain;
+  runNslookup();
+}
+
+function runNslookup() {
+  const q = (document.getElementById('dnsQuery').value || '').trim().toLowerCase();
+  const tf = document.getElementById('dnsTypeFilter').value;
+  if (!q) return;
+
+  // Reset hops
+  ['hop1','hop2','hop3'].forEach(id => document.getElementById(id).classList.remove('lit'));
+  ['arr1','arr2'].forEach(id => document.getElementById(id).classList.remove('lit'));
+  document.getElementById('hop1').classList.add('lit');
+  document.getElementById('hop1Txt').textContent = `ถามหา: ${q}`;
+
+  let matches = dnsRecords.filter(r => r.host === q && (tf === 'ALL' || r.type === tf));
+  // Follow CNAME automatically!
+  let cnameChain = [];
+  const cnameRec = dnsRecords.find(r => r.host === q && r.type === 'CNAME');
+  if (cnameRec && (tf === 'ALL' || tf === 'A')) {
+    const targetRecs = dnsRecords.filter(r => r.host === cnameRec.val.toLowerCase() && r.type === 'A');
+    if (targetRecs.length) cnameChain = targetRecs;
+  }
+
+  setTimeout(() => {
+    document.getElementById('arr1').classList.add('lit');
+    document.getElementById('hop2').classList.add('lit');
+    document.getElementById('hop2Txt').textContent = `ค้นหาในตาราง DNS...`;
+  }, 160);
+
+  setTimeout(() => {
+    const out = document.getElementById('dnsTermOut');
+    const dnsSrv = document.getElementById('dnsIp').value || '8.8.8.8';
+    let txt = `C:\\Users\\Student> nslookup ${tf !== 'ALL' ? '-type=' + tf + ' ' : ''}${q}\n`;
+    txt += `Server:   dns-resolver.local\nAddress:  ${dnsSrv}\n\n`;
+
+    if (matches.length === 0) {
+      document.getElementById('hop3Txt').textContent = '❌ ไม่พบโดเมน (NXDOMAIN)';
+      txt += `*** dns-resolver.local can't find ${q}: Non-existent domain (NXDOMAIN)\n`;
+      txt += `\n[คำแนะนำ] ลองเพิ่มโดเมน "${q}" ที่กล่องด้านขวา แล้วกดรัน nslookup ใหม่อีกครั้ง!`;
+    } else {
+      document.getElementById('arr2').classList.add('lit');
+      document.getElementById('hop3').classList.add('lit');
+      txt += `Non-authoritative answer:\n`;
+      matches.forEach(m => {
+        txt += `  [${m.type.padEnd(5)}]  ${m.host}  -->  ${m.val}\n`;
+      });
+      if (cnameChain.length) {
+        cnameChain.forEach(c => {
+          txt += `  [A    ]  ${c.host} (ปลายทาง CNAME)  -->  ${c.val}\n`;
+        });
+      }
+      const firstIp = cnameChain.length ? cnameChain[0].val : matches[0].val;
+      document.getElementById('hop3Txt').textContent = `✓ ${firstIp}`;
+      txt += `\n✓ Resolved in 12 ms — Browser พร้อมเชื่อมต่อปลายทางแล้ว!`;
+    }
+    out.textContent = txt;
+  }, 380);
+}
+
+/* ===== TAB 3: STUDENT PICKER & TIMER ===== */
+let called = [];
+function spinStudent() {
+  const max = Math.max(1, parseInt(document.getElementById('maxStu').value) || 35);
+  let avail = [];
+  for (let i = 1; i <= max; i++) if (!called.includes(i)) avail.push(i);
+  if (!avail.length) { called = []; for (let i = 1; i <= max; i++) avail.push(i); }
+  const out = document.getElementById('pickedNum');
+  let ticks = 0;
+  const iv = setInterval(() => {
+    out.textContent = Math.floor(Math.random() * max) + 1;
+    if (++ticks > 16) {
+      clearInterval(iv);
+      const pick = avail[Math.floor(Math.random() * avail.length)];
+      called.push(pick);
+      out.textContent = 'เลขที่ ' + pick;
+      document.getElementById('calledList').textContent = 'สุ่มไปแล้ว : ' + called.join(', ');
+    }
+  }, 55);
+}
+function resetCalled() {
+  called = [];
+  document.getElementById('pickedNum').textContent = '?';
+  document.getElementById('calledList').textContent = 'ยังไม่ได้สุ่ม';
+}
+
+let timerIv = null;
+function startTimer(sec) {
+  stopTimer();
+  let cur = sec;
+  const el = document.getElementById('timerOut');
+  el.classList.remove('danger');
+  el.textContent = cur;
+  timerIv = setInterval(() => {
+    cur--;
+    el.textContent = cur;
+    if (cur <= 5) el.classList.add('danger');
+    if (cur <= 0) { stopTimer(); el.textContent = 'หมดเวลา!'; }
+  }, 1000);
+}
+function stopTimer() { if (timerIv) clearInterval(timerIv); timerIv = null; }
+
+/* Init */
+syncDhcpConfig();
+renderDnsTable();
+runNslookup();
+</script>
+
+
+</body></html>

@@ -1,600 +1,116 @@
 <!DOCTYPE html>
-<!-- saved from url=(0831)file:///H:/My%20Drive/%E0%B8%9D%E0%B8%B6%E0%B8%81%E0%B8%AA%E0%B8%AD%E0%B8%99%E0%B9%82%E0%B8%9B%E0%B8%A5%E0%B8%B4/%E0%B9%80%E0%B8%97%E0%B8%AD%E0%B8%A1%202/21900-1005%20%E0%B9%80%E0%B8%84%E0%B8%A3%E0%B8%B7%E0%B8%AD%E0%B8%82%E0%B9%88%E0%B8%B2%E0%B8%A2%E0%B8%84%E0%B8%AD%E0%B8%A1%E0%B8%9E%E0%B8%B4%E0%B8%A7%E0%B9%80%E0%B8%95%E0%B8%AD%E0%B8%A3%E0%B9%8C/%E0%B8%AA%E0%B9%84%E0%B8%A5%E0%B8%94%E0%B9%8C%E0%B8%AA%E0%B8%AD%E0%B8%99/%E0%B8%AA%E0%B8%B7%E0%B9%88%E0%B8%AD%E0%B9%82%E0%B8%95%E0%B9%89%E0%B8%95%E0%B8%AD%E0%B8%9A_HTML/%E0%B9%80%E0%B8%81%E0%B8%A1%E0%B8%AA%E0%B8%A7%E0%B8%B4%E0%B8%95%E0%B8%8A%E0%B9%8C%E0%B8%90%E0%B8%B2%E0%B8%99%E0%B8%AA%E0%B8%AD%E0%B8%87_%E0%B9%81%E0%B8%A5%E0%B8%B0%E0%B8%A7%E0%B8%87%E0%B8%A5%E0%B9%89%E0%B8%AD%E0%B8%AA%E0%B8%B8%E0%B9%88%E0%B8%A1%E0%B9%80%E0%B8%A5%E0%B8%82%E0%B8%97%E0%B8%B5%E0%B9%88_%E0%B8%AA8.html -->
-<html lang="th"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>สื่อโต้ตอบสด ปวช.1 — สวิตช์ฐานสอง • แยกวง Subnet • สุ่มเลขที่</title>
-<style>
-  :root {
-    --bg: #0f172a; --panel: #1e293b; --line: #334155;
-    --teal: #14b8a6; --amber: #f59e0b; --blue: #3b82f6; --coral: #f43f5e; --violet: #8b5cf6; --emerald: #10b981;
-    --text: #f8fafc; --muted: #94a3b8;
-  }
-  * { box-sizing: border-box; font-family: 'Prompt', 'Leelawadee UI', 'Tahoma', sans-serif; }
-  body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
-  header { display: flex; align-items: center; justify-content: space-between; padding: 14px 32px; background: rgba(30,41,59,0.92); border-bottom: 1px solid var(--line); flex-wrap: wrap; gap: 12px; }
-  .brand { font-size: 20px; font-weight: 700; color: #5eead4; }
-  .tabs { display: flex; gap: 10px; flex-wrap: wrap; }
-  .tab { background: transparent; color: var(--muted); border: 1px solid var(--line); padding: 10px 22px; border-radius: 999px; font-size: 16px; font-weight: 600; cursor: pointer; transition: 0.2s; }
-  .tab.active { background: var(--teal); color: #042f2e; border-color: var(--teal); }
-  main { flex: 1; padding: 24px 34px; max-width: 1320px; width: 100%; margin: 0 auto; }
-  .view { display: none; }
-  .view.active { display: block; animation: fadeIn 0.22s ease; }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-
-  /* Buttons & Inputs */
-  .controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-  .btn { padding: 11px 20px; border-radius: 12px; border: none; font-size: 16px; font-weight: 700; cursor: pointer; transition: 0.15s; }
-  .btn-amber { background: var(--amber); color: #1e293b; }
-  .btn-blue { background: var(--blue); color: #fff; }
-  .btn-teal { background: var(--teal); color: #042f2e; }
-  .btn-ghost { background: var(--panel); color: #cbd5e1; border: 1px solid var(--line); }
-  .btn-sm { padding: 7px 14px; font-size: 14px; border-radius: 999px; }
-  .btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
-  input[type="number"] { background: #0f172a; color: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: 20px; font-weight: 700; font-family: 'Consolas', monospace; text-align: center; outline: none; transition: 0.15s; }
-  input[type="number"]:focus { border-color: #5eead4; box-shadow: 0 0 0 3px rgba(94,234,212,0.2); }
-
-  /* Tab 1: Binary Switchboard */
-  .hero-readout { display: flex; justify-content: space-between; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 22px 30px; margin-bottom: 24px; flex-wrap: wrap; gap: 20px; }
-  .big-num { font-size: 74px; font-weight: 800; color: #5eead4; font-family: 'Consolas', monospace; line-height: 1; }
-  .bin-str { font-size: 32px; font-weight: 700; letter-spacing: 6px; color: #fbbf24; font-family: 'Consolas', monospace; }
-  .switches { display: grid; grid-template-columns: repeat(8, 1fr); gap: 14px; margin-bottom: 22px; }
-  .sw-col { text-align: center; }
-  .sw-weight { font-size: 26px; font-weight: 700; color: #cbd5e1; margin-bottom: 10px; font-family: 'Consolas', monospace; }
-  .sw-btn { width: 100%; height: 146px; border-radius: 18px; border: 2px solid var(--line); background: #1e293b; color: #64748b; font-size: 52px; font-weight: 800; font-family: 'Consolas', monospace; cursor: pointer; transition: 0.18s; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
-  .sw-btn span.lbl { font-size: 15px; font-family: 'Prompt', sans-serif; font-weight: 600; }
-  .sw-btn.on { background: linear-gradient(180deg, #14b8a6, #0d9488); color: #fff; border-color: #5eead4; transform: translateY(-8px); box-shadow: 0 12px 28px rgba(20,184,166,0.4); }
-  .challenge-bar { margin-top: 18px; padding: 16px 24px; border-radius: 16px; background: #172554; border: 2px solid #3b82f6; display: none; align-items: center; justify-content: space-between; font-size: 21px; font-weight: 700; gap: 12px; flex-wrap: wrap; }
-  .challenge-bar.show { display: flex; }
-  .challenge-bar.win { background: #064e3b; border-color: #10b981; color: #6ee7b7; }
-  .custom-bin-box { display: flex; align-items: center; gap: 8px; background: var(--panel); padding: 8px 14px; border-radius: 12px; border: 1px solid var(--line); }
-
-  /* Tab 2: Custom IP + Subnet Splitter */
-  .ip-builder { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 20px 24px; margin-bottom: 18px; }
-  .ip-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
-  .ip-inputs { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .oct-input { width: 82px; font-size: 24px !important; padding: 10px 6px !important; color: #5eead4 !important; }
-  .dot-sep { font-size: 28px; font-weight: 800; color: var(--muted); }
-  .slash-sep { font-size: 28px; font-weight: 800; color: #fbbf24; margin-left: 6px; }
-  .prefix-select { background: #0f172a; color: #fbbf24; border: 2px solid #f59e0b; border-radius: 10px; padding: 10px 12px; font-size: 22px; font-weight: 800; font-family: 'Consolas', monospace; cursor: pointer; }
-  .preset-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; align-items: center; }
-
-  .inspector-bar { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
-  .pill-tag { padding: 6px 14px; border-radius: 999px; font-size: 15px; font-weight: 700; }
-  .pill-blue { background: rgba(59,130,246,0.2); color: #93c5fd; border: 1px solid #3b82f6; }
-  .pill-teal { background: rgba(20,184,166,0.2); color: #5eead4; border: 1px solid #14b8a6; }
-  .pill-amber { background: rgba(245,158,11,0.2); color: #fcd34d; border: 1px solid #f59e0b; }
-  .pill-coral { background: rgba(244,63,94,0.2); color: #fda4af; border: 1px solid #f43f5e; }
-  .pill-emerald { background: rgba(16,185,129,0.2); color: #6ee7b7; border: 1px solid #10b981; }
-  .ip-bin-preview { font-family: 'Consolas', monospace; font-size: 15px; color: var(--muted); margin-left: auto; }
-  .bin-compare { margin-top: 14px; background: #0f172a; border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; }
-  .bin-compare-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; font-size: 13.5px; color: var(--muted); }
-  .bin-legend { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
-  .leg-item { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
-  .leg-dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
-  .bin-rows { display: flex; flex-direction: column; gap: 6px; font-family: 'Consolas', monospace; font-size: 16.5px; }
-  .bin-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-  .bin-lbl { width: 120px; color: var(--muted); font-family: 'Prompt', sans-serif; font-size: 14px; font-weight: 600; flex-shrink: 0; }
-  .bin-bits { letter-spacing: 0.5px; }
-  .bit-net { color: #94a3b8; }
-  .bit-sub { color: #5eead4; font-weight: 800; background: rgba(20,184,166,0.16); padding: 1px 4px; border-radius: 4px; }
-  .bit-host { color: #fbbf24; font-weight: 800; background: rgba(245,158,11,0.16); padding: 1px 4px; border-radius: 4px; }
-  .bit-sep { color: #f43f5e; font-weight: 900; margin: 0 3px; }
-  .bin-dec { color: #cbd5e1; font-size: 14.5px; margin-left: auto; }
-
-  .cidr-bar { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
-  .cidr-btn { padding: 10px 18px; border-radius: 12px; background: var(--panel); color: #e2e8f0; border: 2px solid var(--line); font-size: 17px; font-weight: 700; cursor: pointer; font-family: 'Consolas', monospace; transition: 0.15s; }
-  .cidr-btn.active { background: var(--teal); color: #042f2e; border-color: #5eead4; }
-
-  /* Visual 0-255 Ruler Bar */
-  .ruler-wrap { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px 20px; margin-bottom: 18px; }
-  .ruler-title { display: flex; justify-content: space-between; font-size: 15px; color: var(--muted); margin-bottom: 10px; }
-  .ruler-bar { display: flex; height: 38px; border-radius: 10px; overflow: hidden; position: relative; border: 1px solid var(--line); }
-  .ruler-seg { flex: 1; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: #fff; border-right: 1px solid rgba(15,23,42,0.5); overflow: hidden; white-space: nowrap; }
-  .ruler-seg:last-child { border-right: none; }
-  .ruler-pin-row { position: relative; height: 28px; margin-top: 6px; }
-  .ruler-pin { position: absolute; transform: translateX(-50%); background: #fbbf24; color: #0f172a; font-weight: 800; font-size: 13px; font-family: 'Consolas', monospace; padding: 3px 10px; border-radius: 999px; white-space: nowrap; box-shadow: 0 4px 12px rgba(251,191,36,0.4); }
-
-  .subnet-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
-  .stat-card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; }
-  .stat-k { font-size: 14px; color: var(--muted); }
-  .stat-v { font-size: 24px; font-weight: 800; color: #fbbf24; font-family: 'Consolas', monospace; margin-top: 4px; }
-  .subnet-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
-  .sub-room { border-radius: 16px; padding: 16px 18px; color: #fff; box-shadow: 0 8px 20px rgba(0,0,0,0.22); position: relative; border: 3px solid transparent; transition: 0.2s; }
-  .sub-room.match { border-color: #fde047; box-shadow: 0 0 0 4px rgba(253,224,71,0.3), 0 12px 28px rgba(0,0,0,0.35); transform: translateY(-2px); }
-  .sub-room h3 { margin: 0 0 8px 0; font-size: 19px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  .match-badge { background: #fde047; color: #0f172a; font-size: 12.5px; font-weight: 800; padding: 3px 10px; border-radius: 999px; }
-  .sub-room .mono { font-family: 'Consolas', monospace; font-size: 15.5px; line-height: 1.65; background: rgba(15,23,42,0.42); padding: 10px 12px; border-radius: 10px; }
-
-  /* Tab 3: Student Picker + Countdown */
-  .picker-wrap { display: grid; grid-template-columns: 1.2fr 1fr; gap: 28px; align-items: stretch; }
-  .panel-box { background: var(--panel); border: 1px solid var(--line); border-radius: 24px; padding: 32px; text-align: center; display: flex; flex-direction: column; justify-content: space-between; }
-  .wheel-num { font-size: 128px; font-weight: 800; color: #fbbf24; line-height: 1.05; margin: 16px 0; font-family: 'Consolas', monospace; }
-  .timer-num { font-size: 120px; font-weight: 800; color: #5eead4; line-height: 1.05; margin: 16px 0; font-family: 'Consolas', monospace; }
-  .timer-num.danger { color: #fb7185; }
-  .called-list { margin-top: 14px; font-size: 15px; color: var(--muted); min-height: 24px; }
-</style>
+<html lang="th" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>สัปดาห์ที่ 8: สวิตช์ฐานสอง &amp; แยกวง Subnet | 21900-1005 เครือข่ายคอมพิวเตอร์</title>
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230F766E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='2' width='6' height='6' rx='1'/%3E%3Crect x='2' y='16' width='6' height='6' rx='1'/%3E%3Crect x='16' y='16' width='6' height='6' rx='1'/%3E%3Cpath d='M12 8v4M5 16v-2a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v2'/%3E%3C/svg%3E"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="../assets/css/tokens.css" />
+  <link rel="stylesheet" href="../assets/css/app.css" />
+  <script defer src="../assets/js/icons.js"></script>
+  <script defer src="../assets/js/labs/w08-binary-subnet-lab.js"></script>
 </head>
 <body>
-<header>
-  <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
-    <a href="../index.html" style="text-decoration:none;color:#cbd5e1;background:#0f172a;border:1px solid #334155;padding:7px 14px;border-radius:999px;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px;">← หน้าหลัก</a>
-    <div class="brand">⚡ สื่อโต้ตอบสด ปวช.1</div>
-  </div>
-  <div class="tabs">
-    <button class="tab" onclick="showTab('bin', this)">1. สวิตช์ฐานสอง 8 บิต</button>
-    <button class="tab active" onclick="showTab('sub', this)">2. ตั้ง IP &amp; แยกวง Subnet</button>
-    <button class="tab" onclick="showTab('pick', this)">3. สุ่มเลขที่ &amp; จับเวลา</button>
-  </div>
-</header>
+  <a href="#lab-main" class="skip-link">ข้ามไปยังเนื้อหาหลัก</a>
 
-<main>
-  <!-- TAB 1: BINARY SWITCHBOARD -->
-  <section id="bin" class="view">
-    <div class="hero-readout">
-      <div>
-        <div style="color:var(--muted);font-size:16px;">ค่าเลขฐานสิบปัจจุบัน (Decimal)</div>
-        <div class="big-num" id="decOut">192</div>
-      </div>
-      <div style="text-align:right;">
-        <div style="color:var(--muted);font-size:16px;">เลขฐานสอง 8 บิต (Binary)</div>
-        <div class="bin-str" id="binOut">11000000</div>
-        <div id="sumFormula" style="color:#94a3b8;font-size:18px;margin-top:6px;">128 + 64 = 192</div>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="../index.html#/home" class="brand-link" aria-label="กลับหน้าหลักรายวิชา 21900-1005">
+        <span class="brand-mark" id="brand-mark-icon"></span>
+        <span class="brand-text">
+          <span class="brand-code">21900-1005 • สัปดาห์ที่ 8</span>
+          <span class="brand-title">สวิตช์ฐานสอง &amp; Subnet</span>
+        </span>
+      </a>
+      <nav class="topbar-nav" aria-label="เมนูหลัก">
+        <a href="../index.html#/home" class="nav-link" id="home-link">หน้าหลักอีเลิร์นนิง</a>
+        <a href="../index.html#/roadmap" class="nav-link">แผน 17 สัปดาห์</a>
+        <a href="../index.html#/unit/w08/slides" class="nav-link">สไลด์ ส.8</a>
+        <a href="../index.html#/unit/w08/study" class="nav-link">ใบงาน ส.8</a>
+      </nav>
+      <div class="topbar-actions">
+        <a href="../index.html#/home" class="btn btn-ghost btn-sm">หน้าหลัก</a>
+        <button type="button" class="btn btn-ghost btn-sm" data-theme-toggle aria-pressed="false" aria-label="สลับโหมดสีหน้าจอ">โหมดมืด</button>
       </div>
     </div>
+  </header>
 
-    <div class="switches" id="switchBoard"><div class="sw-col"><div class="sw-weight">128</div>
-      <button class="sw-btn on" onclick="toggleBit(0)">
-        1<span class="lbl">เปิด (ON)</span>
-      </button></div><div class="sw-col"><div class="sw-weight">64</div>
-      <button class="sw-btn on" onclick="toggleBit(1)">
-        1<span class="lbl">เปิด (ON)</span>
-      </button></div><div class="sw-col"><div class="sw-weight">32</div>
-      <button class="sw-btn " onclick="toggleBit(2)">
-        0<span class="lbl">ปิด (OFF)</span>
-      </button></div><div class="sw-col"><div class="sw-weight">16</div>
-      <button class="sw-btn " onclick="toggleBit(3)">
-        0<span class="lbl">ปิด (OFF)</span>
-      </button></div><div class="sw-col"><div class="sw-weight">8</div>
-      <button class="sw-btn " onclick="toggleBit(4)">
-        0<span class="lbl">ปิด (OFF)</span>
-      </button></div><div class="sw-col"><div class="sw-weight">4</div>
-      <button class="sw-btn " onclick="toggleBit(5)">
-        0<span class="lbl">ปิด (OFF)</span>
-      </button></div><div class="sw-col"><div class="sw-weight">2</div>
-      <button class="sw-btn " onclick="toggleBit(6)">
-        0<span class="lbl">ปิด (OFF)</span>
-      </button></div><div class="sw-col"><div class="sw-weight">1</div>
-      <button class="sw-btn " onclick="toggleBit(7)">
-        0<span class="lbl">ปิด (OFF)</span>
-      </button></div></div>
-
-    <div class="controls">
-      <button class="btn btn-amber" onclick="startChallenge()">🎯 สุ่มโจทย์ท้าดวล</button>
-      <div class="custom-bin-box">
-        <span style="font-size:15px;color:#cbd5e1;">ครูตั้งเลขเอง (0–255) :</span>
-        <input type="number" id="customBinInput" value="168" min="0" max="255" style="width:82px;font-size:18px;padding:6px;">
-        <button class="btn btn-teal btn-sm" onclick="applyCustomBin(false)">แสดงทันที</button>
-        <button class="btn btn-amber btn-sm" onclick="applyCustomBin(true)">ตั้งเป็นโจทย์ให้เด็กกด</button>
-      </div>
-      <button class="btn btn-blue btn-sm" onclick="setPreset(192)">192</button>
-      <button class="btn btn-blue btn-sm" onclick="setPreset(168)">168</button>
-      <button class="btn btn-blue btn-sm" onclick="setPreset(255)">255</button>
-      <button class="btn btn-ghost btn-sm" onclick="setPreset(0)">รีเซ็ต 0</button>
-    </div>
-
-    <div class="challenge-bar" id="challengeBar">
-      <div id="challengeText">ภารกิจ : เปิดสวิตช์ให้ได้เลข 168 !</div>
-      <button class="btn btn-ghost btn-sm" onclick="startChallenge()">สุ่มเลขใหม่</button>
-    </div>
-  </section>
-
-  <!-- TAB 2: CUSTOM IP + SUBNET SPLITTER -->
-  <section id="sub" class="view active">
-    <div class="ip-builder">
-      <div class="ip-row">
-        <div>
-          <div style="font-size:15px;color:var(--muted);margin-bottom:8px;">กรอกหมายเลข IP ที่ต้องการใช้สอน (เปลี่ยนตัวเลขได้ทุกช่องทันที!) :</div>
-          <div class="ip-inputs">
-            <input type="number" class="oct-input" id="oct1" value="192" min="0" max="255" oninput="updateSubnetLive()">
-            <span class="dot-sep">.</span>
-            <input type="number" class="oct-input" id="oct2" value="168" min="0" max="255" oninput="updateSubnetLive()">
-            <span class="dot-sep">.</span>
-            <input type="number" class="oct-input" id="oct3" value="10" min="0" max="255" oninput="updateSubnetLive()">
-            <span class="dot-sep">.</span>
-            <input type="number" class="oct-input" id="oct4" value="45" min="0" max="255" oninput="updateSubnetLive()">
-            <span class="slash-sep">/</span>
-            <select id="prefixSelect" class="prefix-select" onchange="onPrefixSelect()">
-              <option value="24">/24</option>
-              <option value="25">/25</option>
-              <option value="26" selected="">/26</option>
-              <option value="27">/27</option>
-              <option value="28">/28</option>
-              <option value="29">/29</option>
-              <option value="30">/30</option>
-            </select>
+  <main id="lab-main" class="app-main" tabindex="-1">
+    <div class="container">
+      <section class="workspace-header" style="margin-bottom: var(--space-200);">
+        <div class="workspace-title-row">
+          <div>
+            <span class="badge badge-demo">หน่วยที่ 3 • สัปดาห์ที่ 8</span>
+            <h1 style="margin-top: 8px; font-size: var(--text-2xl);">ห้องปฏิบัติการจำลอง: สวิตช์ฐานสอง 8 บิต, IPv4 Inspector &amp; Subnet Splitter</h1>
+            <p style="color: var(--ink-muted); font-size: var(--text-sm); margin-top: 4px;">
+              ฝึกแปลงเลขฐานสอง 8 บิต วิเคราะห์คลาสและ Public/Private IP และทดลองหั่นวง Subnet /24–/30 แบบเห็นภาพทันที
+            </p>
           </div>
+          <a href="../index.html#/unit/w08/lab" class="btn btn-secondary btn-sm">เปิดในห้องเรียน 3 เสาหลัก</a>
         </div>
-        <div class="controls">
-          <button class="btn btn-amber" onclick="randomTeacherIP()">🎲 สุ่ม IP ตัวอย่าง</button>
+      </section>
+
+      <aside class="review-bridge" data-testid="lab-review-bridge" aria-label="ทางลัดทบทวนสไลด์และใบงาน">
+        <div class="review-bridge-copy">
+          <span id="bridge-icon"></span>
+          <span>ยังไม่เข้าใจเนื้อหาหรือคำนวณไม่ถูก? เปิดสไลด์บทเรียน หรืออ่านใบเนื้อหา/ทำใบงานทบทวนได้เลย</span>
         </div>
-      </div>
-
-      <div class="preset-row">
-        <span style="font-size:14px;color:var(--muted);">ตัวอย่างกดไว :</span>
-        <button class="btn btn-ghost btn-sm" onclick="setIP(192,168,10,0,26)">192.168.10.0/26 (Class C)</button>
-        <button class="btn btn-ghost btn-sm" onclick="setIP(192,168,1,45,25)">192.168.1.45/25 (Class C)</button>
-        <button class="btn btn-ghost btn-sm" onclick="setIP(172,16,20,130,26)">172.16.20.130/26 (Class B)</button>
-        <button class="btn btn-ghost btn-sm" onclick="setIP(10,0,1,200,27)">10.0.1.200/27 (Class A)</button>
-        <button class="btn btn-ghost btn-sm" onclick="setIP(169,254,12,5,24)">169.254.12.5 (APIPA!)</button>
-        <button class="btn btn-ghost btn-sm" onclick="setIP(127,0,0,1,24)">127.0.0.1 (Loopback)</button>
-      </div>
-
-      <div class="inspector-bar" id="inspectorBar">
-    <span class="pill-tag pill-amber">Class C</span>
-    <span class="pill-tag pill-teal">Private IP (RFC 1918 • ใช้ใน LAN/ผ่าน NAT)</span>
-    <span class="pill-tag pill-emerald">✓ Usable Host (ตั้งให้คอมได้ • วงย่อยที่ 1)</span></div>
-      <div class="bin-compare" id="binCompare"></div>
-    </div>
-
-    <div class="cidr-bar" id="cidrBar">
-      <button class="cidr-btn" data-p="24" onclick="choosePrefix(24)">/24 (1 วง)</button>
-      <button class="cidr-btn" data-p="25" onclick="choosePrefix(25)">/25 (2 วง)</button>
-      <button class="cidr-btn active" data-p="26" onclick="choosePrefix(26)">/26 (4 วง ★)</button>
-      <button class="cidr-btn" data-p="27" onclick="choosePrefix(27)">/27 (8 วง)</button>
-      <button class="cidr-btn" data-p="28" onclick="choosePrefix(28)">/28 (16 วง)</button>
-      <button class="cidr-btn" data-p="29" onclick="choosePrefix(29)">/29 (32 วง)</button>
-      <button class="cidr-btn" data-p="30" onclick="choosePrefix(30)">/30 (64 วง)</button>
-    </div>
-
-    <div class="ruler-wrap">
-      <div class="ruler-title">
-        <span>ภาพรวมการหั่นช่วงเลขชุดสุดท้าย (0 – 255)</span>
-        <span id="rulerSummary" style="color:#5eead4;font-weight:700;">แบ่ง 256 เลข เป็น 4 วง วงละ 64 เลข (ใช้งานได้จริง 62 เครื่อง/วง)</span>
-      </div>
-      <div class="ruler-bar" id="rulerBar"><div class="ruler-seg" style="background: rgb(37, 99, 235);">วง 1 (.0–.63)</div><div class="ruler-seg" style="background: rgb(13, 148, 136);">วง 2 (.64–.127)</div><div class="ruler-seg" style="background: rgb(217, 119, 6);">วง 3 (.128–.191)</div><div class="ruler-seg" style="background: rgb(124, 58, 237);">วง 4 (.192–.255)</div></div>
-      <div class="ruler-pin-row"><div class="ruler-pin" id="rulerPin" style="left: 17.7734%;">📍 192.168.10.45 (วง 1)</div></div>
-    </div>
-
-    <div class="subnet-stats" id="subnetStats">
-    <div class="stat-card"><div class="stat-k">Subnet Mask</div><div class="stat-v">255.255.255.192</div></div>
-    <div class="stat-card"><div class="stat-k">จำนวนวงย่อย (2ⁿ)</div><div class="stat-v">4 วง</div></div>
-    <div class="stat-card"><div class="stat-k">Block Size (กระโดดทีละ)</div><div class="stat-v">+64</div></div>
-    <div class="stat-card"><div class="stat-k">เครื่องที่ใช้ได้/วง (2ʰ−2)</div><div class="stat-v">62 เครื่อง</div></div></div>
-    <div id="gridNote" style="font-size:15px;color:#fbbf24;margin-bottom:10px;display:none;"></div>
-    <div class="subnet-grid" id="subnetGrid"><div class="sub-room match" style="background: rgb(37, 99, 235);"><h3><span>วงย่อยที่ 1 (/26)</span><span class="match-badge">📍 IP นี้อยู่วงนี้!</span></h3>
-      <div class="mono">Network   : 192.168.10.0<br>Usable    : 192.168.10.1 – .62<br>Broadcast : 192.168.10.63</div></div><div class="sub-room" style="background: rgb(13, 148, 136);"><h3><span>วงย่อยที่ 2 (/26)</span></h3>
-      <div class="mono">Network   : 192.168.10.64<br>Usable    : 192.168.10.65 – .126<br>Broadcast : 192.168.10.127</div></div><div class="sub-room" style="background: rgb(217, 119, 6);"><h3><span>วงย่อยที่ 3 (/26)</span></h3>
-      <div class="mono">Network   : 192.168.10.128<br>Usable    : 192.168.10.129 – .190<br>Broadcast : 192.168.10.191</div></div><div class="sub-room" style="background: rgb(124, 58, 237);"><h3><span>วงย่อยที่ 4 (/26)</span></h3>
-      <div class="mono">Network   : 192.168.10.192<br>Usable    : 192.168.10.193 – .254<br>Broadcast : 192.168.10.255</div></div></div>
-  </section>
-
-  <!-- TAB 3: STUDENT PICKER & TIMER -->
-  <section id="pick" class="view">
-    <div class="picker-wrap">
-      <div class="panel-box">
-        <div>
-          <div style="font-size:24px;font-weight:700;color:#fbbf24;">🎲 สุ่มเลขที่ผู้โชคดีตอบคำถาม!</div>
-          <div style="margin-top:12px;color:var(--muted);">จำนวนนักเรียนในห้อง : <input type="number" id="maxStu" value="35" min="1" max="60" style="width:85px;"> คน</div>
+        <div class="review-bridge-actions">
+          <a href="../index.html#/unit/w08/slides" class="btn btn-primary btn-sm" data-testid="jump-to-slides">เปิดสไลด์บทเรียน</a>
+          <a href="../index.html#/unit/w08/study" class="btn btn-secondary btn-sm" data-testid="jump-to-study">อ่านใบเนื้อหา &amp; ทำใบงาน</a>
         </div>
-        <div class="wheel-num" id="pickedNum">?</div>
-        <div>
-          <div class="controls" style="justify-content:center;">
-            <button class="btn btn-amber" style="font-size:22px;padding:14px 34px;" onclick="spinStudent()">สุ่มเลขที่เลย!</button>
-            <button class="btn btn-ghost" onclick="resetCalled()">ล้างประวัติ</button>
-          </div>
-          <div class="called-list" id="calledList">ยังไม่ได้สุ่ม</div>
+      </aside>
+
+      <div id="lab-root" data-testid="lab-container"></div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <div class="footer-title">สื่อการสอนอีเลิร์นนิง รายวิชา 21900-1005 เครือข่ายคอมพิวเตอร์ (Demo v2.0)</div>
+        <div class="footer-meta">
+          ผู้พัฒนาและเจ้าของผลงาน: <strong>คุณ ชนกันต์ แสงขัติย์</strong> (Chanakan) — สาขาวิชาเทคโนโลยีสารสนเทศ วิทยาลัยเทคโนโลยีโปลิเทคนิคลานนา เชียงใหม่
         </div>
       </div>
-
-      <div class="panel-box">
-        <div style="font-size:24px;font-weight:700;color:#5eead4;">⏱️ จับเวลาคิดคำตอบ</div>
-        <div class="timer-num" id="timerOut">15</div>
-        <div class="controls" style="justify-content:center;">
-          <button class="btn btn-blue" onclick="startTimer(15)">เริ่ม 15 วิ</button>
-          <button class="btn btn-blue" onclick="startTimer(30)">เริ่ม 30 วิ</button>
-          <button class="btn btn-ghost" onclick="stopTimer()">หยุด</button>
-        </div>
+      <div class="footer-links">
+        <a href="../index.html#/home">หน้าหลัก</a>
+        <a href="../index.html#/unit/w08/slides">สไลด์ ส.8</a>
+        <a href="../index.html#/unit/w08/study">ใบงาน ส.8</a>
       </div>
     </div>
-  </section>
-</main>
+  </footer>
 
-<script>
-const WEIGHTS = [128, 64, 32, 16, 8, 4, 2, 1];
-let bits = [1, 1, 0, 0, 0, 0, 0, 0];
-let challengeTarget = null;
-let currentPrefix = 26;
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (!window.NetLab) return;
+      window.NetLab.initTheme();
 
-function showTab(id, el) {
-  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-  el.classList.add('active');
-}
+      var brandMark = document.getElementById('brand-mark-icon');
+      if (brandMark && window.NetLab.icons) brandMark.innerHTML = window.NetLab.icons.svg('network', 'nl-icon');
 
-function clampOctet(val) {
-  let n = parseInt(val);
-  if (isNaN(n) || n < 0) return 0;
-  if (n > 255) return 255;
-  return n;
-}
-function toBin8(n) { return n.toString(2).padStart(8, '0'); }
+      var bridgeIcon = document.getElementById('bridge-icon');
+      if (bridgeIcon && window.NetLab.icons) bridgeIcon.innerHTML = window.NetLab.icons.svg('book', 'nl-icon');
 
-/* ===== TAB 1: BINARY SWITCHES ===== */
-function renderSwitches() {
-  const board = document.getElementById('switchBoard');
-  board.innerHTML = '';
-  let sum = 0, parts = [];
-  bits.forEach((b, i) => {
-    if (b) { sum += WEIGHTS[i]; parts.push(WEIGHTS[i]); }
-    const col = document.createElement('div');
-    col.className = 'sw-col';
-    col.innerHTML = `<div class="sw-weight">${WEIGHTS[i]}</div>
-      <button class="sw-btn ${b ? 'on' : ''}" onclick="toggleBit(${i})">
-        ${b}<span class="lbl">${b ? 'เปิด (ON)' : 'ปิด (OFF)'}</span>
-      </button>`;
-    board.appendChild(col);
-  });
-  document.getElementById('decOut').textContent = sum;
-  document.getElementById('binOut').textContent = bits.join('');
-  document.getElementById('sumFormula').textContent = parts.length ? parts.join(' + ') + ' = ' + sum : 'ปิดทุกสวิตช์ = 0';
-  if (challengeTarget !== null) {
-    const bar = document.getElementById('challengeBar');
-    if (sum === challengeTarget) {
-      bar.classList.add('win');
-      document.getElementById('challengeText').textContent = `🎉 ถูกต้อง! เปิดสวิตช์ได้ ${challengeTarget} (${bits.join('')}) สำเร็จ!`;
-    } else {
-      bar.classList.remove('win');
-      document.getElementById('challengeText').textContent = `🎯 ภารกิจ : เปิดสวิตช์ให้ได้เลข ${challengeTarget} ! (ตอนนี้ได้ ${sum})`;
-    }
-  }
-}
-function toggleBit(i) { bits[i] = bits[i] ? 0 : 1; renderSwitches(); }
-function setPreset(num) {
-  num = clampOctet(num);
-  challengeTarget = null;
-  document.getElementById('challengeBar').classList.remove('show', 'win');
-  for (let i = 0; i < 8; i++) bits[i] = (num & WEIGHTS[i]) ? 1 : 0;
-  renderSwitches();
-}
-function startChallenge() {
-  const pool = [10, 45, 64, 128, 168, 172, 192, 224, 240, 254, 130, 99, 200];
-  challengeTarget = pool[Math.floor(Math.random() * pool.length)];
-  bits = [0,0,0,0,0,0,0,0];
-  document.getElementById('challengeBar').classList.add('show');
-  renderSwitches();
-}
-function applyCustomBin(asChallenge) {
-  const v = clampOctet(document.getElementById('customBinInput').value);
-  document.getElementById('customBinInput').value = v;
-  if (asChallenge) {
-    challengeTarget = v;
-    bits = [0,0,0,0,0,0,0,0];
-    document.getElementById('challengeBar').classList.add('show');
-    renderSwitches();
-  } else {
-    setPreset(v);
-  }
-}
+      var toggleBtn = document.querySelector('[data-theme-toggle]');
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', function () { window.NetLab.toggleTheme(); });
+      }
 
-/* ===== TAB 2: CUSTOM IP & SUBNET SPLITTER ===== */
-const ROOM_COLORS = ['#2563eb', '#0d9488', '#d97706', '#7c3aed', '#e11d48', '#0284c7', '#059669', '#9333ea'];
-
-function classifyIP(o1, o2) {
-  let cls = 'Class E (Reserved)';
-  if (o1 === 0) cls = 'Reserved (0.x.x.x)';
-  else if (o1 <= 126) cls = 'Class A';
-  else if (o1 === 127) cls = 'Loopback (127.x)';
-  else if (o1 <= 191) cls = 'Class B';
-  else if (o1 <= 223) cls = 'Class C';
-  else if (o1 <= 239) cls = 'Class D (Multicast)';
-
-  let scope = 'Public IP (สาธารณะ)', scopeClass = 'pill-blue';
-  if (o1 === 127) { scope = 'Loopback (เช็กการ์ดแลนเครื่องตัวเอง)'; scopeClass = 'pill-teal'; }
-  else if (o1 === 169 && o2 === 254) { scope = 'APIPA (เตือน! ขอ IP จาก DHCP ไม่ได้)'; scopeClass = 'pill-coral'; }
-  else if (o1 === 10 || (o1 === 172 && o2 >= 16 && o2 <= 31) || (o1 === 192 && o2 === 168)) {
-    scope = 'Private IP (RFC 1918 • ใช้ใน LAN/ผ่าน NAT)'; scopeClass = 'pill-teal';
-  } else if (o1 >= 224) {
-    scope = 'IP พิเศษ (ไม่แจกเครื่องทั่วไป)'; scopeClass = 'pill-amber';
-  }
-  return { cls, scope, scopeClass };
-}
-
-function choosePrefix(p) {
-  currentPrefix = p;
-  document.getElementById('prefixSelect').value = String(p);
-  document.querySelectorAll('.cidr-btn').forEach(b => {
-    b.classList.toggle('active', parseInt(b.dataset.p) === p);
-  });
-  updateSubnetLive();
-}
-function onPrefixSelect() {
-  choosePrefix(parseInt(document.getElementById('prefixSelect').value));
-}
-function setIP(a, b, c, d, p) {
-  document.getElementById('oct1').value = a;
-  document.getElementById('oct2').value = b;
-  document.getElementById('oct3').value = c;
-  document.getElementById('oct4').value = d;
-  choosePrefix(p);
-}
-function randomTeacherIP() {
-  const presets = [
-    [192,168, Math.floor(Math.random()*50)+1, Math.floor(Math.random()*254)+1],
-    [172, 16 + Math.floor(Math.random()*15), Math.floor(Math.random()*50), Math.floor(Math.random()*254)+1],
-    [10, Math.floor(Math.random()*20), Math.floor(Math.random()*50), Math.floor(Math.random()*254)+1],
-    [203, 150, 25, Math.floor(Math.random()*254)+1]
-  ];
-  const pick = presets[Math.floor(Math.random() * presets.length)];
-  setIP(pick[0], pick[1], pick[2], pick[3], currentPrefix);
-}
-
-function updateSubnetLive() {
-  const o1 = clampOctet(document.getElementById('oct1').value);
-  const o2 = clampOctet(document.getElementById('oct2').value);
-  const o3 = clampOctet(document.getElementById('oct3').value);
-  const o4 = clampOctet(document.getElementById('oct4').value);
-  const prefix = currentPrefix;
-  const base3 = `${o1}.${o2}.${o3}`;
-  const fullIP = `${base3}.${o4}`;
-
-  const borrowed = prefix - 24;
-  const hostBits = 32 - prefix;
-  const subnets = Math.pow(2, borrowed);
-  const block = 256 / subnets;
-  const usable = Math.pow(2, hostBits) - 2;
-  const maskLast = 256 - block;
-
-  // Which subnet does o4 fall into?
-  const matchIdx = Math.floor(o4 / block);
-  const matchNet = matchIdx * block;
-  const matchBc  = matchNet + block - 1;
-  let roleTxt = `✓ Usable Host (ตั้งให้คอมได้ • วงย่อยที่ ${matchIdx+1})`, roleClass = 'pill-emerald';
-  if (o4 === matchNet) { roleTxt = `⚠ Network ID (ชื่อวงที่ ${matchIdx+1} • ห้ามตั้งให้เครื่อง!)`; roleClass = 'pill-coral'; }
-  else if (o4 === matchBc) { roleTxt = `⚠ Broadcast (ท้ายวงที่ ${matchIdx+1} • ห้ามตั้งให้เครื่อง!)`; roleClass = 'pill-coral'; }
-
-  const info = classifyIP(o1, o2);
-  document.getElementById('inspectorBar').innerHTML = `
-    <span class="pill-tag pill-amber">${info.cls}</span>
-    <span class="pill-tag ${info.scopeClass}">${info.scope}</span>
-    <span class="pill-tag ${roleClass}">${roleTxt}</span>`;
-
-  // Binary comparison aligned by CIDR boundary (/prefix)
-  const formatLastOctet = (num) => {
-    const b = toBin8(num);
-    const subPart = b.slice(0, borrowed);
-    const hostPart = b.slice(borrowed);
-    return (borrowed > 0 ? `<span class="bit-sub">${subPart}</span>` : '') +
-      `<span class="bit-sep">|</span><span class="bit-host">${hostPart}</span>`;
-  };
-  const net3Bin = `<span class="bit-net">${toBin8(o1)}.${toBin8(o2)}.${toBin8(o3)}.</span>`;
-  const mask3Bin = `<span class="bit-net">11111111.11111111.11111111.</span>`;
-  document.getElementById('binCompare').innerHTML = `
-    <div class="bin-compare-head">
-      <span><strong>เทียบเลขฐานสองตามขอบเขต /${prefix}</strong> (ยืมบิต Subnet ${borrowed} บิต • เหลือบิต Host ${hostBits} บิต)</span>
-      <div class="bin-legend">
-        <span class="leg-item" style="color:#94a3b8;"><span class="leg-dot" style="background:#94a3b8;"></span>Network (24 บิต)</span>
-        ${borrowed > 0 ? `<span class="leg-item" style="color:#5eead4;"><span class="leg-dot" style="background:#14b8a6;"></span>Subnet (+${borrowed} บิต)</span>` : ''}
-        <span class="leg-item" style="color:#fbbf24;"><span class="leg-dot" style="background:#f59e0b;"></span>Host (${hostBits} บิต)</span>
-      </div>
-    </div>
-    <div class="bin-rows">
-      <div class="bin-row">
-        <span class="bin-lbl">IP Address</span>
-        <span class="bin-bits">${net3Bin}${formatLastOctet(o4)}</span>
-        <span class="bin-dec">${fullIP}</span>
-      </div>
-      <div class="bin-row">
-        <span class="bin-lbl">Subnet Mask</span>
-        <span class="bin-bits">${mask3Bin}${formatLastOctet(maskLast)}</span>
-        <span class="bin-dec">255.255.255.${maskLast}</span>
-      </div>
-      <div class="bin-row">
-        <span class="bin-lbl">Network ID</span>
-        <span class="bin-bits">${net3Bin}${formatLastOctet(matchNet)}</span>
-        <span class="bin-dec">${base3}.${matchNet}</span>
-      </div>
-    </div>`;
-
-  // Visual 0-255 Ruler Bar
-  const ruler = document.getElementById('rulerBar');
-  ruler.innerHTML = '';
-  const segCount = Math.min(subnets, 16);
-  for (let i = 0; i < segCount; i++) {
-    const seg = document.createElement('div');
-    seg.className = 'ruler-seg';
-    seg.style.background = ROOM_COLORS[i % ROOM_COLORS.length];
-    if (subnets <= 8) seg.textContent = `วง ${i+1} (.${i*block}–.${(i+1)*block-1})`;
-    else if (subnets <= 16) seg.textContent = `${i+1}`;
-    ruler.appendChild(seg);
-  }
-  const pct = ((o4 + 0.5) / 256) * 100;
-  const pin = document.getElementById('rulerPin');
-  pin.style.left = Math.min(95, Math.max(5, pct)) + '%';
-  pin.textContent = `📍 ${fullIP} (วง ${matchIdx+1})`;
-  document.getElementById('rulerSummary').textContent = `แบ่ง 256 เลข เป็น ${subnets} วง วงละ ${block} เลข (ใช้งานได้จริง ${usable} เครื่อง/วง)`;
-
-  // Stats
-  document.getElementById('subnetStats').innerHTML = `
-    <div class="stat-card"><div class="stat-k">Subnet Mask</div><div class="stat-v">255.255.255.${maskLast}</div></div>
-    <div class="stat-card"><div class="stat-k">จำนวนวงย่อย (2ⁿ)</div><div class="stat-v">${subnets} วง</div></div>
-    <div class="stat-card"><div class="stat-k">Block Size (กระโดดทีละ)</div><div class="stat-v">+${block}</div></div>
-    <div class="stat-card"><div class="stat-k">เครื่องที่ใช้ได้/วง (2ʰ−2)</div><div class="stat-v">${usable} เครื่อง</div></div>`;
-
-  // Render Subnet Cards (if >16 subnets like /29 or /30, show first 8 + matching subnet + last 2 cleanly!)
-  const grid = document.getElementById('subnetGrid');
-  grid.innerHTML = '';
-  let indices = [];
-  if (subnets <= 16) {
-    for (let i = 0; i < subnets; i++) indices.push(i);
-    document.getElementById('gridNote').style.display = 'none';
-  } else {
-    const setI = new Set([0, 1, 2, 3, Math.max(0, matchIdx-1), matchIdx, Math.min(subnets-1, matchIdx+1), subnets-1]);
-    indices = Array.from(setI).sort((a,b) => a - b);
-    const note = document.getElementById('gridNote');
-    note.style.display = 'block';
-    note.textContent = `💡 วง /${prefix} มีทั้งหมด ${subnets} วงย่อย — แสดงวงแรกๆ วงที่ IP ของคุณตกอยู่ (วงที่ ${matchIdx+1}) และวงสุดท้ายเพื่อให้ดูง่ายบนจอโปรเจกเตอร์`;
-  }
-
-  indices.forEach(i => {
-    const net = i * block;
-    const bc = net + block - 1;
-    const isMatch = (i === matchIdx);
-    const div = document.createElement('div');
-    div.className = 'sub-room' + (isMatch ? ' match' : '');
-    div.style.background = ROOM_COLORS[i % ROOM_COLORS.length];
-    div.innerHTML = `<h3><span>วงย่อยที่ ${i+1} (/${prefix})</span>${isMatch ? '<span class="match-badge">📍 IP นี้อยู่วงนี้!</span>' : ''}</h3>
-      <div class="mono">Network   : ${base3}.${net}<br>Usable    : ${base3}.${net+1} – .${bc-1}<br>Broadcast : ${base3}.${bc}</div>`;
-    grid.appendChild(div);
-  });
-}
-
-/* ===== TAB 3: STUDENT PICKER & TIMER ===== */
-let called = [];
-function spinStudent() {
-  const max = Math.max(1, parseInt(document.getElementById('maxStu').value) || 35);
-  let avail = [];
-  for (let i = 1; i <= max; i++) if (!called.includes(i)) avail.push(i);
-  if (!avail.length) { called = []; for (let i = 1; i <= max; i++) avail.push(i); }
-  const out = document.getElementById('pickedNum');
-  let ticks = 0;
-  const iv = setInterval(() => {
-    out.textContent = Math.floor(Math.random() * max) + 1;
-    if (++ticks > 16) {
-      clearInterval(iv);
-      const pick = avail[Math.floor(Math.random() * avail.length)];
-      called.push(pick);
-      out.textContent = 'เลขที่ ' + pick;
-      document.getElementById('calledList').textContent = 'สุ่มไปแล้ว : ' + called.join(', ');
-    }
-  }, 55);
-}
-function resetCalled() {
-  called = [];
-  document.getElementById('pickedNum').textContent = '?';
-  document.getElementById('calledList').textContent = 'ยังไม่ได้สุ่ม';
-}
-
-let timerIv = null;
-function startTimer(sec) {
-  stopTimer();
-  let cur = sec;
-  const el = document.getElementById('timerOut');
-  el.classList.remove('danger');
-  el.textContent = cur;
-  timerIv = setInterval(() => {
-    cur--;
-    el.textContent = cur;
-    if (cur <= 5) el.classList.add('danger');
-    if (cur <= 0) { stopTimer(); el.textContent = 'หมดเวลา!'; }
-  }, 1000);
-}
-function stopTimer() { if (timerIv) clearInterval(timerIv); timerIv = null; }
-
-renderSwitches();
-choosePrefix(26);
-</script>
-
-
-</body></html>
+      var root = document.getElementById('lab-root');
+      var ctrl = new AbortController();
+      if (root && window.NetLab.labs && window.NetLab.labs.w08) {
+        window.NetLab.labs.w08.mount(root, { signal: ctrl.signal });
+      }
+      window.addEventListener('pagehide', function () { ctrl.abort(); }, { once: true });
+    });
+  </script>
+</body>
+</html>

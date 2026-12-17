@@ -1,994 +1,116 @@
 <!DOCTYPE html>
-<html lang="th" data-theme="dark">
+<html lang="th" data-theme="light">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ห้องแล็บจำลอง IPv6 &amp; CLI กู้เน็ต (สัปดาห์ที่ 9) — 21900-1005 เครือข่ายคอมพิวเตอร์</title>
-<style>
-:root {
-  --bg: #0b1120;
-  --bg-elev: #111827;
-  --bg-card: #151e32;
-  --bg-input: #0d1526;
-  --border: rgba(148, 163, 184, 0.18);
-  --border-strong: rgba(56, 189, 248, 0.45);
-  --text: #f1f5f9;
-  --text-muted: #94a3b8;
-  --accent: #38bdf8;
-  --accent-2: #818cf8;
-  --emerald: #34d399;
-  --amber: #fbbf24;
-  --rose: #fb7185;
-  --shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.65);
-  --radius: 14px;
-  --font-sans: 'Prompt', 'Sarabun', 'Segoe UI', Tahoma, sans-serif;
-  --font-mono: 'Consolas', 'Cascadia Code', 'Courier New', monospace;
-}
-[data-theme="light"] {
-  --bg: #f1f5f9;
-  --bg-elev: #ffffff;
-  --bg-card: #ffffff;
-  --bg-input: #f8fafc;
-  --border: rgba(15, 23, 42, 0.12);
-  --border-strong: rgba(2, 132, 199, 0.45);
-  --text: #0f172a;
-  --text-muted: #475569;
-  --accent: #0284c7;
-  --accent-2: #4f46e5;
-  --emerald: #059669;
-  --amber: #d97706;
-  --rose: #e11d48;
-  --shadow: 0 12px 28px -14px rgba(15, 23, 42, 0.16);
-}
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body {
-  font-family: var(--font-sans);
-  background: var(--bg);
-  color: var(--text);
-  min-height: 100vh;
-  line-height: 1.55;
-  background-image: radial-gradient(circle at 12% 0%, rgba(56, 189, 248, 0.10), transparent 36%),
-                    radial-gradient(circle at 90% 10%, rgba(129, 140, 248, 0.10), transparent 34%);
-}
-.topbar {
-  position: sticky; top: 0; z-index: 50;
-  background: color-mix(in srgb, var(--bg-elev) 88%, transparent);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--border);
-  padding: 12px 24px;
-  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
-}
-.brand { display: flex; align-items: center; gap: 12px; }
-.brand-badge {
-  width: 40px; height: 40px; border-radius: 11px;
-  background: linear-gradient(135deg, #0284c7, #6366f1);
-  display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 15px;
-  box-shadow: 0 6px 18px rgba(2, 132, 199, 0.35);
-}
-.brand h1 { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
-.brand p { font-size: 12px; color: var(--text-muted); }
-.top-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.pill {
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 6px 12px; border-radius: 999px;
-  background: var(--bg-card); border: 1px solid var(--border);
-  font-size: 12px; font-weight: 600; color: var(--text-muted);
-}
-.pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); }
-.pill.bad .dot { background: var(--rose); }
-.pill.warn .dot { background: var(--amber); }
-.btn {
-  font-family: var(--font-sans); font-size: 13px; font-weight: 600;
-  padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border);
-  background: var(--bg-card); color: var(--text); cursor: pointer;
-  transition: all 0.16s ease; display: inline-flex; align-items: center; gap: 6px;
-}
-.btn:hover { border-color: var(--accent); transform: translateY(-1px); }
-.btn-primary { background: linear-gradient(135deg, #0284c7, #4f46e5); color: #fff; border-color: transparent; }
-.btn-primary:hover { filter: brightness(1.08); }
-.btn-emerald { background: rgba(16, 185, 129, 0.16); color: var(--emerald); border-color: rgba(16, 185, 129, 0.35); }
-.btn-rose { background: rgba(244, 63, 94, 0.15); color: var(--rose); border-color: rgba(244, 63, 94, 0.35); }
-.btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
-
-.container { max-width: 1280px; margin: 0 auto; padding: 20px 24px 48px; }
-
-.tabs {
-  display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
-  margin-bottom: 20px;
-}
-@media (max-width: 860px) { .tabs { grid-template-columns: repeat(2, 1fr); } }
-.tab-btn {
-  text-align: left; padding: 13px 16px; border-radius: var(--radius);
-  background: var(--bg-card); border: 1px solid var(--border);
-  color: var(--text); cursor: pointer; transition: all 0.18s ease;
-  display: flex; flex-direction: column; gap: 3px;
-}
-.tab-btn:hover { border-color: var(--accent); }
-.tab-btn.active {
-  background: linear-gradient(135deg, rgba(2, 132, 199, 0.18), rgba(99, 102, 241, 0.16));
-  border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset;
-}
-.tab-code { font-size: 11px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.05em; }
-.tab-title { font-size: 14px; font-weight: 700; }
-.tab-sub { font-size: 11.5px; color: var(--text-muted); }
-
-.panel { display: none; animation: fadeIn 0.2s ease; }
-.panel.active { display: block; }
-@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-
-.grid-2 { display: grid; grid-template-columns: 1.05fr 1fr; gap: 18px; align-items: start; }
-@media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
-
-.card {
-  background: var(--bg-card); border: 1px solid var(--border);
-  border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow);
-}
-.card + .card { margin-top: 16px; }
-.card-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
-.card-title { font-size: 16px; font-weight: 700; }
-.badge {
-  font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
-  background: rgba(56, 189, 248, 0.14); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.3);
-}
-.badge.green { background: rgba(16, 185, 129, 0.14); color: var(--emerald); border-color: rgba(16, 185, 129, 0.32); }
-.badge.red { background: rgba(244, 63, 94, 0.14); color: var(--rose); border-color: rgba(244, 63, 94, 0.32); }
-.badge.amber { background: rgba(251, 191, 36, 0.14); color: var(--amber); border-color: rgba(251, 191, 36, 0.32); }
-
-/* IPv6 Studio */
-.ipv6-input-row { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
-.mono-input {
-  flex: 1; min-width: 240px; font-family: var(--font-mono); font-size: 15px; font-weight: 600;
-  padding: 11px 14px; border-radius: 10px; border: 1px solid var(--border);
-  background: var(--bg-input); color: var(--text); outline: none;
-}
-.mono-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16); }
-.hextet-strip {
-  display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin: 12px 0;
-}
-@media (max-width: 700px) { .hextet-strip { grid-template-columns: repeat(4, 1fr); } }
-.hextet {
-  text-align: center; padding: 10px 6px; border-radius: 10px;
-  background: var(--bg-input); border: 1px solid var(--border);
-  font-family: var(--font-mono); font-size: 15px; font-weight: 700;
-}
-.hextet .idx { display: block; font-family: var(--font-sans); font-size: 10px; color: var(--text-muted); margin-bottom: 3px; }
-.hextet.zero-run { background: rgba(129, 140, 248, 0.18); border-color: var(--accent-2); color: var(--accent-2); }
-.hextet .lead-zero { color: var(--rose); text-decoration: line-through; opacity: 0.72; }
-.step-box {
-  padding: 13px 15px; border-radius: 11px; background: var(--bg-input);
-  border-left: 4px solid var(--accent); margin-top: 10px;
-}
-.step-box.r2 { border-left-color: var(--accent-2); }
-.step-box.final { border-left-color: var(--emerald); background: rgba(16, 185, 129, 0.08); }
-.step-label { font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 4px; }
-.step-val { font-family: var(--font-mono); font-size: 18px; font-weight: 700; word-break: break-all; }
-.preset-bar { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
-
-/* Windows TCP/IPv4 Dialog */
-.win-dialog {
-  background: #f8fafc; color: #0f172a; border-radius: 12px; overflow: hidden;
-  border: 1px solid #cbd5e1; box-shadow: 0 14px 32px rgba(0,0,0,0.32);
-}
-.win-titlebar {
-  background: linear-gradient(90deg, #1e293b, #0f172a); color: #f8fafc;
-  padding: 10px 14px; font-size: 13px; font-weight: 600;
-  display: flex; justify-content: space-between; align-items: center;
-}
-.win-body { padding: 16px; }
-.win-group {
-  border: 1px solid #cbd5e1; border-radius: 9px; padding: 12px 14px;
-  background: #ffffff; margin-bottom: 12px;
-}
-.radio-row { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; margin-bottom: 8px; cursor: pointer; }
-.ip-field {
-  display: grid; grid-template-columns: 155px 1fr; align-items: center; gap: 10px;
-  margin: 7px 0; font-size: 13px;
-}
-.ip-field input {
-  font-family: var(--font-mono); font-size: 14px; font-weight: 700;
-  padding: 7px 10px; border-radius: 7px; border: 1.5px solid #94a3b8;
-  background: #fff; color: #0f172a; width: 100%;
-}
-.ip-field input:disabled { background: #e2e8f0; color: #64748b; }
-.ip-field input.err { border-color: #e11d48; background: #fff1f2; }
-.ip-field input.ok { border-color: #059669; background: #ecfdf5; }
-.win-footer { display: flex; justify-content: flex-end; gap: 8px; padding-top: 4px; }
-
-/* Terminal */
-.terminal {
-  background: #090d16; color: #e2e8f0; border-radius: 12px;
-  border: 1px solid rgba(56, 189, 248, 0.28); overflow: hidden;
-  display: flex; flex-direction: column; height: 480px;
-}
-.term-bar {
-  background: #131c2e; padding: 9px 14px; display: flex; align-items: center; justify-content: space-between;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.16); font-size: 12.5px; color: #cbd5e1;
-}
-.term-dots { display: flex; gap: 6px; }
-.term-dots span { width: 10px; height: 10px; border-radius: 50%; }
-.term-out {
-  flex: 1; padding: 14px 16px; overflow-y: auto;
-  font-family: var(--font-mono); font-size: 13.5px; line-height: 1.55; white-space: pre-wrap;
-}
-.term-in-row {
-  display: flex; align-items: center; gap: 8px; padding: 10px 14px;
-  background: #0f172a; border-top: 1px solid rgba(148, 163, 184, 0.18);
-  font-family: var(--font-mono); font-size: 13.5px;
-}
-.term-prompt { color: #38bdf8; font-weight: 700; white-space: nowrap; }
-.term-input {
-  flex: 1; background: transparent; border: none; color: #f8fafc;
-  font-family: var(--font-mono); font-size: 13.5px; outline: none;
-}
-.c-ok { color: #34d399; }
-.c-err { color: #fb7185; }
-.c-warn { color: #fbbf24; }
-.c-info { color: #38bdf8; }
-.c-dim { color: #94a3b8; }
-
-/* 4-Step Tracker */
-.steps-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
-@media (max-width: 700px) { .steps-4 { grid-template-columns: repeat(2, 1fr); } }
-.s4-item {
-  padding: 10px 12px; border-radius: 10px; background: var(--bg-input);
-  border: 1px solid var(--border); font-size: 12px;
-}
-.s4-item.pass { border-color: var(--emerald); background: rgba(16, 185, 129, 0.12); }
-.s4-item.fail { border-color: var(--rose); background: rgba(244, 63, 94, 0.12); }
-.s4-num { font-weight: 700; color: var(--accent); font-size: 11px; }
-.s4-cmd { font-family: var(--font-mono); font-size: 12px; font-weight: 700; margin: 2px 0; }
-
-.mission-list { display: grid; gap: 10px; }
-.mission-card {
-  padding: 13px 15px; border-radius: 11px; background: var(--bg-input);
-  border: 1px solid var(--border); cursor: pointer; transition: all 0.15s ease;
-}
-.mission-card:hover { border-color: var(--accent); }
-.mission-card.active { border-color: var(--amber); background: rgba(251, 191, 36, 0.08); }
-.mission-card.solved { border-color: var(--emerald); background: rgba(16, 185, 129, 0.08); }
-
-.footer {
-  margin-top: 28px; text-align: center; font-size: 12px; color: var(--text-muted);
-  border-top: 1px solid var(--border); padding-top: 16px;
-}
-</style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>สัปดาห์ที่ 9–10: IPv6 2-Rule, ncpa.cpl &amp; CLI กู้เน็ต | 21900-1005 เครือข่ายคอมพิวเตอร์</title>
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230F766E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='2' width='6' height='6' rx='1'/%3E%3Crect x='2' y='16' width='6' height='6' rx='1'/%3E%3Crect x='16' y='16' width='6' height='6' rx='1'/%3E%3Cpath d='M12 8v4M5 16v-2a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v2'/%3E%3C/svg%3E"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="../assets/css/tokens.css" />
+  <link rel="stylesheet" href="../assets/css/app.css" />
+  <script defer src="../assets/js/icons.js"></script>
+  <script defer src="../assets/js/labs/w09-ipv6-cli-lab.js"></script>
 </head>
 <body>
+  <a href="#lab-main" class="skip-link">ข้ามไปยังเนื้อหาหลัก</a>
 
-<header class="topbar">
-  <div class="brand">
-    <div class="brand-badge">W9</div>
-    <div>
-      <h1>ห้องแล็บจำลอง IPv6 &amp; CLI กู้เน็ต (สัปดาห์ที่ 9)</h1>
-      <p>รายวิชา 21900-1005 เครือข่ายคอมพิวเตอร์ • ปวช.1 สาขาวิชาเทคโนโลยีสารสนเทศ • หัวข้อ 3.2.5–3.2.6</p>
-    </div>
-  </div>
-  <div class="top-controls">
-    <a href="../index.html" class="btn btn-sm" style="text-decoration:none;">← หน้าหลัก</a>
-    <span class="pill" id="netStatusPill"><span class="dot"></span><span id="netStatusText">อินเทอร์เน็ตปกติ (192.168.10.25)</span></span>
-    <button class="btn btn-sm" onclick="toggleTheme()" id="themeBtn">สลับโหมดสว่าง</button>
-  </div>
-</header>
-
-<main class="container">
-  <nav class="tabs" role="tablist">
-    <button class="tab-btn active" onclick="switchTab('ipv6', this)">
-      <span class="tab-code">3.2.5 • โมดูล 1</span>
-      <span class="tab-title">IPv6 2-Rule Studio</span>
-      <span class="tab-sub">ฝึกย่อรูป 128 บิต ทีละขั้น + โจทย์ทดสอบ</span>
-    </button>
-    <button class="tab-btn" onclick="switchTab('tcpip', this)">
-      <span class="tab-code">3.2.5 • โมดูล 2</span>
-      <span class="tab-title">ตั้งค่า TCP/IPv4 (ncpa.cpl)</span>
-      <span class="tab-sub">Static vs DHCP + ตรวจค่า 4 พารามิเตอร์สด</span>
-    </button>
-    <button class="tab-btn" onclick="switchTab('cli', this)">
-      <span class="tab-code">3.2.6 • โมดูล 3</span>
-      <span class="tab-title">CLI Terminal + แนวทาง 4 ขั้น</span>
-      <span class="tab-sub">รัน ipconfig, ping, tracert ตามค่าเครื่องจริง</span>
-    </button>
-    <button class="tab-btn" onclick="switchTab('breakfix', this)">
-      <span class="tab-code">3.2.6 • โมดูล 4</span>
-      <span class="tab-title">ภารกิจกู้เน็ต Break-Fix</span>
-      <span class="tab-sub">เคส PC-LAB-04 จากสไลด์ + 3 เคสหน้างาน</span>
-    </button>
-  </nav>
-
-  <!-- TAB 1: IPv6 -->
-  <section id="tab-ipv6" class="panel active">
-    <div class="grid-2">
-      <div class="card">
-        <div class="card-header">
-          <h2 class="card-title">เครื่องย่อรูป IPv6 128 บิต อัตโนมัติ (2 กฎมาตรฐาน)</h2>
-          <span class="badge">3.2.5</span>
-        </div>
-        <p style="font-size:13px;color:var(--text-muted);margin-bottom:10px;">
-          พิมพ์หมายเลข IPv6 แบบเต็ม 8 กลุ่ม (กลุ่มละ 4 หลักฐานสิบหก) หรือเลือกตัวอย่างด้านล่าง เพื่อดูการตัดเลข 0 นำหน้าและการยุบ <code>::</code> แบบทีละขั้นตอน
-        </p>
-        <div class="ipv6-input-row">
-          <input type="text" id="ipv6Input" class="mono-input" value="2001:0db8:0000:0000:0000:0000:0000:0001" oninput="analyzeIPv6()">
-          <button class="btn btn-primary" onclick="analyzeIPv6()">ย่อรูปทันที</button>
-        </div>
-        <div class="preset-bar">
-          <button class="btn btn-sm" onclick="setIPv6('2001:0db8:0000:0000:0000:0000:0000:0001')">ตัวอย่างสไลด์ (2001:0db8...)</button>
-          <button class="btn btn-sm" onclick="setIPv6('fe80:0000:0000:0000:020c:29ff:fe1a:0005')">Link-Local (fe80::)</button>
-          <button class="btn btn-sm" onclick="setIPv6('2001:0000:0000:00a0:0000:0000:0000:0010')">มีกลุ่มศูนย์ 2 ช่วง</button>
-          <button class="btn btn-sm" onclick="setIPv6('0000:0000:0000:0000:0000:0000:0000:0001')">Loopback (::1)</button>
-        </div>
-        <div id="ipv6Error" style="color:var(--rose);font-size:13px;margin-top:10px;display:none;"></div>
-        <div class="hextet-strip" id="hextetStrip"></div>
-        <div class="step-box">
-          <div class="step-label">กฎข้อที่ 1 — ตัดเลข 0 นำหน้าทุกกลุ่ม (ห้ามตัด 0 ท้ายเด็ดขาด; ถ้า 0000 เหลือ 0 ตัวเดียว)</div>
-          <div class="step-val" id="ipv6Rule1">2001:db8:0:0:0:0:0:1</div>
-        </div>
-        <div class="step-box r2">
-          <div class="step-label">กฎข้อที่ 2 — ยุบกลุ่ม 0 ที่ติดกันยาวที่สุดเป็น :: ได้เพียง 1 ครั้ง</div>
-          <div class="step-val" id="ipv6Rule2">2001:db8::1</div>
-        </div>
-        <div class="step-box final">
-          <div class="step-label" id="ipv6Stats">ผลลัพธ์สุดท้าย (ประหยัดจาก 39 ตัวอักษร เหลือ 11 ตัวอักษร!)</div>
-          <div class="step-val" id="ipv6Final" style="color:var(--emerald);">2001:db8::1</div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <h2 class="card-title">สนามทดสอบย่อรูป IPv6 (ตรวจคำตอบทันที)</h2>
-          <span class="badge green" id="ipv6ScoreBadge">คะแนน 0 / 4</span>
-        </div>
-        <p style="font-size:13px;color:var(--text-muted);margin-bottom:14px;">
-          ลองพิมพ์รูปย่อที่สั้นที่สุดตามกฎทั้ง 2 ข้อ แล้วกดตรวจคำตอบ (ระวัง: ใช้ <code>::</code> ได้แค่ครั้งเดียว และห้ามตัดเลข 0 ด้านท้าย!)
-        </p>
-        <div id="ipv6QuizList"></div>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="../index.html#/home" class="brand-link" aria-label="กลับหน้าหลักรายวิชา 21900-1005">
+        <span class="brand-mark" id="brand-mark-icon"></span>
+        <span class="brand-text">
+          <span class="brand-code">21900-1005 • สัปดาห์ที่ 9–10</span>
+          <span class="brand-title">IPv6 &amp; CLI กู้เน็ต</span>
+        </span>
+      </a>
+      <nav class="topbar-nav" aria-label="เมนูหลัก">
+        <a href="../index.html#/home" class="nav-link">หน้าหลักอีเลิร์นนิง</a>
+        <a href="../index.html#/roadmap" class="nav-link">แผน 17 สัปดาห์</a>
+        <a href="../index.html#/unit/w09/slides" class="nav-link">สไลด์ ส.9–10</a>
+        <a href="../index.html#/unit/w09/study" class="nav-link">ใบงาน ส.9–10</a>
+      </nav>
+      <div class="topbar-actions">
+        <a href="../index.html#/home" class="btn btn-ghost btn-sm">หน้าหลัก</a>
+        <button type="button" class="btn btn-ghost btn-sm" data-theme-toggle aria-pressed="false" aria-label="สลับโหมดสีหน้าจอ">โหมดมืด</button>
       </div>
     </div>
-  </section>
+  </header>
 
-  <!-- TAB 2: TCP/IPv4 -->
-  <section id="tab-tcpip" class="panel">
-    <div class="grid-2">
-      <div class="card">
-        <div class="card-header">
-          <h2 class="card-title">จำลองหน้าต่าง Windows TCP/IPv4 Properties</h2>
-          <span class="badge">ncpa.cpl</span>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
-          <button class="btn btn-sm btn-emerald" onclick="applyPreset('ok')">ค่าห้องแล็บปกติ (.10.25)</button>
-          <button class="btn btn-sm btn-rose" onclick="applyPreset('pclab04')">โหลดเคสพัง PC-LAB-04</button>
-          <button class="btn btn-sm" onclick="applyPreset('nodns')">เคส DNS พัง</button>
-          <button class="btn btn-sm" onclick="applyPreset('apipa')">เคส DHCP ล่ม (APIPA)</button>
-        </div>
-        <div class="win-dialog">
-          <div class="win-titlebar">
-            <span>Internet Protocol Version 4 (TCP/IPv4) Properties — <strong id="pcNameLabel">PC-LAB-01</strong></span>
-            <span>×</span>
+  <main id="lab-main" class="app-main" tabindex="-1">
+    <div class="container">
+      <section class="workspace-header" style="margin-bottom: var(--space-200);">
+        <div class="workspace-title-row">
+          <div>
+            <span class="badge badge-demo">หน่วยที่ 3 • สัปดาห์ที่ 9–10</span>
+            <h1 style="margin-top: 8px; font-size: var(--text-2xl);">ห้องปฏิบัติการจำลอง: IPv6 2-Rule Studio, Windows ncpa.cpl, CLI &amp; Break-Fix</h1>
+            <p style="color: var(--ink-muted); font-size: var(--text-sm); margin-top: 4px;">
+              ฝึกย่อรูป IPv6 128 บิต ตั้งค่าการ์ดแลน TCP/IPv4 ใช้คำสั่ง ipconfig / ping / tracert และแก้ปัญหาเคส PC-LAB-04
+            </p>
           </div>
-          <div class="win-body">
-            <div class="win-group">
-              <label class="radio-row"><input type="radio" name="ipMode" value="dhcp" onchange="toggleIpMode()"> Obtain an IP address automatically (Dynamic DHCP)</label>
-              <label class="radio-row"><input type="radio" name="ipMode" value="static" checked onchange="toggleIpMode()"> Use the following IP address: (Static IP)</label>
-              <div class="ip-field"><label>IP address:</label><input id="inIp" value="192.168.10.25"></div>
-              <div class="ip-field"><label>Subnet mask:</label><input id="inMask" value="255.255.255.0"></div>
-              <div class="ip-field"><label>Default gateway:</label><input id="inGw" value="192.168.10.1"></div>
-            </div>
-            <div class="win-group">
-              <label class="radio-row"><input type="radio" name="dnsMode" value="auto" onchange="toggleIpMode()"> Obtain DNS server address automatically</label>
-              <label class="radio-row"><input type="radio" name="dnsMode" value="manual" checked onchange="toggleIpMode()"> Use the following DNS server addresses:</label>
-              <div class="ip-field"><label>Preferred DNS server:</label><input id="inDns1" value="8.8.8.8"></div>
-              <div class="ip-field"><label>Alternate DNS server:</label><input id="inDns2" value="1.1.1.1"></div>
-            </div>
-            <div class="win-footer">
-              <button class="btn btn-primary" onclick="saveNicConfig()">บันทึกค่าลงการ์ดแลน (OK)</button>
-            </div>
-          </div>
+          <a href="../index.html#/unit/w09/lab" class="btn btn-secondary btn-sm">เปิดในห้องเรียน 3 เสาหลัก</a>
+        </div>
+      </section>
+
+      <aside class="review-bridge" data-testid="lab-review-bridge" aria-label="ทางลัดทบทวนสไลด์และใบงาน">
+        <div class="review-bridge-copy">
+          <span id="bridge-icon"></span>
+          <span>ยังไม่เข้าใจเนื้อหาหรือคำนวณไม่ถูก? เปิดสไลด์บทเรียน หรืออ่านใบเนื้อหา/ทำใบงานทบทวนได้เลย</span>
+        </div>
+        <div class="review-bridge-actions">
+          <a href="../index.html#/unit/w09/slides" class="btn btn-primary btn-sm" data-testid="jump-to-slides">เปิดสไลด์บทเรียน</a>
+          <a href="../index.html#/unit/w09/study" class="btn btn-secondary btn-sm" data-testid="jump-to-study">อ่านใบเนื้อหา &amp; ทำใบงาน</a>
+        </div>
+      </aside>
+
+      <div id="lab-root" data-testid="lab-container"></div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <div class="footer-title">สื่อการสอนอีเลิร์นนิง รายวิชา 21900-1005 เครือข่ายคอมพิวเตอร์ (Demo v2.0)</div>
+        <div class="footer-meta">
+          ผู้พัฒนาและเจ้าของผลงาน: <strong>คุณ ชนกันต์ แสงขัติย์</strong> (Chanakan) — สาขาวิชาเทคโนโลยีสารสนเทศ วิทยาลัยเทคโนโลยีโปลิเทคนิคลานนา เชียงใหม่
         </div>
       </div>
-
-      <div>
-        <div class="card">
-          <div class="card-header">
-            <h2 class="card-title">ผลการวิเคราะห์พารามิเตอร์ 4 ประการ</h2>
-            <span class="badge" id="labNetBadge">วงแล็บ: 192.168.10.0/24</span>
-          </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
-            <div>
-              <label style="font-size:11.5px;color:var(--text-muted);display:block;margin-bottom:3px;">Gateway จริงของห้อง (ครูแก้สดได้)</label>
-              <input id="labGwTrue" class="mono-input" style="padding:7px 10px;font-size:13px;min-width:0;width:100%;" value="192.168.10.1" onchange="saveNicConfig()">
-            </div>
-            <div>
-              <label style="font-size:11.5px;color:var(--text-muted);display:block;margin-bottom:3px;">Mask จริงของห้อง</label>
-              <input id="labMaskTrue" class="mono-input" style="padding:7px 10px;font-size:13px;min-width:0;width:100%;" value="255.255.255.0" onchange="saveNicConfig()">
-            </div>
-          </div>
-          <div id="nicDiagList" style="display:grid;gap:8px;"></div>
-          <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn btn-primary" onclick="switchTab('cli', document.querySelectorAll('.tab-btn')[2])">ไปทดสอบใน CLI Terminal →</button>
-          </div>
-        </div>
+      <div class="footer-links">
+        <a href="../index.html#/home">หน้าหลัก</a>
+        <a href="../index.html#/unit/w09/slides">สไลด์ ส.9–10</a>
+        <a href="../index.html#/unit/w09/study">ใบงาน ส.9–10</a>
       </div>
     </div>
-  </section>
-
-  <!-- TAB 3: CLI TERMINAL -->
-  <section id="tab-cli" class="panel">
-    <div class="steps-4">
-      <div class="s4-item" id="s4-1"><div class="s4-num">ขั้นที่ 1 • เช็ก IP ตัวเอง</div><div class="s4-cmd">ipconfig /all</div><div class="c-dim" id="s4-1-st">ยังไม่ทดสอบ</div></div>
-      <div class="s4-item" id="s4-2"><div class="s4-num">ขั้นที่ 2 • ทดสอบการ์ดแลน</div><div class="s4-cmd">ping 127.0.0.1</div><div class="c-dim" id="s4-2-st">ยังไม่ทดสอบ</div></div>
-      <div class="s4-item" id="s4-3"><div class="s4-num">ขั้นที่ 3 • ทดสอบถึงเราเตอร์</div><div class="s4-cmd" id="s4-3-cmd">ping 192.168.10.1</div><div class="c-dim" id="s4-3-st">ยังไม่ทดสอบ</div></div>
-      <div class="s4-item" id="s4-4"><div class="s4-num">ขั้นที่ 4 • ทดสอบเน็ต/DNS</div><div class="s4-cmd">ping 8.8.8.8 / google.com</div><div class="c-dim" id="s4-4-st">ยังไม่ทดสอบ</div></div>
-    </div>
-
-    <div class="card" style="padding:14px;">
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;align-items:center;">
-        <span style="font-size:12px;color:var(--text-muted);font-weight:700;margin-right:4px;">ปุ่มลัดคำสั่ง:</span>
-        <button class="btn btn-sm" onclick="runCmd('ipconfig')">ipconfig</button>
-        <button class="btn btn-sm" onclick="runCmd('ipconfig /all')">ipconfig /all</button>
-        <button class="btn btn-sm" onclick="runCmd('ping 127.0.0.1')">ping 127.0.0.1</button>
-        <button class="btn btn-sm" onclick="runCmd('ping ' + lab.trueGw)">ping Gateway</button>
-        <button class="btn btn-sm" onclick="runCmd('ping 8.8.8.8')">ping 8.8.8.8</button>
-        <button class="btn btn-sm" onclick="runCmd('ping google.com')">ping google.com</button>
-        <button class="btn btn-sm" onclick="runCmd('tracert -d 8.8.8.8')">tracert -d 8.8.8.8</button>
-        <button class="btn btn-sm" onclick="runCmd('ipconfig /release')">/release</button>
-        <button class="btn btn-sm" onclick="runCmd('ipconfig /renew')">/renew</button>
-        <button class="btn btn-sm" onclick="runCmd('cls')">cls</button>
-      </div>
-      <div class="terminal">
-        <div class="term-bar">
-          <div class="term-dots"><span style="background:#fb7185;"></span><span style="background:#fbbf24;"></span><span style="background:#34d399;"></span></div>
-          <span>Command Prompt — Windows Network Diagnostics (จำลองผลลัพธ์ตามค่า NIC ปัจจุบัน)</span>
-          <span id="termHostTag">PC-LAB-01</span>
-        </div>
-        <div class="term-out" id="termOut"></div>
-        <div class="term-in-row">
-          <span class="term-prompt">C:\Users\Student&gt;</span>
-          <input type="text" id="termInput" class="term-input" placeholder="พิมพ์คำสั่ง เช่น ipconfig /all, ping 192.168.10.1, tracert -d 8.8.8.8 แล้วกด Enter" onkeydown="if(event.key==='Enter'){runCmd(this.value);this.value='';}">
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- TAB 4: BREAK-FIX -->
-  <section id="tab-breakfix" class="panel">
-    <div class="grid-2">
-      <div class="card">
-        <div class="card-header">
-          <h2 class="card-title">เลือกภารกิจกู้เน็ต (Break-Fix Lab Check)</h2>
-          <span class="badge amber">4 ภารกิจจริง</span>
-        </div>
-        <div class="mission-list" id="missionList"></div>
-      </div>
-      <div class="card">
-        <div class="card-header">
-          <h2 class="card-title" id="mTitle">ภารกิจที่ 1: PC-LAB-04 (เคสจากสไลด์ 11–12)</h2>
-          <span class="badge red" id="mBadge">กำลังรอการแก้ไข</span>
-        </div>
-        <p id="mDesc" style="font-size:13.5px;margin-bottom:14px;"></p>
-        <div class="step-box" style="margin-bottom:14px;">
-          <div class="step-label">ขั้นตอนการทำงานของช่างมืออาชีพ</div>
-          <div style="font-size:13px;">
-            1) กดปุ่ม <strong>“โหลดเคสนี้เข้าเครื่อง”</strong><br>
-            2) ไปแท็บ <strong>CLI Terminal</strong> รัน <code>ipconfig /all</code> และ <code>ping</code> 4 ขั้นตอน เพื่อหาหลักฐานว่าพังจุดไหน<br>
-            3) ไปแท็บ <strong>ตั้งค่า TCP/IPv4</strong> แก้พารามิเตอร์ที่ผิดให้ตรงวง <code>192.168.10.0/24</code> แล้วกดบันทึก<br>
-            4) กลับมาตรวจสถานะภารกิจ หรือรัน <code>ping google.com</code> ยืนยัน!
-          </div>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn btn-primary" onclick="loadCurrentMission()">โหลดเคสนี้เข้าเครื่อง</button>
-          <button class="btn" onclick="switchTab('cli', document.querySelectorAll('.tab-btn')[2])">เปิด CLI Terminal</button>
-          <button class="btn" onclick="switchTab('tcpip', document.querySelectorAll('.tab-btn')[1])">เปิดหน้าต่าง TCP/IPv4</button>
-          <button class="btn btn-emerald" onclick="verifyMission()">ตรวจผลการกู้เน็ต</button>
-        </div>
-        <div id="mResult" style="margin-top:14px;font-size:13.5px;"></div>
-      </div>
-    </div>
-  </section>
-
-  <footer class="footer">
-    สื่อการสอนโต้ตอบ 100% ออฟไลน์ • รายวิชา 21900-1005 เครือข่ายคอมพิวเตอร์ (สัปดาห์ที่ 9: หัวข้อ 3.2.5–3.2.6)<br>
-    ผู้พัฒนา: นายชนกันต์ แสงขัติย์ • สาขาวิชาเทคโนโลยีสารสนเทศ วิทยาลัยเทคโนโลยีโปลิเทคนิคลานนา เชียงใหม่
   </footer>
-</main>
 
-<script>
-// ===== GLOBAL STATE =====
-const lab = {
-  host: 'PC-LAB-01',
-  trueGw: '192.168.10.1',
-  trueMask: '255.255.255.0',
-  dhcp: false,
-  dnsAuto: false,
-  ip: '192.168.10.25',
-  mask: '255.255.255.0',
-  gw: '192.168.10.1',
-  dns1: '8.8.8.8',
-  dns2: '1.1.1.1',
-  cableOk: true,
-  dhcpServerUp: true,
-  activeMission: 0,
-  solvedMissions: {}
-};
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (!window.NetLab) return;
+      window.NetLab.initTheme();
 
-const missions = [
-  {
-    id: 0, host: 'PC-LAB-04',
-    title: 'ภารกิจที่ 1: PC-LAB-04 (เคสจากสไลด์ 11–12)',
-    desc: 'เครื่อง PC-LAB-04 อยู่ในวง 192.168.10.0/24 (Gateway จริงคือ 192.168.10.1) แต่เปิดเว็บและออกอินเทอร์เน็ตไม่ได้เลย! พบจุดผิดร้ายแรง 2 จุดในหน้าต่าง TCP/IPv4 — จงใช้ CLI ตรวจสอบแล้วแก้ให้กลับมาออนไลน์',
-    preset: { dhcp: false, dnsAuto: false, ip: '192.168.10.45', mask: '255.255.0.0', gw: '192.168.100.1', dns1: '8.8.8.8', dns2: '1.1.1.1', dhcpServerUp: true }
-  },
-  {
-    id: 1, host: 'PC-LAB-09',
-    title: 'ภารกิจที่ 2: ปิง 8.8.8.8 ผ่าน แต่เปิดเว็บ google.com ไม่ได้!',
-    desc: 'นักศึกษาเครื่อง PC-LAB-09 แจ้งว่าแชทและปิง 8.8.8.8 ได้ปกติ แต่เข้าเว็บไซต์ทุกเว็บขึ้น "Could not find host" จงตรวจและแก้ไขค่าที่ผิดให้ถูกต้อง',
-    preset: { dhcp: false, dnsAuto: false, ip: '192.168.10.39', mask: '255.255.255.0', gw: '192.168.10.1', dns1: '8.8.4.99', dns2: '', dhcpServerUp: true }
-  },
-  {
-    id: 2, host: 'PC-LAB-12',
-    title: 'ภารกิจที่ 3: เครื่องได้ไอพีประหลาด 169.254.x.x (APIPA)',
-    desc: 'เครื่อง PC-LAB-12 เปิดรับ DHCP อัตโนมัติ แต่บริการ DHCP Server ในห้องกำลังปิดซ่อมชั่วคราว ทำให้เครื่องแจก APIPA เอง จงเปลี่ยนเป็น Static IP ในวง 192.168.10.0/24 เพื่อให้กลับมาใช้งานได้',
-    preset: { dhcp: true, dnsAuto: true, ip: '169.254.48.112', mask: '255.255.0.0', gw: '', dns1: '', dns2: '', dhcpServerUp: false }
-  },
-  {
-    id: 3, host: 'PC-LAB-18',
-    title: 'ภารกิจที่ 4: ลืมกรอก Default Gateway (คุยในวงได้แต่ออกเน็ตไม่ได้)',
-    desc: 'เครื่อง PC-LAB-18 สามารถส่งไฟล์หาเพื่อนในวง 192.168.10.x ได้ปกติ แต่พอออกอินเทอร์เน็ตแล้วขึ้น Destination host unreachable จงตรวจสอบและแก้ไข',
-    preset: { dhcp: false, dnsAuto: false, ip: '192.168.10.58', mask: '255.255.255.0', gw: '', dns1: '1.1.1.1', dns2: '8.8.8.8', dhcpServerUp: true }
-  }
-];
+      var brandMark = document.getElementById('brand-mark-icon');
+      if (brandMark && window.NetLab.icons) brandMark.innerHTML = window.NetLab.icons.svg('terminal', 'nl-icon');
 
-function toggleTheme() {
-  const html = document.documentElement;
-  const isDark = html.getAttribute('data-theme') === 'dark';
-  html.setAttribute('data-theme', isDark ? 'light' : 'dark');
-  document.getElementById('themeBtn').textContent = isDark ? 'สลับโหมดมืด' : 'สลับโหมดสว่าง';
-}
+      var bridgeIcon = document.getElementById('bridge-icon');
+      if (bridgeIcon && window.NetLab.icons) bridgeIcon.innerHTML = window.NetLab.icons.svg('book', 'nl-icon');
 
-function switchTab(name, btn) {
-  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-  document.getElementById('tab-' + name).classList.add('active');
-  if (btn) btn.classList.add('active');
-}
-
-// ===== MODULE 1: IPv6 2-RULE COMPRESSOR =====
-function compressIPv6Detailed(raw) {
-  const clean = raw.trim().toLowerCase();
-  const parts = clean.split(':');
-  if (parts.length !== 8 || parts.some(p => !/^[0-9a-f]{1,4}$/.test(p))) {
-    return { error: 'กรุณากรอก IPv6 แบบเต็มครบ 8 กลุ่ม คั่นด้วย : (กลุ่มละ 1–4 หลักเลขฐานสิบหก 0-9, a-f)' };
-  }
-  const padded = parts.map(p => p.padStart(4, '0'));
-  const r1 = padded.map(p => p.replace(/^0+/, '') || '0');
-  // Find longest run of '0' with length >= 2
-  let bestStart = -1, bestLen = 0, curStart = -1, curLen = 0;
-  for (let i = 0; i < 8; i++) {
-    if (r1[i] === '0') {
-      if (curStart === -1) curStart = i;
-      curLen++;
-      if (curLen > bestLen) { bestLen = curLen; bestStart = curStart; }
-    } else { curStart = -1; curLen = 0; }
-  }
-  let r2 = r1.join(':');
-  if (bestLen >= 2) {
-    const left = r1.slice(0, bestStart).join(':');
-    const right = r1.slice(bestStart + bestLen).join(':');
-    r2 = left + '::' + right;
-  }
-  return { padded, r1, r1Str: r1.join(':'), r2, bestStart: bestLen >= 2 ? bestStart : -1, bestLen: bestLen >= 2 ? bestLen : 0 };
-}
-
-function setIPv6(val) {
-  document.getElementById('ipv6Input').value = val;
-  analyzeIPv6();
-}
-
-function analyzeIPv6() {
-  const raw = document.getElementById('ipv6Input').value;
-  const res = compressIPv6Detailed(raw);
-  const errEl = document.getElementById('ipv6Error');
-  if (res.error) {
-    errEl.style.display = 'block'; errEl.textContent = res.error;
-    return;
-  }
-  errEl.style.display = 'none';
-  const strip = document.getElementById('hextetStrip');
-  strip.innerHTML = res.padded.map((h, i) => {
-    const inRun = res.bestLen >= 2 && i >= res.bestStart && i < res.bestStart + res.bestLen;
-    const stripped = res.r1[i];
-    const leadCount = h.length - stripped.length;
-    const leadPart = h.slice(0, leadCount);
-    const keepPart = h.slice(leadCount);
-    return `<div class="hextet ${inRun ? 'zero-run' : ''}"><span class="idx">กลุ่ม ${i+1}</span><span class="lead-zero">${leadPart}</span>${keepPart}</div>`;
-  }).join('');
-  document.getElementById('ipv6Rule1').textContent = res.r1Str;
-  document.getElementById('ipv6Rule2').textContent = res.r2;
-  document.getElementById('ipv6Final').textContent = res.r2;
-  const fullLen = res.padded.join(':').length;
-  document.getElementById('ipv6Stats').textContent = `ผลลัพธ์สุดท้าย (ประหยัดจาก ${fullLen} ตัวอักษร เหลือเพียง ${res.r2.length} ตัวอักษร!)`;
-}
-
-const ipv6Quizzes = [
-  { full: '2001:0db8:0000:0000:0000:0000:0000:0001', ans: '2001:db8::1' },
-  { full: 'fe80:0000:0000:0000:0000:0000:0000:0010', ans: 'fe80::10' },
-  { full: '2001:0db8:00a0:0000:0000:0000:0001:0100', ans: '2001:db8:a0::1:100' },
-  { full: '2001:0000:0000:0005:0000:0000:0000:000a', ans: '2001:0:0:5::a' }
-];
-const quizPassed = [false, false, false, false];
-
-function renderIPv6Quizzes() {
-  const box = document.getElementById('ipv6QuizList');
-  box.innerHTML = ipv6Quizzes.map((q, i) => `
-    <div class="step-box" style="margin-bottom:10px;border-left-color:var(--accent-2);">
-      <div class="step-label">ข้อที่ ${i+1}: จงย่อรูปหมายเลขต่อไปนี้ให้สั้นที่สุด</div>
-      <div style="font-family:var(--font-mono);font-size:13.5px;margin-bottom:8px;word-break:break-all;">${q.full}</div>
-      <div style="display:flex;gap:6px;">
-        <input id="q6_${i}" class="mono-input" style="padding:7px 10px;font-size:13.5px;min-width:0;" placeholder="พิมพ์รูปย่อ เช่น 2001:db8::1">
-        <button class="btn btn-sm btn-primary" onclick="checkIPv6Quiz(${i})">ตรวจ</button>
-      </div>
-      <div id="q6_fb_${i}" style="font-size:12.5px;margin-top:5px;"></div>
-    </div>
-  `).join('');
-}
-
-function checkIPv6Quiz(i) {
-  const val = document.getElementById('q6_' + i).value.trim().toLowerCase();
-  const fb = document.getElementById('q6_fb_' + i);
-  if (val === ipv6Quizzes[i].ans) {
-    quizPassed[i] = true;
-    fb.innerHTML = `<span class="c-ok">✓ ถูกต้องสมบูรณ์! (${ipv6Quizzes[i].ans})</span>`;
-  } else if (val.split('::').length > 2) {
-    fb.innerHTML = `<span class="c-err">✗ ผิดกฎข้อที่ 2: ห้ามใช้ :: เกิน 1 ครั้งในหมายเลขเดียวกัน!</span>`;
-  } else {
-    fb.innerHTML = `<span class="c-warn">✗ ยังไม่สั้นที่สุดหรือตัดเลข 0 ผิดตำแหน่ง ลองตรวจกฎข้อ 1 (ตัดเฉพาะ 0 หน้า) และกฎข้อ 2 (ยุบช่วงยาวสุด)</span>`;
-  }
-  const score = quizPassed.filter(Boolean).length;
-  document.getElementById('ipv6ScoreBadge').textContent = `คะแนน ${score} / ${ipv6Quizzes.length}`;
-}
-
-// ===== MODULE 2: TCP/IPv4 CONFIG =====
-function isValidIPv4(ip) {
-  const parts = (ip || '').trim().split('.');
-  if (parts.length !== 4) return false;
-  return parts.every(p => /^\d+$/.test(p) && Number(p) >= 0 && Number(p) <= 255);
-}
-function ipToInt(ip) {
-  return ip.split('.').reduce((acc, oct) => (acc << 8) + Number(oct), 0) >>> 0;
-}
-function sameSubnet(ip1, ip2, mask) {
-  if (!isValidIPv4(ip1) || !isValidIPv4(ip2) || !isValidIPv4(mask)) return false;
-  const m = ipToInt(mask);
-  return (ipToInt(ip1) & m) === (ipToInt(ip2) & m);
-}
-
-function toggleIpMode() {
-  const isDhcp = document.querySelector('input[name="ipMode"]:checked').value === 'dhcp';
-  const isDnsAuto = document.querySelector('input[name="dnsMode"]:checked').value === 'auto';
-  ['inIp', 'inMask', 'inGw'].forEach(id => document.getElementById(id).disabled = isDhcp);
-  ['inDns1', 'inDns2'].forEach(id => document.getElementById(id).disabled = isDnsAuto);
-}
-
-function syncUiFromLab() {
-  document.getElementById('pcNameLabel').textContent = lab.host;
-  document.getElementById('termHostTag').textContent = lab.host;
-  document.querySelector(`input[name="ipMode"][value="${lab.dhcp ? 'dhcp' : 'static'}"]`).checked = true;
-  document.querySelector(`input[name="dnsMode"][value="${lab.dnsAuto ? 'auto' : 'manual'}"]`).checked = true;
-  document.getElementById('inIp').value = lab.ip;
-  document.getElementById('inMask').value = lab.mask;
-  document.getElementById('inGw').value = lab.gw;
-  document.getElementById('inDns1').value = lab.dns1;
-  document.getElementById('inDns2').value = lab.dns2;
-  toggleIpMode();
-  evaluateNetwork();
-}
-
-function applyPreset(name) {
-  if (name === 'ok') {
-    Object.assign(lab, { host: 'PC-LAB-01', dhcp: false, dnsAuto: false, ip: '192.168.10.25', mask: '255.255.255.0', gw: lab.trueGw, dns1: '8.8.8.8', dns2: '1.1.1.1', dhcpServerUp: true });
-  } else if (name === 'pclab04') {
-    Object.assign(lab, { host: 'PC-LAB-04', dhcp: false, dnsAuto: false, ip: '192.168.10.45', mask: '255.255.0.0', gw: '192.168.100.1', dns1: '8.8.8.8', dns2: '1.1.1.1', dhcpServerUp: true });
-  } else if (name === 'nodns') {
-    Object.assign(lab, { host: 'PC-LAB-09', dhcp: false, dnsAuto: false, ip: '192.168.10.39', mask: '255.255.255.0', gw: lab.trueGw, dns1: '8.8.4.99', dns2: '', dhcpServerUp: true });
-  } else if (name === 'apipa') {
-    Object.assign(lab, { host: 'PC-LAB-12', dhcp: true, dnsAuto: true, ip: '169.254.48.112', mask: '255.255.0.0', gw: '', dns1: '', dns2: '', dhcpServerUp: false });
-  }
-  syncUiFromLab();
-}
-
-function saveNicConfig() {
-  lab.trueGw = document.getElementById('labGwTrue').value.trim() || '192.168.10.1';
-  lab.trueMask = document.getElementById('labMaskTrue').value.trim() || '255.255.255.0';
-  document.getElementById('s4-3-cmd').textContent = 'ping ' + lab.trueGw;
-  lab.dhcp = document.querySelector('input[name="ipMode"]:checked').value === 'dhcp';
-  lab.dnsAuto = document.querySelector('input[name="dnsMode"]:checked').value === 'auto';
-  if (lab.dhcp) {
-    if (lab.dhcpServerUp) {
-      const prefix = lab.trueGw.split('.').slice(0,3).join('.');
-      lab.ip = prefix + '.105'; lab.mask = lab.trueMask; lab.gw = lab.trueGw;
-    } else {
-      lab.ip = '169.254.48.112'; lab.mask = '255.255.0.0'; lab.gw = '';
-    }
-  } else {
-    lab.ip = document.getElementById('inIp').value.trim();
-    lab.mask = document.getElementById('inMask').value.trim();
-    lab.gw = document.getElementById('inGw').value.trim();
-  }
-  if (lab.dnsAuto) {
-    lab.dns1 = lab.dhcpServerUp ? '8.8.8.8' : '';
-    lab.dns2 = lab.dhcpServerUp ? '1.1.1.1' : '';
-  } else {
-    lab.dns1 = document.getElementById('inDns1').value.trim();
-    lab.dns2 = document.getElementById('inDns2').value.trim();
-  }
-  syncUiFromLab();
-}
-
-function diagnoseNic() {
-  const validIp = isValidIPv4(lab.ip) && !lab.ip.startsWith('169.254.') && lab.ip !== lab.trueGw;
-  const ipInLab = validIp && sameSubnet(lab.ip, lab.trueGw, lab.trueMask);
-  const maskExact = lab.mask === lab.trueMask;
-  const gwOk = isValidIPv4(lab.gw) && lab.gw === lab.trueGw && sameSubnet(lab.ip, lab.gw, lab.mask);
-  const validPublicDns = ['8.8.8.8', '8.8.4.4', '1.1.1.1', '1.0.0.1', '9.9.9.9', lab.trueGw];
-  const dnsOk = validPublicDns.includes(lab.dns1) || validPublicDns.includes(lab.dns2);
-  const canPingGw = ipInLab && maskExact && sameSubnet(lab.ip, lab.trueGw, lab.mask);
-  const canPingInet = canPingGw && gwOk;
-  const canResolveDns = canPingInet && dnsOk;
-  return { validIp, ipInLab, maskExact, gwOk, dnsOk, canPingGw, canPingInet, canResolveDns };
-}
-
-function evaluateNetwork() {
-  const d = diagnoseNic();
-  const pill = document.getElementById('netStatusPill');
-  const txt = document.getElementById('netStatusText');
-  pill.className = 'pill ' + (d.canResolveDns ? '' : d.canPingInet ? 'warn' : 'bad');
-  if (d.canResolveDns) txt.textContent = `ออนไลน์สมบูรณ์ (${lab.ip})`;
-  else if (d.canPingInet) txt.textContent = `ปิงเน็ตได้ แต่ DNS มีปัญหา (${lab.ip})`;
-  else txt.textContent = `ออกอินเทอร์เน็ตไม่ได้ (${lab.ip || 'ไม่มี IP'})`;
-
-  const setCls = (id, ok) => {
-    const el = document.getElementById(id);
-    el.classList.remove('ok', 'err');
-    el.classList.add(ok ? 'ok' : 'err');
-  };
-  setCls('inIp', d.ipInLab);
-  setCls('inMask', d.maskExact);
-  setCls('inGw', d.gwOk);
-  setCls('inDns1', d.dnsOk);
-
-  const items = [
-    { name: '1. IP Address', val: lab.ip || '(ว่าง)', ok: d.ipInLab,
-      msg: lab.ip.startsWith('169.254.') ? 'ได้ค่า APIPA (DHCP แจกไม่สำเร็จ)' : d.ipInLab ? 'อยู่ในวงแล็บถูกต้องและไม่ชน Gateway' : 'อยู่นอกวงแล็บหรือรูปแบบ IP ไม่ถูกต้อง' },
-    { name: '2. Subnet Mask', val: lab.mask || '(ว่าง)', ok: d.maskExact,
-      msg: d.maskExact ? `ตรงกับขอบเขตวงแล็บ (${lab.trueMask})` : `ไม่ตรงกับวงแล็บจริง (ควรเป็น ${lab.trueMask})` },
-    { name: '3. Default Gateway', val: lab.gw || '(ว่าง)', ok: d.gwOk,
-      msg: d.gwOk ? 'ชี้ไปยัง Router ประจำวงถูกต้อง' : `ไม่ตรงกับ Gateway จริง (${lab.trueGw}) หรืออยู่คนละวง` },
-    { name: '4. DNS Server', val: [lab.dns1, lab.dns2].filter(Boolean).join(' / ') || '(ว่าง)', ok: d.dnsOk,
-      msg: d.dnsOk ? 'แปลงชื่อโดเมนเป็น IP ได้ (เช่น 8.8.8.8 / 1.1.1.1)' : 'DNS ไม่ถูกต้อง — จะปิง IP ได้แต่เปิดเว็บชื่อโดเมนไม่ได้' }
-  ];
-  document.getElementById('nicDiagList').innerHTML = items.map(it => `
-    <div class="step-box" style="margin-top:0;border-left-color:${it.ok ? 'var(--emerald)' : 'var(--rose)'};">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <strong>${it.name}: <code>${it.val}</code></strong>
-        <span class="badge ${it.ok ? 'green' : 'red'}">${it.ok ? 'ผ่าน' : 'ผิดพลาด'}</span>
-      </div>
-      <div style="font-size:12.5px;color:var(--text-muted);margin-top:3px;">${it.msg}</div>
-    </div>
-  `).join('');
-}
-
-// ===== MODULE 3: CLI TERMINAL =====
-const termOut = document.getElementById('termOut');
-function tPrint(html) {
-  termOut.innerHTML += html + '\n';
-  termOut.scrollTop = termOut.scrollHeight;
-}
-function markStep(num, state, msg) {
-  const el = document.getElementById('s4-' + num);
-  const st = document.getElementById('s4-' + num + '-st');
-  el.classList.remove('pass', 'fail');
-  el.classList.add(state);
-  st.textContent = msg;
-  st.className = state === 'pass' ? 'c-ok' : 'c-err';
-}
-
-function runCmd(raw) {
-  const cmd = (raw || '').trim();
-  if (!cmd) return;
-  tPrint(`<span class="c-info">C:\\Users\\Student&gt;</span> ${cmd}`);
-  const low = cmd.toLowerCase().replace(/\s+/g, ' ');
-  const d = diagnoseNic();
-
-  if (low === 'cls' || low === 'clear') {
-    termOut.innerHTML = ''; return;
-  }
-  if (low === 'help') {
-    tPrint(`<span class="c-dim">คำสั่งที่รองรับในห้องแล็บสัปดาห์ที่ 9:
-  ipconfig / ipconfig /all / ipconfig /release / ipconfig /renew / ipconfig /flushdns
-  ping 127.0.0.1 | ping ${lab.trueGw} | ping 8.8.8.8 | ping google.com
-  tracert -d 8.8.8.8 | tracert google.com | cls</span>`);
-    return;
-  }
-  if (low === 'ipconfig' || low === 'ipconfig /all') {
-    const all = low.includes('/all');
-    tPrint(`Windows IP Configuration\n${all ? `   Host Name . . . . . . . . . . . . : ${lab.host}\n` : ''}
-Ethernet adapter Ethernet0:
-   Connection-specific DNS Suffix  . : lannapoly.local${all ? `\n   Description . . . . . . . . . . . : Intel(R) Gigabit Network Connection\n   Physical Address. . . . . . . . . : 00-1A-2B-3C-4D-5E\n   DHCP Enabled. . . . . . . . . . . : ${lab.dhcp ? 'Yes' : 'No'}` : ''}
-   Link-local IPv6 Address . . . . . : fe80::20c:29ff:fe1a:45%12
-   IPv4 Address. . . . . . . . . . . : <span class="${d.ipInLab ? 'c-ok' : 'c-err'}">${lab.ip || '(none)'}</span>
-   Subnet Mask . . . . . . . . . . . : <span class="${d.maskExact ? 'c-ok' : 'c-err'}">${lab.mask || '(none)'}</span>
-   Default Gateway . . . . . . . . . : <span class="${d.gwOk ? 'c-ok' : 'c-err'}">${lab.gw || '(none)'}</span>${all ? `\n   DNS Servers . . . . . . . . . . . : <span class="${d.dnsOk ? 'c-ok' : 'c-err'}">${[lab.dns1, lab.dns2].filter(Boolean).join(', ') || '(none)'}</span>` : ''}`);
-    markStep(1, (d.ipInLab && d.maskExact && d.gwOk) ? 'pass' : 'fail', (d.ipInLab && d.maskExact && d.gwOk) ? 'ค่า IP/Mask/GW ปกติ' : 'พบค่าผิดปกติ!');
-    return;
-  }
-  if (low === 'ipconfig /release') {
-    if (!lab.dhcp) { tPrint('<span class="c-warn">การ์ดแลนไม่ได้ตั้งเป็น DHCP (Static IP ไม่ต้อง release)</span>'); return; }
-    lab.ip = '0.0.0.0'; lab.mask = '0.0.0.0'; lab.gw = ''; syncUiFromLab();
-    tPrint('<span class="c-dim">ปล่อยหมายเลข IP เดิมคืน DHCP Server เรียบร้อยแล้ว</span>'); return;
-  }
-  if (low === 'ipconfig /renew') {
-    if (!lab.dhcp) { tPrint('<span class="c-warn">การ์ดแลนตั้งเป็น Static IP อยู่ หากต้องการรับ DHCP ให้สลับในแท็บ TCP/IPv4</span>'); return; }
-    if (lab.dhcpServerUp) {
-      const prefix = lab.trueGw.split('.').slice(0,3).join('.');
-      lab.ip = prefix + '.105'; lab.mask = lab.trueMask; lab.gw = lab.trueGw; lab.dns1 = '8.8.8.8'; lab.dns2 = '1.1.1.1';
-      syncUiFromLab();
-      tPrint(`<span class="c-ok">ได้รับหมายเลข IP ใหม่จาก DHCP Server: ${lab.ip}</span>`);
-    } else {
-      lab.ip = '169.254.48.112'; lab.mask = '255.255.0.0'; lab.gw = ''; syncUiFromLab();
-      tPrint('<span class="c-err">An error occurred while renewing interface Ethernet0 : unable to contact your DHCP server. (ได้ APIPA 169.254.48.112)</span>');
-    }
-    return;
-  }
-  if (low === 'ipconfig /flushdns') {
-    tPrint('<span class="c-ok">Successfully flushed the DNS Resolver Cache.</span>'); return;
-  }
-  if (low.startsWith('ping ')) {
-    const target = low.split(' ')[1];
-    if (target === '127.0.0.1' || target === '::1' || target === 'localhost') {
-      tPrint(`Pinging ${target} with 32 bytes of data:
-<span class="c-ok">Reply from ${target}: bytes=32 time&lt;1ms TTL=128
-Reply from ${target}: bytes=32 time&lt;1ms TTL=128
-Reply from ${target}: bytes=32 time&lt;1ms TTL=128
-Reply from ${target}: bytes=32 time&lt;1ms TTL=128</span>
-Packets: Sent = 4, Received = 4, Lost = 0 (0% loss)`);
-      markStep(2, 'pass', 'การ์ดแลน & TCP/IP ปกติ');
-      return;
-    }
-    if (target === lab.trueGw || target === lab.gw) {
-      if (d.canPingGw && target === lab.trueGw) {
-        tPrint(`Pinging ${target} with 32 bytes of data:
-<span class="c-ok">Reply from ${target}: bytes=32 time=1ms TTL=64
-Reply from ${target}: bytes=32 time=1ms TTL=64
-Reply from ${target}: bytes=32 time&lt;1ms TTL=64
-Reply from ${target}: bytes=32 time=1ms TTL=64</span>
-Packets: Sent = 4, Received = 4, Lost = 0 (0% loss)`);
-        markStep(3, 'pass', 'ถึงเราเตอร์ประจำวงปกติ');
-      } else {
-        tPrint(`Pinging ${target} with 32 bytes of data:
-<span class="c-err">Request timed out.
-Request timed out.
-Destination host unreachable.</span>
-Packets: Sent = 4, Received = 0, Lost = 4 (100% loss)`);
-        markStep(3, 'fail', 'ติดต่อเราเตอร์ไม่ได้!');
+      var toggleBtn = document.querySelector('[data-theme-toggle]');
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', function () { window.NetLab.toggleTheme(); });
       }
-      return;
-    }
-    if (isValidIPv4(target)) {
-      if (d.canPingInet) {
-        tPrint(`Pinging ${target} with 32 bytes of data:
-<span class="c-ok">Reply from ${target}: bytes=32 time=14ms TTL=118
-Reply from ${target}: bytes=32 time=15ms TTL=118
-Reply from ${target}: bytes=32 time=14ms TTL=118
-Reply from ${target}: bytes=32 time=13ms TTL=118</span>
-Packets: Sent = 4, Received = 4, Lost = 0 (0% loss)`);
-        markStep(4, d.dnsOk ? 'pass' : 'fail', d.dnsOk ? 'ออกเน็ต + DNS ปกติ' : 'ปิง IP ได้ แต่เช็ก DNS!');
-      } else {
-        tPrint(`Pinging ${target} with 32 bytes of data:
-<span class="c-err">${!lab.gw ? 'PING: transmit failed. General failure. (ไม่ได้ตั้ง Gateway)' : 'Request timed out.\nRequest timed out.'}</span>
-Packets: Sent = 4, Received = 0, Lost = 4 (100% loss)`);
-        markStep(4, 'fail', 'ออกอินเทอร์เน็ตไม่ได้!');
+
+      var root = document.getElementById('lab-root');
+      var ctrl = new AbortController();
+      if (root && window.NetLab.labs && window.NetLab.labs.w09) {
+        window.NetLab.labs.w09.mount(root, { signal: ctrl.signal });
       }
-      return;
-    }
-    // Domain ping
-    if (!d.canResolveDns) {
-      tPrint(`<span class="c-err">Ping request could not find host ${target}. Please check the name and try again.</span>
-<span class="c-warn">(คำแนะนำ: หาก ping 8.8.8.8 ผ่านแต่ชื่อเว็บไม่ผ่าน แสดงว่าปัญหาอยู่ที่ DNS Server!)</span>`);
-      markStep(4, 'fail', 'แปลงชื่อโดเมนไม่ผ่าน (DNS)');
-    } else {
-      tPrint(`Pinging ${target} [142.250.199.14] with 32 bytes of data:
-<span class="c-ok">Reply from 142.250.199.14: bytes=32 time=16ms TTL=118
-Reply from 142.250.199.14: bytes=32 time=15ms TTL=118
-Reply from 142.250.199.14: bytes=32 time=16ms TTL=118
-Reply from 142.250.199.14: bytes=32 time=15ms TTL=118</span>
-Packets: Sent = 4, Received = 4, Lost = 0 (0% loss)`);
-      markStep(4, 'pass', 'ออกเน็ตและ DNS สมบูรณ์!');
-    }
-    return;
-  }
-  if (low.startsWith('tracert ')) {
-    const parts = low.split(' ');
-    const target = parts[parts.length - 1];
-    const isDom = !isValidIPv4(target);
-    if (isDom && !d.canResolveDns) {
-      tPrint(`<span class="c-err">Unable to resolve target system name ${target}.</span>`);
-      return;
-    }
-    if (!d.canPingInet) {
-      tPrint(`Tracing route to ${target} over a maximum of 30 hops:\n  1     *        *        *     <span class="c-err">Request timed out. (ไปไม่ถึง Default Gateway)</span>`);
-      return;
-    }
-    tPrint(`Tracing route to ${target} over a maximum of 30 hops:
-  1     1 ms     1 ms    &lt;1 ms  ${lab.trueGw}  [Router ห้องปฏิบัติการ]
-  2     6 ms     5 ms     6 ms  10.240.0.1      [ISP Gateway เชียงใหม่]
-  3    12 ms    13 ms    12 ms  172.16.88.25    [Core Backbone]
-  4    15 ms    14 ms    15 ms  <span class="c-ok">${isDom ? '142.250.199.14' : target}</span>  [ปลายทางสำเร็จ]
-Trace complete.`);
-    return;
-  }
-  tPrint(`<span class="c-warn">'${cmd}' ไม่พบคำสั่งนี้ในโหมดจำลอง — พิมพ์ help เพื่อดูรายการคำสั่งสัปดาห์ที่ 9</span>`);
-}
-
-// ===== MODULE 4: BREAK-FIX MISSIONS =====
-function renderMissions() {
-  const list = document.getElementById('missionList');
-  list.innerHTML = missions.map((m, idx) => `
-    <div class="mission-card ${lab.activeMission === idx ? 'active' : ''} ${lab.solvedMissions[idx] ? 'solved' : ''}" onclick="selectMission(${idx})">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-        <strong>${m.title}</strong>
-        <span class="badge ${lab.solvedMissions[idx] ? 'green' : 'amber'}">${lab.solvedMissions[idx] ? 'กู้เน็ตสำเร็จ ✓' : 'รอแก้'}</span>
-      </div>
-      <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">เครื่อง: ${m.host}</div>
-    </div>
-  `).join('');
-  const cur = missions[lab.activeMission];
-  document.getElementById('mTitle').textContent = cur.title;
-  document.getElementById('mDesc').textContent = cur.desc;
-  const mb = document.getElementById('mBadge');
-  mb.className = 'badge ' + (lab.solvedMissions[lab.activeMission] ? 'green' : 'red');
-  mb.textContent = lab.solvedMissions[lab.activeMission] ? 'กู้เน็ตสำเร็จแล้ว ✓' : 'กำลังรอการแก้ไข';
-}
-
-function selectMission(idx) {
-  lab.activeMission = idx;
-  document.getElementById('mResult').innerHTML = '';
-  renderMissions();
-}
-
-function loadCurrentMission() {
-  const cur = missions[lab.activeMission];
-  Object.assign(lab, { host: cur.host }, cur.preset);
-  syncUiFromLab();
-  [1,2,3,4].forEach(n => {
-    document.getElementById('s4-'+n).classList.remove('pass','fail');
-    document.getElementById('s4-'+n+'-st').textContent = 'ยังไม่ทดสอบ';
-    document.getElementById('s4-'+n+'-st').className = 'c-dim';
-  });
-  termOut.innerHTML = '';
-  tPrint(`<span class="c-warn">=== โหลดภารกิจ: ${cur.title} (${cur.host}) ===</span>\n<span class="c-dim">เริ่มตรวจสอบด้วยคำสั่ง ipconfig /all และ ping 4 ขั้นตอนได้เลย!</span>\n`);
-  document.getElementById('mResult').innerHTML = `<span class="c-info">✓ โหลดค่าพังของเครื่อง ${cur.host} เข้าสู่ระบบแล้ว! เชิญไปตรวจด้วย CLI Terminal และแก้ในแท็บ TCP/IPv4</span>`;
-}
-
-function verifyMission() {
-  const d = diagnoseNic();
-  const resEl = document.getElementById('mResult');
-  if (d.canResolveDns) {
-    lab.solvedMissions[lab.activeMission] = true;
-    renderMissions();
-    resEl.innerHTML = `<div class="step-box final"><strong class="c-ok">🎉 กู้เน็ตสำเร็จ 100%!</strong><br>เครื่อง ${lab.host} สามารถติดต่อ Gateway (${lab.trueGw}), ออกอินเทอร์เน็ต (8.8.8.8) และแปลงชื่อโดเมนผ่าน DNS ได้ครบทั้ง 4 ขั้นตอนแล้ว!</div>`;
-  } else {
-    const errs = [];
-    if (!d.ipInLab) errs.push('IP Address ยังไม่อยู่ในวงแล็บ');
-    if (!d.maskExact) errs.push(`Subnet Mask ยังไม่ตรง (${lab.trueMask})`);
-    if (!d.gwOk) errs.push(`Default Gateway ยังไม่ชี้ไป ${lab.trueGw}`);
-    if (!d.dnsOk) errs.push('DNS Server ยังไม่ถูกต้อง (แนะนำ 8.8.8.8 / 1.1.1.1)');
-    resEl.innerHTML = `<div class="step-box" style="border-left-color:var(--rose);"><strong class="c-err">ยังไม่ผ่าน — พบจุดที่ต้องแก้อีก ${errs.length} จุด:</strong><br>• ${errs.join('<br>• ')}</div>`;
-  }
-}
-
-// INIT
-analyzeIPv6();
-renderIPv6Quizzes();
-syncUiFromLab();
-renderMissions();
-tPrint('<span class="c-info">ยินดีต้อนรับสู่ห้องแล็บจำลอง CLI สัปดาห์ที่ 9 (21900-1005 เครือข่ายคอมพิวเตอร์)</span>\n<span class="c-dim">คลิกปุ่มลัดด้านบน หรือพิมพ์คำสั่ง เช่น ipconfig /all, ping 127.0.0.1, tracert -d 8.8.8.8 แล้วกด Enter</span>\n');
-</script>
+      window.addEventListener('pagehide', function () { ctrl.abort(); }, { once: true });
+    });
+  </script>
 </body>
 </html>

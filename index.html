@@ -1,620 +1,178 @@
 <!DOCTYPE html>
-<html lang="th" data-theme="dark">
+<html lang="th" data-theme="light">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ศูนย์รวมสื่อโต้ตอบ — 21900-1005 เครือข่ายคอมพิวเตอร์</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg: #0b1120;
-      --bg-elev: rgba(15, 23, 42, 0.85);
-      --card: #131d31;
-      --card-hover: #18253f;
-      --line: rgba(148, 163, 184, 0.18);
-      --line-strong: rgba(94, 234, 212, 0.45);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --teal: #14b8a6;
-      --teal-soft: rgba(20, 184, 166, 0.15);
-      --blue: #38bdf8;
-      --amber: #fbbf24;
-      --violet: #a78bfa;
-      --rose: #fb7185;
-      --shadow: 0 20px 45px -20px rgba(0, 0, 0, 0.7);
-      --radius: 20px;
-    }
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>21900-1005 เครือข่ายคอมพิวเตอร์ | สื่อการสอนอีเลิร์นนิง (Demo v2.0)</title>
+  <meta
+    name="description"
+    content="เว็บไซต์สื่อการสอนอีเลิร์นนิงรายวิชา 21900-1005 เครือข่ายคอมพิวเตอร์ ระดับ ปวช.1 สาขาวิชาเทคโนโลยีสารสนเทศ พร้อมแผนพัฒนา 17 สัปดาห์ สไลด์เนื้อหา ใบงาน และกิจกรรมทดลองโต้ตอบ"
+  />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230F766E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='2' width='6' height='6' rx='1'/%3E%3Crect x='2' y='16' width='6' height='6' rx='1'/%3E%3Crect x='16' y='16' width='6' height='6' rx='1'/%3E%3Cpath d='M12 8v4M5 16v-2a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v2'/%3E%3C/svg%3E"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+  />
+  <link rel="stylesheet" href="assets/css/tokens.css" />
+  <link rel="stylesheet" href="assets/css/app.css" />
 
-    [data-theme="light"] {
-      --bg: #f1f5f9;
-      --bg-elev: rgba(255, 255, 255, 0.9);
-      --card: #ffffff;
-      --card-hover: #f8fafc;
-      --line: rgba(15, 23, 42, 0.11);
-      --line-strong: rgba(13, 148, 136, 0.45);
-      --text: #0f172a;
-      --muted: #475569;
-      --teal: #0d9488;
-      --teal-soft: rgba(13, 148, 136, 0.12);
-      --blue: #0284c7;
-      --amber: #d97706;
-      --violet: #7c3aed;
-      --rose: #e11d48;
-      --shadow: 0 16px 36px -18px rgba(15, 23, 42, 0.18);
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: 'Prompt', 'Leelawadee UI', 'Tahoma', sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      line-height: 1.6;
-      background-image:
-        radial-gradient(circle at 12% 0%, rgba(20, 184, 166, 0.13), transparent 36%),
-        radial-gradient(circle at 88% 8%, rgba(56, 189, 248, 0.12), transparent 34%),
-        radial-gradient(circle at 50% 100%, rgba(167, 139, 250, 0.08), transparent 40%);
-    }
-
-    /* Topbar */
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      background: var(--bg-elev);
-      backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--line);
-      padding: 14px 24px;
-    }
-
-    .topbar-inner {
-      max-width: 1180px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      flex-wrap: wrap;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      text-decoration: none;
-      color: var(--text);
-    }
-
-    .brand-icon {
-      width: 42px;
-      height: 42px;
-      border-radius: 13px;
-      background: linear-gradient(135deg, #14b8a6, #3b82f6);
-      display: grid;
-      place-items: center;
-      font-size: 20px;
-      box-shadow: 0 8px 20px rgba(20, 184, 166, 0.35);
-      flex-shrink: 0;
-    }
-
-    .brand-title {
-      font-size: 17px;
-      font-weight: 700;
-      line-height: 1.25;
-    }
-
-    .brand-sub {
-      font-size: 12.5px;
-      color: var(--muted);
-    }
-
-    .top-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .theme-btn {
-      font-family: inherit;
-      font-size: 13.5px;
-      font-weight: 600;
-      padding: 8px 14px;
-      border-radius: 999px;
-      border: 1px solid var(--line);
-      background: var(--card);
-      color: var(--text);
-      cursor: pointer;
-      transition: 0.18s ease;
-    }
-
-    .theme-btn:hover {
-      border-color: var(--teal);
-      transform: translateY(-1px);
-    }
-
-    /* Main Container */
-    main {
-      flex: 1;
-      width: 100%;
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 36px 24px 64px;
-    }
-
-    /* Hero */
-    .hero {
-      position: relative;
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 26px;
-      padding: 36px 34px;
-      margin-bottom: 30px;
-      box-shadow: var(--shadow);
-      overflow: hidden;
-    }
-
-    .hero::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(120deg, rgba(20, 184, 166, 0.08), transparent 45%, rgba(56, 189, 248, 0.08));
-      pointer-events: none;
-    }
-
-    .hero-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: var(--teal-soft);
-      border: 1px solid rgba(20, 184, 166, 0.35);
-      color: var(--teal);
-      font-size: 13px;
-      font-weight: 700;
-      margin-bottom: 14px;
-    }
-
-    .hero h1 {
-      font-size: clamp(26px, 4vw, 38px);
-      font-weight: 800;
-      line-height: 1.25;
-      letter-spacing: -0.01em;
-      margin-bottom: 10px;
-    }
-
-    .hero h1 span {
-      background: linear-gradient(90deg, #5eead4, #38bdf8);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
-
-    [data-theme="light"] .hero h1 span {
-      background: linear-gradient(90deg, #0d9488, #0284c7);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
-
-    .hero p {
-      color: var(--muted);
-      font-size: 15.5px;
-      max-width: 720px;
-      margin-bottom: 22px;
-    }
-
-    .hero-meta {
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .meta-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 14px;
-      border-radius: 12px;
-      background: rgba(148, 163, 184, 0.09);
-      border: 1px solid var(--line);
-      font-size: 13.5px;
-      font-weight: 600;
-      color: var(--text);
-    }
-
-    /* Filter & Search Bar */
-    .toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      flex-wrap: wrap;
-      margin-bottom: 22px;
-    }
-
-    .filter-pills {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .filter-btn {
-      font-family: inherit;
-      font-size: 14px;
-      font-weight: 600;
-      padding: 8px 16px;
-      border-radius: 999px;
-      border: 1px solid var(--line);
-      background: var(--card);
-      color: var(--muted);
-      cursor: pointer;
-      transition: 0.16s ease;
-    }
-
-    .filter-btn:hover {
-      border-color: var(--teal);
-      color: var(--text);
-    }
-
-    .filter-btn.active {
-      background: var(--teal);
-      color: #042f2e;
-      border-color: var(--teal);
-      font-weight: 700;
-    }
-
-    .search-box {
-      position: relative;
-      min-width: 240px;
-      flex: 0 1 310px;
-    }
-
-    .search-box input {
-      width: 100%;
-      font-family: inherit;
-      font-size: 14.5px;
-      padding: 10px 14px 10px 38px;
-      border-radius: 12px;
-      border: 1px solid var(--line);
-      background: var(--card);
-      color: var(--text);
-      outline: none;
-      transition: 0.16s ease;
-    }
-
-    .search-box input:focus {
-      border-color: var(--teal);
-      box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.18);
-    }
-
-    .search-box span {
-      position: absolute;
-      left: 13px;
-      top: 50%;
-      transform: translateY(-50%);
-      font-size: 15px;
-      pointer-events: none;
-      opacity: 0.7;
-    }
-
-    /* Lab Grid */
-    .lab-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-      gap: 20px;
-    }
-
-    .lab-card {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      padding: 24px;
-      text-decoration: none;
-      color: var(--text);
-      box-shadow: var(--shadow);
-      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
-      overflow: hidden;
-    }
-
-    .lab-card::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 4px;
-      background: var(--card-accent, linear-gradient(90deg, #14b8a6, #38bdf8));
-    }
-
-    .lab-card:hover {
-      transform: translateY(-5px);
-      border-color: var(--line-strong);
-      background: var(--card-hover);
-    }
-
-    .card-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-
-    .week-badge {
-      font-family: 'JetBrains Mono', 'Prompt', monospace;
-      font-size: 12.5px;
-      font-weight: 700;
-      padding: 5px 12px;
-      border-radius: 999px;
-      background: rgba(148, 163, 184, 0.12);
-      border: 1px solid var(--line);
-      color: var(--text);
-    }
-
-    .card-emoji {
-      width: 44px;
-      height: 44px;
-      border-radius: 14px;
-      display: grid;
-      place-items: center;
-      font-size: 22px;
-      background: rgba(148, 163, 184, 0.1);
-      border: 1px solid var(--line);
-    }
-
-    .lab-card h2 {
-      font-size: 19px;
-      font-weight: 700;
-      line-height: 1.35;
-      margin-bottom: 8px;
-    }
-
-    .lab-card p {
-      font-size: 14px;
-      color: var(--muted);
-      margin-bottom: 16px;
-      flex: 1;
-    }
-
-    .feature-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-      margin-bottom: 20px;
-    }
-
-    .chip {
-      font-size: 12px;
-      font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 8px;
-      background: rgba(148, 163, 184, 0.1);
-      color: var(--text);
-      border: 1px solid var(--line);
-    }
-
-    .card-cta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-top: 14px;
-      border-top: 1px solid var(--line);
-      font-size: 14.5px;
-      font-weight: 700;
-      color: var(--teal);
-    }
-
-    .card-cta .arrow {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 32px;
-      height: 32px;
-      border-radius: 10px;
-      background: var(--teal-soft);
-      transition: transform 0.2s ease;
-    }
-
-    .lab-card:hover .card-cta .arrow {
-      transform: translateX(4px);
-    }
-
-    .empty-state {
-      grid-column: 1 / -1;
-      text-align: center;
-      padding: 48px 20px;
-      background: var(--card);
-      border: 1px dashed var(--line);
-      border-radius: var(--radius);
-      color: var(--muted);
-    }
-
-    footer {
-      border-top: 1px solid var(--line);
-      padding: 20px 24px;
-      text-align: center;
-      font-size: 13.5px;
-      color: var(--muted);
-    }
-
-    @media (max-width: 640px) {
-      .hero { padding: 26px 20px; }
-      main { padding: 24px 16px 48px; }
-      .lab-grid { grid-template-columns: 1fr; }
-    }
-  </style>
+  <script defer src="assets/js/icons.js"></script>
+  <script defer src="assets/js/course-data.js"></script>
+  <script defer src="assets/js/demo-content.js"></script>
+  <script defer src="assets/js/labs/w04-osi-media-lab.js"></script>
+  <script defer src="assets/js/labs/w08-binary-subnet-lab.js"></script>
+  <script defer src="assets/js/labs/w09-ipv6-cli-lab.js"></script>
+  <script defer src="assets/js/labs/w13-dhcp-dns-lab.js"></script>
+  <script defer src="assets/js/labs/w15-firewall-phishing-lab.js"></script>
+  <script defer src="assets/js/views/unit-workspace.js"></script>
+  <script defer src="assets/js/app.js"></script>
 </head>
 <body>
+  <a href="#app-main" class="skip-link">ข้ามไปยังเนื้อหาหลัก</a>
+
   <header class="topbar">
-    <div class="topbar-inner">
-      <a class="brand" href="index.html">
-        <div class="brand-icon">🌐</div>
-        <div>
-          <div class="brand-title">ศูนย์รวมสื่อโต้ตอบออนไลน์</div>
-          <div class="brand-sub">21900-1005 เครือข่ายคอมพิวเตอร์ • ปวช.1</div>
-        </div>
+    <div class="container topbar-inner">
+      <a href="#/home" class="brand-link" aria-label="หน้าหลักรายวิชา 21900-1005 เครือข่ายคอมพิวเตอร์">
+        <span class="brand-mark" id="brand-mark-icon"></span>
+        <span class="brand-text">
+          <span class="brand-code">21900-1005 • DEMO v2.0</span>
+          <span class="brand-title">เครือข่ายคอมพิวเตอร์</span>
+        </span>
       </a>
-      <div class="top-actions">
-        <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">☀️ โหมดสว่าง</button>
+
+      <nav class="topbar-nav" aria-label="เมนูหลัก">
+        <a href="#/home" class="nav-link" data-nav-route="home">หน้าหลัก</a>
+        <a href="#/roadmap" class="nav-link" data-nav-route="roadmap">แผนการสอน 17 สัปดาห์</a>
+        <a href="#/demo-guide" class="nav-link" data-nav-route="demo-guide">สรุปเวอร์ชันตัวอย่าง</a>
+        <a href="#/unit/w04/lab" class="nav-link" data-nav-route="unit">ห้องเรียน 3 เสาหลัก</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <button
+          type="button"
+          class="btn btn-secondary btn-sm btn-future-desktop"
+          data-future-trigger
+          aria-haspopup="dialog"
+        >
+          ระบบผู้เรียน (แผนเฟส 2)
+        </button>
+        <button
+          type="button"
+          class="btn btn-ghost btn-sm"
+          data-theme-toggle
+          aria-pressed="false"
+          aria-label="สลับโหมดสีหน้าจอ"
+        >
+          โหมดมืด
+        </button>
+        <button
+          type="button"
+          class="btn btn-ghost menu-toggle-btn"
+          data-menu-toggle
+          aria-controls="mobile-drawer"
+          aria-expanded="false"
+          aria-label="เปิดเมนูนำทาง"
+        ></button>
       </div>
     </div>
   </header>
 
-  <main>
-    <section class="hero">
-      <div class="hero-badge">⚡ Interactive Network Labs</div>
-      <h1>ห้องแล็บจำลอง<span>เครือข่ายคอมพิวเตอร์</span></h1>
-      <p>รวมสื่อการสอนแบบโต้ตอบสำหรับฝึกปฏิบัติจริงในห้องเรียนและทบทวนด้วยตนเอง ตั้งแต่เลขฐานสอง การแบ่ง Subnet, IPv6 &amp; CLI กู้เน็ต, DHCP/DNS ไปจนถึงการตั้งกฎ Firewall และจับผิด Phishing</p>
-      <div class="hero-meta">
-        <div class="meta-pill">📚 รหัสวิชา 21900-1005</div>
-        <div class="meta-pill" id="labCountPill">🧪 ทั้งหมด 4 ห้องแล็บ</div>
-        <div class="meta-pill">📱 รองรับคอมพิวเตอร์ แท็บเล็ต และมือถือ</div>
-      </div>
-    </section>
-
-    <div class="toolbar">
-      <div class="filter-pills" id="filterPills">
-        <button class="filter-btn active" data-cat="all">ทั้งหมด</button>
-        <button class="filter-btn" data-cat="ip">IP &amp; Subnet</button>
-        <button class="filter-btn" data-cat="cli">IPv6 &amp; CLI</button>
-        <button class="filter-btn" data-cat="service">DHCP &amp; DNS</button>
-        <button class="filter-btn" data-cat="security">ความปลอดภัย</button>
-      </div>
-      <div class="search-box">
-        <span>🔍</span>
-        <input type="search" id="searchInput" placeholder="ค้นหาบทเรียน เช่น Subnet, DNS, CLI...">
-      </div>
+  <div class="drawer-backdrop" id="drawer-backdrop" aria-hidden="true"></div>
+  <aside
+    class="mobile-drawer"
+    id="mobile-drawer"
+    aria-label="เมนูนำทางบนมือถือ"
+    hidden
+  >
+    <div class="drawer-header">
+      <span class="brand-title">เมนูบทเรียน 21900-1005</span>
+      <button
+        type="button"
+        class="btn btn-ghost btn-sm"
+        id="drawer-close-btn"
+        aria-label="ปิดเมนูนำทาง"
+      ></button>
     </div>
+    <nav class="drawer-nav" aria-label="ลิงก์หลักบนมือถือ">
+      <a href="#/home" class="nav-link" data-nav-route="home" data-drawer-link>หน้าหลักรายวิชา</a>
+      <a href="#/roadmap" class="nav-link" data-nav-route="roadmap" data-drawer-link>แผนการสอน 17 สัปดาห์</a>
+      <a href="#/demo-guide" class="nav-link" data-nav-route="demo-guide" data-drawer-link>สรุปเวอร์ชันตัวอย่าง v2.0</a>
+      <a href="#/unit/w04/lab" class="nav-link" data-nav-route="unit" data-drawer-link>ห้องเรียน 3 เสาหลัก (เริ่มที่ ส.4)</a>
+    </nav>
+    <button
+      type="button"
+      class="btn btn-secondary btn-wrap"
+      data-future-trigger
+      data-drawer-link
+      aria-haspopup="dialog"
+    >
+      ระบบผู้เรียน (แผนเฟส 2)
+    </button>
+  </aside>
 
-    <section class="lab-grid" id="labGrid"></section>
+  <main id="app-main" class="app-main" tabindex="-1">
+    <div class="container">
+      <div class="card">กำลังโหลดข้อมูลรายวิชา...</div>
+    </div>
   </main>
 
-  <footer>
-    สื่อการสอนโต้ตอบออนไลน์ รายวิชา 21900-1005 เครือข่ายคอมพิวเตอร์ (ปวช.1 สาขาวิชาเทคโนโลยีสารสนเทศ)
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <div class="footer-title">สื่อการสอนอีเลิร์นนิง รายวิชา 21900-1005 เครือข่ายคอมพิวเตอร์ (Demo v2.0)</div>
+        <div class="footer-meta">
+          ผู้พัฒนาและเจ้าของผลงาน: <strong>คุณ ชนกันต์ แสงขัติย์</strong> (Chanakan) — สาขาวิชาเทคโนโลยีสารสนเทศ วิทยาลัยเทคโนโลยีโปลิเทคนิคลานนา เชียงใหม่
+        </div>
+        <div class="footer-meta">
+          เวอร์ชันต้นแบบสำหรับงานวิจัยในชั้นเรียน (ปวช.1) ใช้งานได้ทันทีโดยไม่ติดกำแพง Login
+        </div>
+      </div>
+      <div class="footer-links">
+        <a href="#/home">หน้าหลัก</a>
+        <a href="#/roadmap">แผน 17 สัปดาห์</a>
+        <a href="#/demo-guide">เทียบแผนและเดโม</a>
+        <a href="https://github.com/chanakansa2544-byte/-" target="_blank" rel="noopener noreferrer">คลังโค้ด GitHub</a>
+      </div>
+    </div>
   </footer>
 
-  <script>
-    // เพิ่มสื่อใหม่ในอนาคตได้ง่ายๆ แค่นำไฟล์ .html ไปวางในโฟลเดอร์ labs/ แล้วเพิ่มรายการใน array นี้
-    const LABS = [
-      {
-        week: "สัปดาห์ที่ 8",
-        title: "สวิตช์ฐานสอง 8 บิต & แยกวง Subnet",
-        desc: "ฝึกแปลงเลขฐานสอง–ฐานสิบด้วยสวิตช์ 8 บิต ทดลองกรอก IPv4 และหั่นวง Subnet (/24 ถึง /30) พร้อมเทียบเลขฐานสองตามขอบเขตบิต",
-        href: "labs/w08-binary-subnet.html",
-        category: "ip",
-        emoji: "🔢",
-        accent: "linear-gradient(90deg, #14b8a6, #38bdf8)",
-        features: ["สวิตช์ฐานสอง 8 บิต", "Subnet /24–/30", "เทียบฐานสองสด", "สุ่มเลขที่ & จับเวลา"]
-      },
-      {
-        week: "สัปดาห์ที่ 9–10",
-        title: "ห้องแล็บจำลอง IPv6 & CLI กู้เน็ต",
-        desc: "ฝึกย่อหมายเลข IPv6 ทีละขั้นตอน จำลองการตั้งค่า TCP/IPv4 บน Windows และใช้คำสั่ง CLI (ipconfig, ping, tracert, nslookup) แก้ปัญหาเน็ตใช้งานไม่ได้",
-        href: "labs/w09-ipv6-cli-lab.html",
-        category: "cli",
-        emoji: "💻",
-        accent: "linear-gradient(90deg, #38bdf8, #818cf8)",
-        features: ["ย่อเลข IPv6", "จำลอง TCP/IPv4", "CLI กู้เน็ต", "โหมดมืด/สว่าง"]
-      },
-      {
-        week: "สัปดาห์ที่ 13",
-        title: "จำลอง DHCP (D-O-R-A) & DNS Record",
-        desc: "เรียนรู้ขั้นตอนการแจก IP อัตโนมัติแบบ D-O-R-A ของ DHCP และทดลองแปลงชื่อโดเมนเป็น IP พร้อมแก้ไข DNS Record แบบเห็นผลทันที",
-        href: "labs/w13-dhcp-dns.html",
-        category: "service",
-        emoji: "📡",
-        accent: "linear-gradient(90deg, #f59e0b, #14b8a6)",
-        features: ["ขั้นตอน D-O-R-A", "ทดสอบ DNS สด", "แก้ DNS Record", "สุ่มเลขที่ & จับเวลา"]
-      },
-      {
-        week: "สัปดาห์ที่ 15",
-        title: "จำลอง Firewall Filter Rules & จับผิด Phishing",
-        desc: "ทดลองสร้างและเรียงลำดับกฎ Firewall (Allow / Drop) เพื่อดูการกรองแพ็กเก็ตจริง พร้อมเกมฝึกสายตาจับผิดลิงก์ Phishing 5 เคส",
-        href: "labs/w15-firewall-phishing.html",
-        category: "security",
-        emoji: "🛡️",
-        accent: "linear-gradient(90deg, #f43f5e, #a78bfa)",
-        features: ["Firewall Rules สด", "จับผิด Phishing 5 เคส", "สุ่มเลขที่ & จับเวลา"]
-      }
-    ];
-
-    let activeCategory = "all";
-    let searchTerm = "";
-
-    function renderLabs() {
-      const grid = document.getElementById("labGrid");
-      const q = searchTerm.trim().toLowerCase();
-      const filtered = LABS.filter((lab) => {
-        const matchCat = activeCategory === "all" || lab.category === activeCategory;
-        const haystack = `${lab.week} ${lab.title} ${lab.desc} ${lab.features.join(" ")}`.toLowerCase();
-        const matchSearch = !q || haystack.includes(q);
-        return matchCat && matchSearch;
-      });
-
-      document.getElementById("labCountPill").textContent = `🧪 ทั้งหมด ${LABS.length} ห้องแล็บ`;
-
-      if (!filtered.length) {
-        grid.innerHTML = `<div class="empty-state">ไม่พบสื่อการสอนที่ตรงกับคำค้นหา "<strong>${searchTerm}</strong>"</div>`;
-        return;
-      }
-
-      grid.innerHTML = filtered.map((lab) => `
-        <a class="lab-card" href="${lab.href}" style="--card-accent: ${lab.accent};">
-          <div class="card-top">
-            <div class="card-emoji">${lab.emoji}</div>
-          </div>
-          <h2>${lab.title}</h2>
-          <p>${lab.desc}</p>
-          <div class="feature-list">
-            ${lab.features.map((f) => `<span class="chip">${f}</span>`).join("")}
-          </div>
-          <div class="card-cta">
-            <span>เปิดสื่อโต้ตอบ</span>
-            <span class="arrow">→</span>
-          </div>
-        </a>
-      `).join("");
-    }
-
-    document.getElementById("filterPills").addEventListener("click", (e) => {
-      const btn = e.target.closest(".filter-btn");
-      if (!btn) return;
-      activeCategory = btn.dataset.cat;
-      document.querySelectorAll(".filter-btn").forEach((b) => b.classList.toggle("active", b === btn));
-      renderLabs();
-    });
-
-    document.getElementById("searchInput").addEventListener("input", (e) => {
-      searchTerm = e.target.value;
-      renderLabs();
-    });
-
-    function toggleTheme() {
-      const root = document.documentElement;
-      const isDark = root.getAttribute("data-theme") !== "light";
-      root.setAttribute("data-theme", isDark ? "light" : "dark");
-      document.getElementById("themeBtn").textContent = isDark ? "🌙 โหมดมืด" : "☀️ โหมดสว่าง";
-      localStorage.setItem("netlab-theme", isDark ? "light" : "dark");
-    }
-
-    (function initTheme() {
-      const saved = localStorage.getItem("netlab-theme");
-      if (saved === "light") {
-        document.documentElement.setAttribute("data-theme", "light");
-        document.getElementById("themeBtn").textContent = "🌙 โหมดมืด";
-      }
-    })();
-
-    renderLabs();
-  </script>
+  <div
+    class="modal-backdrop"
+    id="future-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="future-modal-title"
+    hidden
+  >
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <span class="badge badge-planned">ขอบเขตการพัฒนาในอนาคต</span>
+          <h2 id="future-modal-title" style="margin-top: 8px;">ระบบผู้เรียน การเข้าสู่ระบบ และคลังคะแนน (เฟส 2)</h2>
+        </div>
+        <button
+          type="button"
+          class="btn btn-ghost btn-sm"
+          id="future-modal-close"
+          aria-label="ปิดหน้าต่างแผนระบบผู้เรียน"
+        ></button>
+      </div>
+      <p style="color: var(--ink-muted); font-size: var(--text-sm);">
+        ในเวอร์ชันตัวอย่าง (Demo v2.0) มุ่งเน้นให้เนื้อหา สไลด์ ใบงาน และกิจกรรมทดลองโต้ตอบใช้งานได้จริงทันทีโดยไม่ต้องล็อกอิน
+        ส่วนระบบบัญชีผู้เรียนและการบันทึกผลลงฐานข้อมูลถูกจัดวางไว้เป็นแผนพัฒนาในเฟส 2 เพื่อรองรับการเก็บข้อมูลงานวิจัยในชั้นเรียน
+      </p>
+      <div id="future-modal-list" style="display: grid; gap: 10px;"></div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 8px;">
+        <a href="#/demo-guide" class="btn btn-ghost" id="future-modal-guide-link">ดูรายละเอียดในหน้าสรุปเดโม</a>
+        <button type="button" class="btn btn-primary" id="future-modal-ok">เข้าใจแล้ว ปิดหน้าต่าง</button>
+      </div>
+    </div>
+  </div>
 </body>
 </html>

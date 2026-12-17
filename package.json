@@ -1,0 +1,12 @@
+{
+  "name": "network-elearning-21900-1005",
+  "version": "2.0.0-demo",
+  "private": true,
+  "description": "E-Learning prototype and interactive labs for 21900-1005 Computer Networks (Lanna Polytechnic)",
+  "scripts": {
+    "test": "npx playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.50.0"
+  }
+}
