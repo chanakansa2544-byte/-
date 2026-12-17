@@ -521,7 +521,7 @@
       '  <section class="page-header-card">' +
       '    <span class="badge badge-primary">ประมวลรายวิชา 21900-1005 (72 ชั่วโมง: ทฤษฎี 18 ชม. + ปฏิบัติ 54 ชม.)</span>' +
       '    <h1 class="page-title" style="margin-top: 10px;">แผนการพัฒนาสื่อการสอนครบทั้ง 17 สัปดาห์ (6 หน่วยการเรียนรู้)</h1>' +
-      '    <p class="section-subtitle">แสดงความเชื่อมโยงระหว่างแผนทฤษฎี สไลด์สอน ใบเนื้อหา ใบงาน และกิจกรรมโต้ตอบ โดยระบุชัดว่าหน่วยใดเปิดให้ทดลองแล้วใน Demo v2.0 และหน่วยใดอยู่ในแผนขยายผล</p>' +
+      '    <p class="section-subtitle">แสดงความเชื่อมโยงระหว่างแผนทฤษฎี สไลด์สอน ใบเนื้อหา ใบงาน และกิจกรรมโต้ตอบ — ปัจจุบันเปิดใช้งานครบทั้ง 17 สัปดาห์ (หน่วยที่ 1–6) แล้ว</p>' +
       '  </section>' +
 
       '  <section class="filter-panel" aria-label="ตัวกรองแผนการสอน">' +
@@ -535,8 +535,8 @@
       '    <div class="filter-row">' +
       '      <div class="filter-chips" role="group" aria-label="กรองตามสถานะการพัฒนา">' +
       '        <button type="button" class="filter-chip' + (roadmapState.status === 'all' ? ' is-active' : '') + '" data-status-filter="all">ทั้งหมด (17 สัปดาห์)</button>' +
-      '        <button type="button" class="filter-chip' + (roadmapState.status === 'demo' ? ' is-active' : '') + '" data-status-filter="demo">เปิดให้ทดลองใน Demo v2.0 (สัปดาห์ 4, 8, 9-10, 13, 15)</button>' +
-      '        <button type="button" class="filter-chip' + (roadmapState.status === 'planned' ? ' is-active' : '') + '" data-status-filter="planned">อยู่ในแผนพัฒนาถัดไป (v2.1 ถึง v2.3)</button>' +
+      '        <button type="button" class="filter-chip' + (roadmapState.status === 'demo' ? ' is-active' : '') + '" data-status-filter="demo">เปิดให้ทดลองใช้งานจริง (ครบ 17 สัปดาห์)</button>' +
+      '        <button type="button" class="filter-chip' + (roadmapState.status === 'planned' ? ' is-active' : '') + '" data-status-filter="planned">รอพัฒนาเพิ่มเติม</button>' +
       '      </div>' +
       '      <span id="roadmap-count" style="font-size: var(--text-xs); color: var(--ink-muted); font-weight: 600;"></span>' +
       '    </div>' +
@@ -548,9 +548,9 @@
       '    <div class="card-muted" style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; align-items: center;">' +
       '      <div>' +
       '        <strong>สัปดาห์ที่ 18: การสอบปลายภาคและการประเมินสมรรถนะรายวิชา</strong>' +
-      '        <p style="font-size: var(--text-sm); color: var(--ink-muted); margin-top: 4px;">ทฤษฎี 1 ชั่วโมง + ปฏิบัติ 3 ชั่วโมง ประเมินผลรวมหน่วยที่ 1 ถึง 6 (วางแผนเพิ่มโหมดฝึกซ้อม Mock Final Exam ใน v2.3)</p>' +
+      '        <p style="font-size: var(--text-sm); color: var(--ink-muted); margin-top: 4px;">ทฤษฎี 1 ชั่วโมง + ปฏิบัติ 3 ชั่วโมง ประเมินผลรวมหน่วยที่ 1 ถึง 6 (ยังไม่เปิดโหมดสอบในเวอร์ชันนี้ — เตรียมเชื่อมพร้อมระบบล็อกอินและคลังคะแนนในเฟส 2)</p>' +
       '      </div>' +
-      '      <a href="#/demo-guide" class="btn btn-secondary btn-sm">ดูสรุปสิ่งที่พัฒนาแล้วใน Demo v2.0</a>' +
+      '      <a href="#/demo-guide" class="btn btn-secondary btn-sm">ดูสรุปความก้าวหน้าล่าสุด v2.5.0</a>' +
       '    </div>' +
       '  </section>' +
       '</div>';
@@ -613,64 +613,58 @@
      ======================================================================== */
   function renderDemoGuideView(container) {
     var meta = NetLab.COURSE_META;
-    document.title = 'สรุปเวอร์ชันตัวอย่าง Demo v2.0 | ' + meta.code + ' ' + meta.titleTh;
+    document.title = 'สรุปเวอร์ชัน v2.5.0 | ' + meta.code + ' ' + meta.titleTh;
 
     container.innerHTML =
       '<div class="container" data-testid="demo-guide-view">' +
       '  <section class="page-header-card">' +
-      '    <span class="badge badge-demo">คำอธิบายสรุปเทียบแผนพัฒนาและเวอร์ชันตัวอย่าง</span>' +
-      '    <h1 class="page-title" style="margin-top: 10px;">ในเวอร์ชันตัวอย่าง (Demo v2.0) ได้พัฒนาส่วนใดออกมาจากแผนแล้วบ้าง</h1>' +
-      '    <p class="section-subtitle">ตารางด้านล่างสรุปผลต่อยอดจากเว็บไซต์เดิม (v1.0.0) สู่เว็บอีเลิร์นนิงต้นแบบ (v2.0.0-demo) และส่วนที่วางแผนไว้ในเวอร์ชันถัดไป (v2.1 ถึง v2.3 และเฟส 2)</p>' +
+      '    <span class="badge badge-demo">สรุปวิวัฒนาการระบบเทียบแผนพัฒนาครบ 17 สัปดาห์</span>' +
+      '    <h1 class="page-title" style="margin-top: 10px;">ความก้าวหน้าจาก v1.0.0 สู่แพลตฟอร์มอีเลิร์นนิงครบทุกหน่วย (v2.5.0)</h1>' +
+      '    <p class="section-subtitle">ตารางด้านล่างสรุปผลต่อยอดจากเว็บไซต์เดิม (v1.0.0) จนถึงเวอร์ชันปัจจุบัน (v2.5.0) ที่ครบ 17 สัปดาห์ (6 หน่วย) และส่วนที่วางแผนไว้ในเฟส 2 (v3.0.0)</p>' +
       '  </section>' +
 
       '  <section class="card">' +
-      '    <h2 class="section-title" style="margin-bottom: 16px;">ตารางเปรียบเทียบ v1.0 เดิม • Demo v2.0 ปัจจุบัน • แผนระยะถัดไป</h2>' +
+      '    <h2 class="section-title" style="margin-bottom: 16px;">ตารางเปรียบเทียบ v1.0.0 เดิม • v2.5.0 ปัจจุบัน • แผนเฟส 2</h2>' +
       '    <div class="table-scroll">' +
       '      <table class="data-table">' +
       '        <thead>' +
       '          <tr>' +
       '            <th>องค์ประกอบในแผนพัฒนา</th>' +
       '            <th>เว็บไซต์เดิม (v1.0.0)</th>' +
-      '            <th>สิ่งที่พัฒนาจริงใน Demo v2.0</th>' +
-      '            <th>แผนพัฒนาต่อในเวอร์ชันถัดไป</th>' +
+      '            <th>สิ่งที่พัฒนาจริงถึงปัจจุบัน (v2.5.0)</th>' +
+      '            <th>แผนพัฒนาต่อในเฟส 2 (v3.0.0)</th>' +
       '          </tr>' +
       '        </thead>' +
       '        <tbody>' +
       '          <tr>' +
       '            <td><strong>โครงสร้างเว็บอีเลิร์นนิงและ UI/UX</strong></td>' +
-      '            <td>มีหน้า Portal รวม 4 แล็บ (Theme ไม่เท่ากันทุกหน้า และบางตารางล้นบนมือถือ)</td>' +
-      '            <td>ออกแบบระบบสี Crisp Academic Studio (สว่าง/มืด), ไอคอน SVG มาตรฐาน, เมนูมือถือ และจัดหน้า Responsive ไร้การล้นกรอบ</td>' +
-      '            <td>ขยายรองรับหน่วยที่เหลือและเพิ่มตัวช่วยการนำทางระดับหน่วย</td>' +
+      '            <td>พอร์ทัลรวม 4 แล็บ (Theme ไม่เท่ากันทุกหน้า และบางตารางล้นบนมือถือ)</td>' +
+      '            <td>ระบบสี Crisp Academic Studio (สว่าง/มืดคมชัด 4 ระดับ), จัดกลุ่มหน้าหลัก 6 หน่วย, Smart Unit Switcher, เมนูมือถือ ไร้การล้นกรอบ</td>' +
+      '            <td>ปรับแต่ง Dashboard แยกบทบาทผู้เรียนกับครูผู้สอน</td>' +
       '          </tr>' +
       '          <tr>' +
       '            <td><strong>ความครอบคลุม 17 สัปดาห์ (6 หน่วย)</strong></td>' +
       '            <td>มีเฉพาะสัปดาห์ 8, 9-10, 13, 15</td>' +
-      '            <td>เพิ่มแผนผัง 17 สัปดาห์ครบ 6 หน่วย พร้อมหน้า <code>#/roadmap</code> กรองดูรายหน่วยได้ และสร้าง <strong>สัปดาห์ที่ 4 (OSI &amp; สื่อกลาง)</strong> เพิ่มใหม่</td>' +
-      '            <td>v2.1 (สัปดาห์ 1-3, 5-6), v2.2 (สัปดาห์ 7, 10 เชิงลึก, 11-12), v2.3 (สัปดาห์ 14, 16-18)</td>' +
+      '            <td><strong>ครบ 100% ทั้ง 17 สัปดาห์ (w01–w17)</strong> มีห้องแล็บโต้ตอบเฉพาะทางครบทุกสัปดาห์</td>' +
+      '            <td>เชื่อมโหมดสอบปลายภาค (สัปดาห์ที่ 18) และชุด Pre/Post-test เฉพาะกิจ</td>' +
       '          </tr>' +
       '          <tr>' +
-      '            <td><strong>หน้าสไลด์เนื้อหา (Slide Viewer)</strong></td>' +
+      '            <td><strong>หน้าสไลด์ ใบเนื้อหา และใบงานทบทวน</strong></td>' +
       '            <td>ยังไม่มี</td>' +
-      '            <td>พัฒนา Slide Viewer ครบทั้ง 5 หน่วยตัวอย่าง (<code>w04, w08, w09, w13, w15</code>) พร้อมสารบัญสไลด์และคีย์ลัดซ้าย/ขวา</td>' +
-      '            <td>เพิ่มสไลด์ครบอีก 12 สัปดาห์ตามลำดับแผน v2.1 ถึง v2.3</td>' +
+      '            <td>มีครบทั้ง <strong>17 สัปดาห์</strong> พร้อมสารบัญสไลด์, ตารางสรุปใบเนื้อหา, ใบงานสุ่มลำดับตัวเลือก และตรวจคะแนนพร้อมเฉลยทันที</td>' +
+      '            <td>บันทึกเวลาการอ่านและคะแนนรายสัปดาห์ลงฐานข้อมูลอัตโนมัติ</td>' +
       '          </tr>' +
       '          <tr>' +
-      '            <td><strong>หน้าใบเนื้อหา + ใบงานทบทวน</strong></td>' +
-      '            <td>ยังไม่มี</td>' +
-      '            <td>พัฒนาครบ 5 หน่วยตัวอย่าง มีตารางสรุปเนื้อหาจากใบเนื้อหาจริง และใบงานตรวจคำตอบพร้อมคะแนนกับเฉลยทันทีในหน่วยความจำ</td>' +
-      '            <td>เพิ่มใบเนื้อหาและใบงานพร้อมเฉลยครบทุกสัปดาห์</td>' +
-      '          </tr>' +
-      '          <tr>' +
-      '            <td><strong>ทางลัดทบทวนจากกิจกรรมทดลอง</strong></td>' +
-      '            <td>ยังไม่มี</td>' +
-      '            <td>เพิ่มแถบ Contextual Bridge ในทุกหน้าแล็บเพื่อกดข้ามไปอ่านสไลด์หรือทำใบงานทบทวนได้ทันทีเมื่อทดลองแล้วยังไม่เข้าใจ</td>' +
-      '            <td>เชื่อมโยงจุดประสงค์รายข้อกลับไปยังตำแหน่งสไลด์ที่เกี่ยวข้องโดยตรง</td>' +
+      '            <td><strong>ความปลอดภัยในห้องเรียน (v2.2.0)</strong></td>' +
+      '            <td>ไม่มี</td>' +
+      '            <td>บล็อก F12 / Ctrl+Shift+I / คลิกขวา Inspect และคืนค่าคะแนนใบงานอัตโนมัติหากถูกแก้ DOM (ผู้สอนกด Ctrl+Alt+Shift+D)</td>' +
+      '            <td>ย้ายเฉลยและการตรวจคะแนนไปประมวลผลบน Backend เพื่อป้องกัน 100%</td>' +
       '          </tr>' +
       '          <tr>' +
       '            <td><strong>ระบบล็อกอินและการเก็บข้อมูล (R3)</strong></td>' +
       '            <td>ไม่มี</td>' +
-      '            <td><strong>ยังไม่ทำในเดโมตามข้อกำหนด</strong> แต่แสดงขอบเขตและแผนไว้ชัดเจนทั้งหน้าแรกและหน้าต่างแผนเฟส 2</td>' +
-      '            <td>เฟส 2: Login/SSO ผู้เรียน, โปรไฟล์, เก็บคะแนน Pre/Post-test และแดชบอร์ด CAR</td>' +
+      '            <td><strong>ยังไม่เปิดใช้ตามคำสั่ง</strong> เพื่อให้เนื้อหาและกิจกรรมใช้งานได้ทันทีโดยไม่ติด Login</td>' +
+      '            <td>v3.0.0: Login/SSO ผู้เรียน, โปรไฟล์, เก็บคะแนนและแดชบอร์ดวิจัยในชั้นเรียน (CAR)</td>' +
       '          </tr>' +
       '        </tbody>' +
       '      </table>' +
@@ -680,22 +674,22 @@
       '  <section class="page-section">' +
       '    <div class="lab-grid-2">' +
       '      <article class="card">' +
-      '        <span class="badge badge-demo">เปิดให้ทดลองใช้งานทันที</span>' +
-      '        <h2 style="margin-top: 10px; font-size: var(--text-xl);">ทางเข้าด่วน 5 หน่วยตัวอย่างใน Demo v2.0</h2>' +
+      '        <span class="badge badge-demo">ครบทั้ง 6 หน่วยการเรียนรู้</span>' +
+      '        <h2 style="margin-top: 10px; font-size: var(--text-xl);">ทางเข้าด่วนเริ่มต้นแต่ละหน่วย (v2.5.0)</h2>' +
       '        <div style="display: grid; gap: 10px; margin-top: 14px;">' +
-      '          <a href="#/unit/w04/lab" class="btn btn-primary btn-wrap">สัปดาห์ที่ 4: OSI 7 Layers &amp; สื่อกลาง (ใหม่)</a>' +
-      '          <a href="#/unit/w08/lab" class="btn btn-secondary btn-wrap">สัปดาห์ที่ 8: เลขฐานสอง 8 บิต &amp; Subnetting</a>' +
-      '          <a href="#/unit/w09/lab" class="btn btn-secondary btn-wrap">สัปดาห์ที่ 9-10: IPv6, ncpa.cpl &amp; CLI Terminal</a>' +
-      '          <a href="#/unit/w13/lab" class="btn btn-secondary btn-wrap">สัปดาห์ที่ 13: DHCP (DORA) &amp; DNS Server</a>' +
-      '          <a href="#/unit/w15/lab" class="btn btn-secondary btn-wrap">สัปดาห์ที่ 15: Firewall ACL &amp; Phishing Forensics</a>' +
+      '          <a href="#/unit/w01/lab" class="btn btn-primary btn-wrap">หน่วยที่ 1 (ส.1–3): พื้นฐานสื่อสาร, PAN–WAN, P2P/Client-Server</a>' +
+      '          <a href="#/unit/w04/lab" class="btn btn-secondary btn-wrap">หน่วยที่ 2 (ส.4–6): OSI 7 Layers, เข้าหัวสาย T568A/B, อุปกรณ์ &amp; AP</a>' +
+      '          <a href="#/unit/w07/lab" class="btn btn-secondary btn-wrap">หน่วยที่ 3 (ส.7–10): TCP/IP, Binary &amp; Subnet, IPv6 &amp; CLI, Tickets</a>' +
+      '          <a href="#/unit/w11/lab" class="btn btn-secondary btn-wrap">หน่วยที่ 4 (ส.11–13): NOS &amp; VM, chmod &amp; NTFS, DHCP &amp; DNS</a>' +
+      '          <a href="#/unit/w14/lab" class="btn btn-secondary btn-wrap">หน่วยที่ 5 (ส.14–15): SOHO &amp; Packet Tracer, Firewall &amp; Phishing</a>' +
+      '          <a href="#/unit/w16/lab" class="btn btn-secondary btn-wrap">หน่วยที่ 6 (ส.16–17): Search &amp; Cloud 3-2-1, พ.ร.บ.คอมฯ &amp; จรรยาบรรณ</a>' +
       '        </div>' +
       '      </article>' +
       '      <article class="card">' +
       '        <span class="badge badge-planned">การเก็บรักษาโค้ดเดิมและการแยกเวอร์ชัน (R5)</span>' +
-      '        <h2 style="margin-top: 10px; font-size: var(--text-xl);">การจัดโครงสร้างเวอร์ชันบน GitHub</h2>' +
+      '        <h2 style="margin-top: 10px; font-size: var(--text-xl);">สายเวอร์ชันบน GitHub</h2>' +
       '        <p style="color: var(--ink-muted); font-size: var(--text-sm); margin-top: 10px;">' +
-      '          โค้ดเว็บไซต์เดิมถูกเก็บรักษาไว้อย่างสมบูรณ์ทั้งในโฟลเดอร์ <code>archive/v1.0-original/</code> และในกิ่ง <code>v1.0-original</code> / แท็ก <code>v1.0.0-original</code> ' +
-      '          ขณะที่เวอร์ชันต้นแบบใหม่นี้อยู่บน <code>v2.0-demo</code> (แท็ก <code>v2.0.0-demo</code>) พร้อมบันทึก Patch Notes แยกแต่ละเวอร์ชันอย่างเป็นระบบ' +
+      '          แยกเก็บครบทุกช่วงตั้งแต่ <code>v1.0.0-original</code> (ใน <code>archive/v1.0-original/</code>), <code>v2.0.0-demo</code>, <code>v2.1.0-demo</code> (UX/Dark Mode), <code>v2.2.0-demo</code> (กัน F12), <code>v2.3.0</code> (หน่วย 1–2), <code>v2.4.0</code> (หน่วย 3–4), จนถึง <code>v2.5.0</code> (ครบ 17 สัปดาห์) พร้อม Patch Notes ครบทุกเวอร์ชัน' +
       '        </p>' +
       '        <div style="margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px;">' +
       '          <a href="#/roadmap" class="btn btn-ghost">กลับไปดูแผน 17 สัปดาห์</a>' +
@@ -731,17 +725,17 @@
       : 'ไม่พบหน่วยการเรียนหรือหน้าที่ร้องขอ';
     var descText = matchedWeek
       ? 'หัวข้อ "' + matchedWeek.title + '" อยู่ในแผนขยายผล (' + matchedWeek.releaseTarget + ') — กิจกรรมตามแผน: ' + matchedWeek.plannedActivity
-      : 'เส้นทางที่เปิดไม่ตรงกับหน่วยการเรียนในเวอร์ชันตัวอย่าง Demo v2.0 คุณสามารถเลือกดูแผนครบ 17 สัปดาห์ หรือทดลอง 5 หน่วยที่เปิดใช้งานแล้วได้ด้านล่าง';
+      : 'เส้นทางที่เปิดไม่ตรงกับบทเรียนในหลักสูตร 17 สัปดาห์ (หรือเป็นส่วนสอบปลายภาคสัปดาห์ที่ 18 ที่ยังเว้นไว้สำหรับเฟส 2) คุณสามารถเลือกดูแผนครบ 17 สัปดาห์ หรือเข้าเรียนบทที่ 1 ได้ด้านล่าง';
 
     container.innerHTML =
       '<div class="container">' +
       '  <section class="fallback-card" data-testid="planned-unit-fallback">' +
-      '    <span class="badge badge-planned">' + icon('clock', 'nl-icon-sm') + '<span>สถานะ: อยู่ในแผนพัฒนา</span></span>' +
+      '    <span class="badge badge-planned">' + icon('clock', 'nl-icon-sm') + '<span>สถานะ: ยังไม่เปิดใช้งานในเฟสนี้</span></span>' +
       '    <h1 class="section-title">' + esc(titleText) + '</h1>' +
       '    <p style="color: var(--ink-muted); max-width: 56ch;">' + esc(descText) + '</p>' +
       '    <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 8px;">' +
       '      <a href="#/roadmap" class="btn btn-primary">' + icon('layers', 'nl-icon-sm') + '<span>กลับไปหน้าแผน 17 สัปดาห์</span></a>' +
-      '      <a href="#/unit/w04/lab" class="btn btn-secondary">' + icon('flask', 'nl-icon-sm') + '<span>ทดลองหน่วยตัวอย่าง (สัปดาห์ที่ 4)</span></a>' +
+      '      <a href="#/unit/w01/lab" class="btn btn-secondary">' + icon('flask', 'nl-icon-sm') + '<span>เริ่มเรียนสัปดาห์ที่ 1</span></a>' +
       '      <a href="#/home" class="btn btn-ghost">' + icon('arrow-left', 'nl-icon-sm') + '<span>กลับหน้าหลัก</span></a>' +
       '    </div>' +
       '  </section>' +

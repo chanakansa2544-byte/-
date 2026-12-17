@@ -21,7 +21,7 @@
     totalUnits: 6,
     totalWeeks: 17,
     examWeek: 18,
-    demoUnitsCount: 5,
+    demoUnitsCount: 17,
     ownerName: 'คุณ ชนกันต์ แสงขัติย์',
     ownerNameEn: 'Chanakan',
     department: 'สาขาวิชาเทคโนโลยีสารสนเทศ',
@@ -236,10 +236,10 @@
       title: 'การออกแบบเครือข่าย SOHO และการใช้ Cisco Packet Tracer',
       objectives: '5.1.1-5.1.3 การวิเคราะห์ 5 ปัจจัย, กฎ 100 เมตรและเผื่อ 30%, ผังกายภาพ/ตรรกะ และ Packet Tracer',
       assets: 'สไลด์ ส14 (16 หน้า), ใบเนื้อหา ส14, ใบงานที่ 14 และเฉลย',
-      status: 'planned',
-      demoUnitId: null,
-      releaseTarget: 'v2.3',
-      plannedActivity: 'SOHO Cable/Device Designer & Packet Tracer Link-LED Troubleshooter'
+      status: 'demo',
+      demoUnitId: 'w14',
+      releaseTarget: 'v2.5.0',
+      plannedActivity: 'SOHO Cable/Device Designer (เผื่อพอร์ต 30%) & Packet Tracer Link-LED Troubleshooter'
     },
     {
       week: 15,
@@ -250,7 +250,7 @@
       status: 'demo',
       demoUnitId: 'w15',
       releaseTarget: 'v2.0-demo',
-      plannedActivity: 'Top-Down Firewall Filter Rules Simulator + Phishing URL Forensics 5 กรณี (อัปเกรดแล้ว)'
+      plannedActivity: 'Top-Down Firewall Filter Rules Simulator + Phishing URL Forensics 5 กรณี'
     },
     {
       week: 16,
@@ -258,10 +258,10 @@
       title: 'การสืบค้นข้อมูลขั้นสูงและบริการบนระบบ Cloud',
       objectives: '6.1.1-6.1.2 Search Operators, เกณฑ์ CRAAP, IaaS/PaaS/SaaS และกฎสำรองข้อมูล 3-2-1',
       assets: 'สไลด์ ส16 (14 หน้า), ใบเนื้อหา ส16, ใบงานที่ 16 และเฉลย',
-      status: 'planned',
-      demoUnitId: null,
-      releaseTarget: 'v2.3',
-      plannedActivity: 'Search Operator Query Builder & Cloud Responsibility / 3-2-1 Checker'
+      status: 'demo',
+      demoUnitId: 'w16',
+      releaseTarget: 'v2.5.0',
+      plannedActivity: 'Search Operator Query Builder & Cloud Shared Responsibility / 3-2-1 Checker'
     },
     {
       week: 17,
@@ -269,10 +269,10 @@
       title: 'แนวโน้มเทคโนโลยีเครือข่าย พ.ร.บ. คอมพิวเตอร์ฯ และจรรยาบรรณไอที',
       objectives: '6.2.1-6.2.2 IoT/Edge, 5G/6G, Wi-Fi 7, SDN/AI-Ops, พ.ร.บ. คอมพิวเตอร์ฯ ม.5-26 และจรรยาบรรณ 4 หลัก',
       assets: 'สไลด์ ส17 (18 หน้า), ใบเนื้อหา ส17, ใบงานที่ 17 และเฉลย',
-      status: 'planned',
-      demoUnitId: null,
-      releaseTarget: 'v2.3',
-      plannedActivity: 'พ.ร.บ. คอมพิวเตอร์ฯ Case Verdict Quiz & Capstone Unit 1 ถึง 6 Concept Linker'
+      status: 'demo',
+      demoUnitId: 'w17',
+      releaseTarget: 'v2.5.0',
+      plannedActivity: 'พ.ร.บ. คอมพิวเตอร์ฯ Case Verdict Simulator, PAPA Ethics & Next-Gen Tech Matcher'
     }
   ];
 
@@ -434,6 +434,18 @@
       desc: 'ดูการแจก IP แบบ D-O-R-A ทีละขั้น จัดการตาราง Lease และลองรัน nslookup แก้ระเบียน DNS'
     },
     {
+      id: 'w14',
+      unitId: 5,
+      shortWeek: 'ส.14',
+      shortTitle: 'SOHO & Packet Tracer',
+      weekLabel: 'สัปดาห์ที่ 14',
+      unitLabel: 'หน่วยที่ 5',
+      badge: 'ใหม่ใน v2.5.0',
+      icon: 'network',
+      title: 'ออกแบบเครือข่าย SOHO และ Cisco Packet Tracer',
+      desc: 'คำนวณพอร์ต Switch เผื่อขยาย 30% เช็กกฎสาย 100 เมตร และวิเคราะห์ไฟสถานะ Link LED ใน Packet Tracer'
+    },
+    {
       id: 'w15',
       unitId: 5,
       shortWeek: 'ส.15',
@@ -444,6 +456,30 @@
       icon: 'shield',
       title: 'Firewall Filter Rules และตรวจจับ Phishing',
       desc: 'ทดลองเรียงกฎ Firewall แบบ Top-Down ยิงแพ็กเก็ตทดสอบ และวิเคราะห์ลิงก์หลอกลวง 5 กรณี'
+    },
+    {
+      id: 'w16',
+      unitId: 6,
+      shortWeek: 'ส.16',
+      shortTitle: 'Search & Cloud 3-2-1',
+      weekLabel: 'สัปดาห์ที่ 16',
+      unitLabel: 'หน่วยที่ 6',
+      badge: 'ใหม่ใน v2.5.0',
+      icon: 'search',
+      title: 'สืบค้นขั้นสูง บริการ Cloud และกฎสำรอง 3-2-1',
+      desc: 'ฝึกสร้างคำสั่ง site:/filetype: จับจุดผิด Search Trap แยกหน้าที่ IaaS/PaaS/SaaS และตรวจกฎสำรอง 3-2-1'
+    },
+    {
+      id: 'w17',
+      unitId: 6,
+      shortWeek: 'ส.17',
+      shortTitle: 'พ.ร.บ.คอมฯ & จรรยาบรรณ',
+      weekLabel: 'สัปดาห์ที่ 17',
+      unitLabel: 'หน่วยที่ 6',
+      badge: 'ใหม่ใน v2.5.0',
+      icon: 'award',
+      title: 'แนวโน้มเทคโนโลยี พ.ร.บ. คอมพิวเตอร์ฯ และจรรยาบรรณ',
+      desc: 'ตัดสินกรณีศึกษา พ.ร.บ. คอมฯ ม.5–26 จับคู่หลักจรรยาบรรณ PAPA และเทคโนโลยี 5G / Wi-Fi 7 / SDN'
     }
   ];
 

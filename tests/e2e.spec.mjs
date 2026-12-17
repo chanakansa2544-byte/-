@@ -8,7 +8,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
 
-const DEMO_UNITS = ['w01', 'w02', 'w03', 'w04', 'w05', 'w06', 'w07', 'w08', 'w09', 'w10', 'w11', 'w12', 'w13', 'w15'];
+const DEMO_UNITS = ['w01', 'w02', 'w03', 'w04', 'w05', 'w06', 'w07', 'w08', 'w09', 'w10', 'w11', 'w12', 'w13', 'w14', 'w15', 'w16', 'w17'];
 const PILLAR_MODES = ['slides', 'study', 'lab'];
 const STANDALONE_LABS = [
   { file: 'labs/w08-binary-subnet.html', unitId: 'w08' },
@@ -810,5 +810,26 @@ test.describe('21900-1005 E-Learning Demo v2.0 Acceptance Suite', () => {
     }
 
     assertCleanGuards(errors, 'Units 3-4 interactive labs');
+  });
+
+  test('12. Interactive Labs Units 5-6 (w14, w16, w17) interaction & feedback', async ({ page }) => {
+    const errors = attachGuards(page);
+    await page.setViewportSize({ width: 1440, height: 900 });
+
+    for (const unitId of ['w14', 'w16', 'w17']) {
+      await gotoHash(page, `#/unit/${unitId}/lab`);
+      const lab = page.getByTestId('lab-container');
+      await expect(lab).toBeVisible();
+      const firstBtn = lab.locator('button:not([role="tab"])').first();
+      await expect(firstBtn).toBeVisible();
+      await firstBtn.click();
+      const tabs = lab.locator('[role="tab"]');
+      if ((await tabs.count()) > 1) {
+        await tabs.nth(1).click();
+      }
+      await page.waitForTimeout(80);
+    }
+
+    assertCleanGuards(errors, 'Units 5-6 interactive labs');
   });
 });
