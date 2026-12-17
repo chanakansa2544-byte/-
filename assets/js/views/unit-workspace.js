@@ -25,6 +25,27 @@
     return String(str || '').trim().toLowerCase().replace(/\s+/g, ' ');
   }
 
+  function getOrderedOptions(item) {
+    var opts = Array.isArray(item.options) ? item.options.slice() : [];
+    if (opts.length <= 1) return opts;
+    var seedStr = String(item.id || '') + ':' + opts.length;
+    var hash = 2166136261;
+    for (var i = 0; i < seedStr.length; i++) {
+      hash ^= seedStr.charCodeAt(i);
+      hash = Math.imul(hash, 16777619);
+    }
+    for (var j = opts.length - 1; j > 0; j--) {
+      hash ^= hash << 13;
+      hash ^= hash >>> 17;
+      hash ^= hash << 5;
+      var k = (hash >>> 0) % (j + 1);
+      var tmp = opts[j];
+      opts[j] = opts[k];
+      opts[k] = tmp;
+    }
+    return opts;
+  }
+
   function renderTableHtml(table, tableClass) {
     if (!table || !Array.isArray(table.headers) || !Array.isArray(table.rows)) return '';
     var headCells = table.headers
@@ -54,11 +75,41 @@
 
   function renderUnitSwitcherHtml(activeUnitId, activeMode) {
     var highlights = NetLab.DEMO_HIGHLIGHTS || [];
+    var units = NetLab.UNITS || [];
     if (!highlights.length) return '';
-    var pills = highlights
+
+    var activeIdx = -1;
+    var activeUnitNum = 1;
+    for (var i = 0; i < highlights.length; i++) {
+      if (highlights[i].id === activeUnitId) {
+        activeIdx = i;
+        activeUnitNum = highlights[i].unitId || 1;
+        break;
+      }
+    }
+
+    var prevItem = activeIdx > 0 ? highlights[activeIdx - 1] : null;
+    var nextItem = activeIdx >= 0 && activeIdx < highlights.length - 1 ? highlights[activeIdx + 1] : null;
+
+    var optGroupsHtml = units
+      .map(function (u) {
+        var groupItems = highlights.filter(function (h) { return h.unitId === u.id; });
+        if (!groupItems.length) return '';
+        var opts = groupItems
+          .map(function (item) {
+            var sel = item.id === activeUnitId ? ' selected' : '';
+            return '<option value="' + esc(item.id) + '"' + sel + '>' + esc(item.weekLabel) + ': ' + esc(item.title) + '</option>';
+          })
+          .join('');
+        return '<optgroup label="' + esc(u.code + ' — ' + u.title) + '">' + opts + '</optgroup>';
+      })
+      .join('');
+
+    var unitPeers = highlights.filter(function (h) { return h.unitId === activeUnitNum; });
+    var peersHtml = unitPeers
       .map(function (item) {
         var isActive = item.id === activeUnitId;
-        var cls = 'unit-switch-pill unit-accent-' + esc(item.id) + (isActive ? ' is-active' : '');
+        var cls = 'unit-switch-pill unit-accent-u' + esc(item.unitId || 1) + (isActive ? ' is-active' : '');
         return (
           '<a href="#/unit/' + esc(item.id) + '/' + esc(activeMode) + '" class="' + cls + '"' +
           (isActive ? ' aria-current="page"' : '') + '>' +
@@ -71,8 +122,26 @@
 
     return (
       '<nav class="unit-switcher" data-testid="unit-switcher" aria-label="สลับบทเรียนด่วน">' +
-      '  <span class="unit-switcher-label">เลือกบทเรียน:</span>' +
-      '  <div class="unit-switcher-pills">' + pills + '</div>' +
+      '  <div class="unit-switcher-top">' +
+      '    <div class="unit-switcher-select-wrap">' +
+      '      <label for="unit-switcher-select" class="unit-switcher-label">เลือกบทเรียน:</label>' +
+      '      <select id="unit-switcher-select" class="unit-switcher-select" data-unit-select="' + esc(activeMode) + '">' +
+      optGroupsHtml +
+      '      </select>' +
+      '    </div>' +
+      '    <div class="unit-switcher-nav">' +
+      (prevItem
+        ? '<a href="#/unit/' + esc(prevItem.id) + '/' + esc(activeMode) + '" class="btn btn-ghost btn-sm">' + icon('chevron-left', 'nl-icon-sm') + '<span>' + esc(prevItem.shortWeek) + '</span></a>'
+        : '') +
+      (nextItem
+        ? '<a href="#/unit/' + esc(nextItem.id) + '/' + esc(activeMode) + '" class="btn btn-ghost btn-sm"><span>' + esc(nextItem.shortWeek) + '</span>' + icon('chevron-right', 'nl-icon-sm') + '</a>'
+        : '') +
+      '    </div>' +
+      '  </div>' +
+      '  <div class="unit-switcher-pills">' +
+      '    <span class="unit-switcher-label">ในหน่วยที่ ' + esc(activeUnitNum) + ':</span>' +
+      peersHtml +
+      '  </div>' +
       '</nav>'
     );
   }
@@ -444,9 +513,10 @@
           var inputHtml = '';
 
           if (item.type === 'choice' && Array.isArray(item.options)) {
+            var displayOptions = getOrderedOptions(item);
             inputHtml =
               '<div class="quiz-options">' +
-              item.options
+              displayOptions
                 .map(function (opt) {
                   var checkedAttr = savedVal === opt ? ' checked' : '';
                   return (
@@ -605,6 +675,17 @@
       '</div>';
 
     var bodyEl = container.querySelector('#workspace-mode-body');
+    var switcherSelect = container.querySelector('[data-unit-select]');
+    function onSwitchSelectChange() {
+      var targetUnit = switcherSelect.value;
+      if (targetUnit) {
+        global.location.hash = '#/unit/' + targetUnit + '/' + safeMode;
+      }
+    }
+    if (switcherSelect) {
+      switcherSelect.addEventListener('change', onSwitchSelectChange);
+    }
+
     var modeUnmount = null;
 
     if (safeMode === 'slides') {
@@ -619,6 +700,9 @@
     function unmount() {
       if (cleaned) return;
       cleaned = true;
+      if (switcherSelect) {
+        switcherSelect.removeEventListener('change', onSwitchSelectChange);
+      }
       if (typeof modeUnmount === 'function') {
         try {
           modeUnmount();

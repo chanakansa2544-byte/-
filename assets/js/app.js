@@ -15,6 +15,7 @@
     status: 'all',
     query: ''
   };
+  var homeUnitFilter = 'all';
 
   function icon(name, cls) {
     return NetLab.icons && NetLab.icons.svg ? NetLab.icons.svg(name, cls) : '';
@@ -205,52 +206,99 @@
   }
 
   /* ========================================================================
-     View 1: #/home — Guided Student-First Course Hub (v2.1 UX Polish)
+     View 1: #/home — Guided Unit-Grouped Course Hub (Scales cleanly 1..17)
      ======================================================================== */
-  function renderHomeView(container) {
+  function renderHomeView(container, ctx) {
     var meta = NetLab.COURSE_META;
     var highlights = NetLab.DEMO_HIGHLIGHTS || [];
     var units = NetLab.UNITS || [];
+    var weeks = NetLab.WEEKS || [];
     var futureItems = NetLab.FUTURE_FEATURES || [];
+    var signal = ctx && ctx.signal;
 
-    document.title = meta.code + ' ' + meta.titleTh + ' | สื่อการสอนอีเลิร์นนิง Demo v2.1';
+    document.title = meta.code + ' ' + meta.titleTh + ' | สื่อการสอนอีเลิร์นนิง';
 
-    var lessonCardsHtml = highlights
-      .map(function (item) {
-        return (
-          '<article class="lesson-card unit-accent-' + esc(item.id) + '" data-testid="lesson-card-' + esc(item.id) + '">' +
-          '  <div class="lesson-card-head">' +
-          '    <div class="lesson-week-stamp">' +
-          '      <span class="lesson-week-icon">' + icon(item.icon, 'nl-icon') + '</span>' +
-          '      <span class="lesson-week-text">' + esc(item.shortWeek || item.weekLabel) + '</span>' +
-          '    </div>' +
-          '    <span class="lesson-unit-meta">' + esc(item.unitLabel) + ' • ' + esc(item.weekLabel) + '</span>' +
-          '  </div>' +
-          '  <div class="lesson-card-body">' +
-          '    <h3 class="lesson-card-title">' + esc(item.title) + '</h3>' +
-          '    <p class="lesson-card-desc">' + esc(item.desc) + '</p>' +
-          '  </div>' +
-          '  <div class="lesson-card-footer">' +
-          '    <a href="#/unit/' + esc(item.id) + '/lab" class="btn btn-primary lesson-main-cta">' +
-          icon('flask', 'nl-icon-sm') + '<span>เข้าเล่นกิจกรรมทดลอง</span>' + icon('arrow-right', 'nl-icon-sm') +
-          '    </a>' +
-          '    <div class="lesson-sub-links">' +
-          '      <a href="#/unit/' + esc(item.id) + '/slides" class="lesson-sub-link">' +
-          icon('slides', 'nl-icon-sm') + '<span>สไลด์เนื้อหา</span></a>' +
-          '      <a href="#/unit/' + esc(item.id) + '/study" class="lesson-sub-link">' +
-          icon('book', 'nl-icon-sm') + '<span>ใบเนื้อหา / ใบงาน</span></a>' +
-          '    </div>' +
-          '  </div>' +
-          '</article>'
-        );
-      })
+    var firstLiveId = highlights.length ? highlights[0].id : 'w04';
+    var firstLiveLabel = highlights.length ? highlights[0].weekLabel : 'สัปดาห์ที่ 4';
+
+    function renderLessonGroupsHtml() {
+      var activeUnits = homeUnitFilter === 'all'
+        ? units
+        : units.filter(function (u) { return String(u.id) === homeUnitFilter; });
+
+      var blocks = activeUnits
+        .map(function (u) {
+          var unitCards = highlights.filter(function (h) { return h.unitId === u.id; });
+          if (!unitCards.length) return '';
+          var cardsHtml = unitCards
+            .map(function (item) {
+              return (
+                '<article class="lesson-card unit-accent-u' + esc(u.id) + '" data-testid="lesson-card-' + esc(item.id) + '">' +
+                '  <div class="lesson-card-head">' +
+                '    <div class="lesson-week-stamp">' +
+                '      <span class="lesson-week-icon">' + icon(item.icon, 'nl-icon') + '</span>' +
+                '      <span class="lesson-week-text">' + esc(item.shortWeek || item.weekLabel) + '</span>' +
+                '    </div>' +
+                '    <span class="lesson-unit-meta">' + esc(item.weekLabel) + '</span>' +
+                '  </div>' +
+                '  <div class="lesson-card-body">' +
+                '    <h3 class="lesson-card-title">' + esc(item.title) + '</h3>' +
+                '    <p class="lesson-card-desc">' + esc(item.desc) + '</p>' +
+                '  </div>' +
+                '  <div class="lesson-card-footer">' +
+                '    <a href="#/unit/' + esc(item.id) + '/lab" class="btn btn-primary lesson-main-cta">' +
+                icon('flask', 'nl-icon-sm') + '<span>เข้าเล่นกิจกรรมทดลอง</span>' + icon('arrow-right', 'nl-icon-sm') +
+                '    </a>' +
+                '    <div class="lesson-sub-links">' +
+                '      <a href="#/unit/' + esc(item.id) + '/slides" class="lesson-sub-link">' +
+                icon('slides', 'nl-icon-sm') + '<span>สไลด์เนื้อหา</span></a>' +
+                '      <a href="#/unit/' + esc(item.id) + '/study" class="lesson-sub-link">' +
+                icon('book', 'nl-icon-sm') + '<span>ใบเนื้อหา / ใบงาน</span></a>' +
+                '    </div>' +
+                '  </div>' +
+                '</article>'
+              );
+            })
+            .join('');
+
+          return (
+            '<div class="unit-group-block">' +
+            '  <div class="unit-group-header unit-accent-u' + esc(u.id) + '">' +
+            '    <div class="unit-group-title-wrap">' +
+            '      <span class="unit-group-badge">' + esc(u.code) + '</span>' +
+            '      <h3 class="unit-group-title">' + esc(u.title) + '</h3>' +
+            '    </div>' +
+            '    <span class="unit-group-meta">สัปดาห์ที่ ' + esc(u.weeks[0]) + '–' + esc(u.weeks[u.weeks.length - 1]) + ' • พร้อมใช้งาน ' + unitCards.length + ' บทเรียน</span>' +
+            '  </div>' +
+            '  <div class="lesson-cards-grid">' + cardsHtml + '</div>' +
+            '</div>'
+          );
+        })
+        .filter(Boolean)
+        .join('');
+
+      if (!blocks) {
+        return '<div class="card"><p style="color: var(--ink-muted);">บทเรียนในหน่วยนี้กำลังจัดเตรียมในเวอร์ชันถัดไป กรุณาดูตารางแผน 17 สัปดาห์</p></div>';
+      }
+      return blocks;
+    }
+
+    var unitTabBtnsHtml = ['<button type="button" class="home-unit-tab' + (homeUnitFilter === 'all' ? ' is-active' : '') + '" data-home-unit="all">ทุกหน่วย (' + highlights.length + ' บท)</button>']
+      .concat(
+        units.map(function (u) {
+          var cnt = highlights.filter(function (h) { return h.unitId === u.id; }).length;
+          if (!cnt) return '';
+          var active = homeUnitFilter === String(u.id) ? ' is-active' : '';
+          return '<button type="button" class="home-unit-tab' + active + '" data-home-unit="' + esc(u.id) + '">' + esc(u.code) + ' (' + cnt + ')</button>';
+        }).filter(Boolean)
+      )
       .join('');
 
     var unitOverviewHtml = units
       .map(function (u) {
-        var hasDemo = u.id === 2 || u.id === 3 || u.id === 4 || u.id === 5;
+        var liveInUnit = weeks.some(function (w) { return w.unitId === u.id && w.status === 'demo'; });
         return (
-          '<a href="#/roadmap" class="unit-mini-pill' + (hasDemo ? ' has-demo' : '') + '">' +
+          '<a href="#/roadmap" class="unit-mini-pill' + (liveInUnit ? ' has-demo' : '') + '">' +
           '  <span class="unit-mini-dot" aria-hidden="true"></span>' +
           '  <span class="unit-mini-code">' + esc(u.code) + '</span>' +
           '  <span class="unit-mini-weeks">ส.' + esc(u.weeks[0]) + '–' + esc(u.weeks[u.weeks.length - 1]) + '</span>' +
@@ -272,21 +320,21 @@
       .join('');
 
     container.innerHTML =
-      '<div class="container">' +
+      '<div class="container" id="home-root">' +
       '  <section class="hero hero-guided" aria-labelledby="hero-heading">' +
       '    <div class="hero-grid">' +
       '      <div class="hero-copy">' +
       '        <div class="hero-badge-row">' +
       '          <span class="badge badge-primary">' + icon('compass', 'nl-icon-sm') + '<span>' + esc(meta.code) + ' • ' + esc(meta.level) + '</span></span>' +
-      '          <span class="badge badge-demo">' + icon('check-circle', 'nl-icon-sm') + '<span>ใช้งานได้ทันที ไม่ต้องล็อกอิน</span></span>' +
+      '          <span class="badge badge-demo">' + icon('check-circle', 'nl-icon-sm') + '<span>เปิดใช้งาน ' + highlights.length + ' บทเรียนแล้ว ไม่ต้องล็อกอิน</span></span>' +
       '        </div>' +
       '        <h1 id="hero-heading" class="hero-heading">เลือกบทเรียนแล้วเริ่มทดลองได้ทันที</h1>' +
       '        <p class="hero-lead">' +
       '          สื่อการสอนอีเลิร์นนิงรายวิชาเครือข่ายคอมพิวเตอร์ รวมห้องแล็บโต้ตอบ สไลด์เนื้อหา และใบงานตรวจคำตอบไว้ในที่เดียว' +
       '        </p>' +
       '        <div class="hero-cta-row">' +
-      '          <a href="#/unit/w04/lab" class="btn btn-primary hero-primary-cta">' +
-      icon('flask', 'nl-icon-sm') + '<span>เริ่มเรียนทันที (สัปดาห์ที่ 4)</span>' + icon('arrow-right', 'nl-icon-sm') + '</a>' +
+      '          <a href="#/unit/' + esc(firstLiveId) + '/lab" class="btn btn-primary hero-primary-cta">' +
+      icon('flask', 'nl-icon-sm') + '<span>เริ่มเรียนทันที (' + esc(firstLiveLabel) + ')</span>' + icon('arrow-right', 'nl-icon-sm') + '</a>' +
       '          <a href="#/roadmap" class="btn btn-ghost">' +
       icon('layers', 'nl-icon-sm') + '<span>ดูตารางเรียน 17 สัปดาห์</span></a>' +
       '        </div>' +
@@ -296,11 +344,11 @@
       '        <ol class="quick-steps-list">' +
       '          <li>' +
       '            <span class="step-dot">1</span>' +
-      '            <div><strong>เลือกสัปดาห์ด้านล่าง</strong><span>แยกสีชัดทั้ง 5 บทเรียนที่เปิดให้ลองเล่นจริง</span></div>' +
+      '            <div><strong>เลือกหน่วยหรือสัปดาห์ด้านล่าง</strong><span>แยกหมวดหมู่ตามหน่วยการเรียนไม่ลายตา</span></div>' +
       '          </li>' +
       '          <li>' +
       '            <span class="step-dot">2</span>' +
-      '            <div><strong>กดทดลองเล่นในห้องแล็บ</strong><span>ปรับสวิตช์ รันคำสั่ง CLI หรือตั้งกฎ Firewall แล้วเห็นผลทันที</span></div>' +
+      '            <div><strong>กดทดลองเล่นในห้องแล็บ</strong><span>ปรับสวิตช์ ต่อสาย รันคำสั่ง CLI หรือตั้งกฎ Firewall</span></div>' +
       '          </li>' +
       '          <li>' +
       '            <span class="step-dot">3</span>' +
@@ -314,12 +362,13 @@
       '  <section class="page-section lessons-focal" aria-labelledby="demo-units-heading">' +
       '    <div class="section-header">' +
       '      <div>' +
-      '        <h2 id="demo-units-heading" class="section-title">เลือกบทเรียนที่พร้อมใช้งาน (5 สัปดาห์)</h2>' +
-      '        <p class="section-subtitle">กดปุ่มสีเขียวเพื่อเข้าทดลองเล่นทันที หรือเลือกเปิดสไลด์ / ใบงานทบทวนของแต่ละสัปดาห์</p>' +
+      '        <h2 id="demo-units-heading" class="section-title">เลือกบทเรียนที่พร้อมใช้งาน (' + highlights.length + ' บทเรียน)</h2>' +
+      '        <p class="section-subtitle">กดกรองตามหน่วยการเรียนรู้ด้านล่าง แล้วกดปุ่มเข้าเล่นกิจกรรม สไลด์ หรือใบงานได้ทันที</p>' +
       '      </div>' +
       '      <a href="#/roadmap" class="btn btn-ghost btn-sm">' + icon('layers', 'nl-icon-sm') + '<span>ดูครบทั้ง 17 สัปดาห์</span></a>' +
       '    </div>' +
-      '    <div class="lesson-cards-grid">' + lessonCardsHtml + '</div>' +
+      '    <div class="home-unit-tabs" role="group" aria-label="เลือกดูบทเรียนตามหน่วย">' + unitTabBtnsHtml + '</div>' +
+      '    <div class="unit-groups-stack" id="home-unit-groups">' + renderLessonGroupsHtml() + '</div>' +
       '  </section>' +
 
       '  <section class="page-section" aria-label="ภาพรวมโครงสร้างหลักสูตร 6 หน่วย">' +
@@ -327,7 +376,7 @@
       '      <div class="course-strip-head">' +
       '        <div>' +
       '          <strong class="course-strip-title">ภาพรวมหลักสูตรครบ 6 หน่วยการเรียนรู้ (17 สัปดาห์ • 72 ชม.)</strong>' +
-      '          <span class="course-strip-note">จุดสีเขียว = มีบทเรียนพร้อมทดลองแล้วใน Demo v2.1</span>' +
+      '          <span class="course-strip-note">จุดสีเขียว = มีบทเรียนพร้อมทดลองใช้งานจริงแล้ว</span>' +
       '        </div>' +
       '        <a href="#/demo-guide" class="btn btn-ghost btn-sm">' + icon('info', 'nl-icon-sm') + '<span>สรุปเทียบแผนกับเดโม</span></a>' +
       '      </div>' +
@@ -341,8 +390,8 @@
       '        <div class="future-notice-copy">' +
       '          <span class="badge badge-planned">' + icon('lock', 'nl-icon-sm') + '<span>แผนพัฒนาเฟส 2</span></span>' +
       '          <div>' +
-      '            <h2 id="future-plan-heading" class="future-bar-title">ระบบล็อกอินและการเก็บคะแนนผู้เรียน ยังไม่เปิดใช้งานในเวอร์ชันเดโมนี้</h2>' +
-      '            <p class="future-bar-desc">ปัจจุบันเน้นให้ผู้เรียนเข้าใช้งานสไลด์ ใบงาน และห้องแล็บได้ทันที ส่วนระบบบัญชีและฐานข้อมูลงานวิจัยจะพัฒนาต่อในเฟส 2</p>' +
+      '            <h2 id="future-plan-heading" class="future-bar-title">ระบบล็อกอินและการเก็บคะแนนผู้เรียน ยังไม่เปิดใช้งานในเวอร์ชันนี้</h2>' +
+      '            <p class="future-bar-desc">ปัจจุบันเน้นให้เนื้อหาภายใน สไลด์ ใบงาน และห้องแล็บสมบูรณ์พร้อมใช้งานจริงก่อน ส่วนระบบบัญชีและหลังบ้านจะพัฒนาต่อเป็นลำดับถัดไป</p>' +
       '          </div>' +
       '        </div>' +
       '        <button type="button" class="btn btn-ghost btn-sm" data-future-trigger aria-haspopup="dialog">' + icon('info', 'nl-icon-sm') + '<span>ดูรายละเอียดเฟส 2</span></button>' +
@@ -351,6 +400,22 @@
       '    </div>' +
       '  </section>' +
       '</div>';
+
+    var rootEl = container.querySelector('#home-root') || container;
+    var groupsEl = container.querySelector('#home-unit-groups');
+    var listenerOpts = signal ? { signal: signal } : false;
+    rootEl.addEventListener('click', function (evt) {
+      var tab = evt.target && evt.target.closest ? evt.target.closest('[data-home-unit]') : null;
+      if (!tab) return;
+      homeUnitFilter = tab.getAttribute('data-home-unit') || 'all';
+      var tabs = rootEl.querySelectorAll('[data-home-unit]');
+      for (var i = 0; i < tabs.length; i++) {
+        tabs[i].classList.toggle('is-active', tabs[i].getAttribute('data-home-unit') === homeUnitFilter);
+      }
+      if (groupsEl) {
+        groupsEl.innerHTML = renderLessonGroupsHtml();
+      }
+    }, listenerOpts);
   }
 
   /* ========================================================================
@@ -706,7 +771,8 @@
 
     if (route === 'home') {
       updateActiveNav('home');
-      renderHomeView(main);
+      activeController = new AbortController();
+      renderHomeView(main, { signal: activeController.signal });
     } else if (route === 'roadmap') {
       updateActiveNav('roadmap');
       activeController = new AbortController();

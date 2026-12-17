@@ -8,7 +8,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
 
-const DEMO_UNITS = ['w04', 'w08', 'w09', 'w13', 'w15'];
+const DEMO_UNITS = ['w01', 'w02', 'w03', 'w04', 'w05', 'w06', 'w08', 'w09', 'w13', 'w15'];
 const PILLAR_MODES = ['slides', 'study', 'lab'];
 const STANDALONE_LABS = [
   { file: 'labs/w08-binary-subnet.html', unitId: 'w08' },
@@ -262,12 +262,12 @@ test.describe('21900-1005 E-Learning Demo v2.0 Acceptance Suite', () => {
     }
 
     // Planned unit & unknown route fallbacks
-    await gotoHash(page, '#/unit/w01/lab');
+    await gotoHash(page, '#/unit/w18/lab');
     await expect(page.getByTestId('planned-unit-fallback')).toBeVisible();
     await expect(
       page.getByTestId('planned-unit-fallback').locator('a[href*="#/roadmap"], a[href*="#/home"]').first()
     ).toBeVisible();
-    await assertNoHorizontalOverflow(page, 'Desktop #/unit/w01/lab fallback');
+    await assertNoHorizontalOverflow(page, 'Desktop #/unit/w18/lab fallback');
 
     await gotoHash(page, '#/unknown-route-check');
     await expect(page.getByTestId('planned-unit-fallback')).toBeVisible();
@@ -767,5 +767,26 @@ test.describe('21900-1005 E-Learning Demo v2.0 Acceptance Suite', () => {
     }
 
     assertCleanGuards(errors, 'Standalone labs/*.html suite');
+  });
+
+  test('10. Interactive Labs Units 1-2 (w01, w02, w03, w05, w06) interaction & feedback', async ({ page }) => {
+    const errors = attachGuards(page);
+    await page.setViewportSize({ width: 1440, height: 900 });
+
+    for (const unitId of ['w01', 'w02', 'w03', 'w05', 'w06']) {
+      await gotoHash(page, `#/unit/${unitId}/lab`);
+      const lab = page.getByTestId('lab-container');
+      await expect(lab).toBeVisible();
+      const firstBtn = lab.locator('button:not([role="tab"])').first();
+      await expect(firstBtn).toBeVisible();
+      await firstBtn.click();
+      const tabs = lab.locator('[role="tab"]');
+      if ((await tabs.count()) > 1) {
+        await tabs.nth(1).click();
+      }
+      await page.waitForTimeout(80);
+    }
+
+    assertCleanGuards(errors, 'Units 1-2 interactive labs');
   });
 });

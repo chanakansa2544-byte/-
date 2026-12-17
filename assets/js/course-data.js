@@ -93,10 +93,10 @@
       title: 'พื้นฐานการสื่อสารข้อมูลและองค์ประกอบของระบบเครือข่าย',
       objectives: '1.1.1-1.1.3 องค์ประกอบ 5 ประการ และทิศทางการสื่อสาร Simplex / Half-Duplex / Full-Duplex',
       assets: 'สไลด์ ส1 (10 หน้า), ใบเนื้อหา ส1, ใบงานที่ 1 และเฉลย',
-      status: 'planned',
-      demoUnitId: null,
-      releaseTarget: 'v2.1',
-      plannedActivity: 'Sim ทิศทางสื่อสาร Simplex / Half-Duplex / Full-Duplex Packet Flow'
+      status: 'demo',
+      demoUnitId: 'w01',
+      releaseTarget: 'v2.3.0',
+      plannedActivity: '5-Component Builder + Sim ทิศทางสื่อสาร Simplex / Half-Duplex / Full-Duplex'
     },
     {
       week: 2,
@@ -104,10 +104,10 @@
       title: 'ประเภทและขอบเขตของเครือข่ายคอมพิวเตอร์',
       objectives: '1.2.1-1.2.3 ขอบเขต PAN / LAN / MAN / WAN, องค์กร IEEE/ISO/IETF และมาตรฐาน 802.3 / 802.11',
       assets: 'สไลด์ ส2 (12 หน้า), ใบเนื้อหา ส2, ใบงานที่ 2 และเฉลย',
-      status: 'planned',
-      demoUnitId: null,
-      releaseTarget: 'v2.1',
-      plannedActivity: 'Interactive Map จำแนกขอบเขต PAN ถึง WAN และจับคู่มาตรฐาน IEEE'
+      status: 'demo',
+      demoUnitId: 'w02',
+      releaseTarget: 'v2.3.0',
+      plannedActivity: 'Concentric PAN–WAN Scope Explorer & IEEE/ISO/IETF Standards Matcher'
     },
     {
       week: 3,
@@ -115,10 +115,10 @@
       title: 'สถาปัตยกรรมเครือข่ายและการประยุกต์ใช้งานระบบเครือข่าย',
       objectives: '1.3.1-1.3.3 เปรียบเทียบ Peer-to-Peer และ Client-Server ตามขนาดองค์กร',
       assets: 'สไลด์ ส3 (11 หน้า), ใบเนื้อหา ส3, ใบงานที่ 3 และเฉลย',
-      status: 'planned',
-      demoUnitId: null,
-      releaseTarget: 'v2.1',
-      plannedActivity: 'Scenario Builder เลือกสถาปัตยกรรม P2P หรือ Client-Server ให้เหมาะกับองค์กร'
+      status: 'demo',
+      demoUnitId: 'w03',
+      releaseTarget: 'v2.3.0',
+      plannedActivity: 'Peer-to-Peer vs Client-Server Architecture Advisor & 4 Case Challenges'
     },
     {
       week: 4,
@@ -129,7 +129,7 @@
       status: 'demo',
       demoUnitId: 'w04',
       releaseTarget: 'v2.0-demo',
-      plannedActivity: 'OSI 7-Layer Stack & PDU Builder + Media & Topology Advisor Lab (เปิดให้ใช้งานแล้ว)'
+      plannedActivity: 'OSI 7-Layer Stack & PDU Builder + Media & Topology Advisor Lab'
     },
     {
       week: 5,
@@ -137,10 +137,10 @@
       title: 'การติดตั้งสายสัญญาณเคเบิลและอุปกรณ์ตู้แร็คมาตรฐาน',
       objectives: '2.2.1-2.2.3 ลำดับสี T568A/B, คีมย้ำ RJ-45, Cable Tester และโครงสร้างตู้แร็คหน่วย U',
       assets: 'สไลด์ ส5 (10 หน้า), ใบเนื้อหา ส5, ใบงานที่ 5 และเฉลย',
-      status: 'planned',
-      demoUnitId: null,
-      releaseTarget: 'v2.1',
-      plannedActivity: 'Interactive Cable Pinout Builder (T568A/T568B) & Virtual Cable Tester'
+      status: 'demo',
+      demoUnitId: 'w05',
+      releaseTarget: 'v2.3.0',
+      plannedActivity: 'RJ-45 T568A/B Pinout Builder, Virtual Cable Tester & 19" Rack U Planner'
     },
     {
       week: 6,
@@ -148,10 +148,10 @@
       title: 'อุปกรณ์เครือข่ายและการตั้งค่าระบบเครือข่ายไร้สาย',
       objectives: '2.3.1-2.3.3 NIC, Repeater, Hub, Switch, Router, Managed vs Unmanaged และ Access Point',
       assets: 'สไลด์ ส6 (14 หน้า), ใบเนื้อหา ส6, ใบงานที่ 6 และเฉลย',
-      status: 'planned',
-      demoUnitId: null,
-      releaseTarget: 'v2.1',
-      plannedActivity: 'Device Role Matcher & Access Point Wi-Fi Config Simulator'
+      status: 'demo',
+      demoUnitId: 'w06',
+      releaseTarget: 'v2.3.0',
+      plannedActivity: 'Network Device Role Matcher & Wireless Access Point Config Simulator'
     },
     {
       week: 7,
@@ -278,61 +278,121 @@
 
   NetLab.DEMO_HIGHLIGHTS = [
     {
+      id: 'w01',
+      unitId: 1,
+      shortWeek: 'ส.1',
+      shortTitle: 'การสื่อสาร & Duplex',
+      weekLabel: 'สัปดาห์ที่ 1',
+      unitLabel: 'หน่วยที่ 1',
+      badge: 'ใหม่ใน v2.3.0',
+      icon: 'network',
+      title: 'พื้นฐานการสื่อสารข้อมูลและทิศทางส่งข้อมูล',
+      desc: 'ฝึกจัดองค์ประกอบ 5 ประการ และทดลองส่งแพ็กเก็ตแบบ Simplex, Half-Duplex (เห็นการชนกัน) และ Full-Duplex'
+    },
+    {
+      id: 'w02',
+      unitId: 1,
+      shortWeek: 'ส.2',
+      shortTitle: 'PAN–WAN & IEEE',
+      weekLabel: 'สัปดาห์ที่ 2',
+      unitLabel: 'หน่วยที่ 1',
+      badge: 'ใหม่ใน v2.3.0',
+      icon: 'globe',
+      title: 'ประเภทเครือข่าย PAN / LAN / MAN / WAN และมาตรฐาน',
+      desc: 'สำรวจระยะขอบเขตเครือข่ายด้วยสไลเดอร์พร้อมค่า RTT/สื่อกลาง และจับคู่องค์กร IEEE 802.3 / 802.11 / ISO / IETF'
+    },
+    {
+      id: 'w03',
+      unitId: 1,
+      shortWeek: 'ส.3',
+      shortTitle: 'P2P vs Client-Server',
+      weekLabel: 'สัปดาห์ที่ 3',
+      unitLabel: 'หน่วยที่ 1',
+      badge: 'ใหม่ใน v2.3.0',
+      icon: 'users',
+      title: 'สถาปัตยกรรม Peer-to-Peer และ Client-Server',
+      desc: 'วิเคราะห์ขนาดองค์กร งบประมาณ และความปลอดภัย เพื่อเลือกรูปแบบเครือข่ายพร้อมจำลอง Single Point of Failure'
+    },
+    {
       id: 'w04',
+      unitId: 2,
       shortWeek: 'ส.4',
       shortTitle: 'OSI & สื่อกลาง',
       weekLabel: 'สัปดาห์ที่ 4',
       unitLabel: 'หน่วยที่ 2',
-      badge: 'ใหม่ในเดโม',
-      activityTag: 'จัดเรียง OSI 7 ชั้น + เลือกสาย/โทโพโลยี',
+      badge: 'พร้อมใช้งาน',
       icon: 'layers',
       title: 'แบบจำลอง OSI 7 Layers และสื่อกลางนำสัญญาณ',
       desc: 'ฝึกเรียงชั้น OSI จับคู่ PDU/อุปกรณ์ และเลือกสาย UTP/Fiber กับโทโพโลยีจากโจทย์หน้างาน'
     },
     {
+      id: 'w05',
+      unitId: 2,
+      shortWeek: 'ส.5',
+      shortTitle: 'เข้าหัวสาย & ตู้แร็ค',
+      weekLabel: 'สัปดาห์ที่ 5',
+      unitLabel: 'หน่วยที่ 2',
+      badge: 'ใหม่ใน v2.3.0',
+      icon: 'sliders',
+      title: 'การเข้าหัวสาย UTP (T568A/B) และตู้แร็ค 19 นิ้ว',
+      desc: 'ฝึกเรียงสีสาย RJ-45 ทั้ง Straight/Crossover ทดสอบไฟ LED 1–8 บน Cable Tester และวางอุปกรณ์ในตู้แร็คหน่วย U'
+    },
+    {
+      id: 'w06',
+      unitId: 2,
+      shortWeek: 'ส.6',
+      shortTitle: 'อุปกรณ์ & Wi-Fi AP',
+      weekLabel: 'สัปดาห์ที่ 6',
+      unitLabel: 'หน่วยที่ 2',
+      badge: 'ใหม่ใน v2.3.0',
+      icon: 'wifi',
+      title: 'อุปกรณ์เครือข่ายและตั้งค่า Access Point ไร้สาย',
+      desc: 'จับคู่หน้าที่ Hub/Switch/Router/Gateway และลองตั้งค่า SSID, ช่องสัญญาณ 1/6/11 และ WPA2/WPA3 บนหน้าเว็บ AP'
+    },
+    {
       id: 'w08',
+      unitId: 3,
       shortWeek: 'ส.8',
       shortTitle: 'ฐานสอง & Subnet',
       weekLabel: 'สัปดาห์ที่ 8',
       unitLabel: 'หน่วยที่ 3',
       badge: 'พร้อมใช้งาน',
-      activityTag: 'สวิตช์บิต 8 บิต + แบ่งวง /24–/30',
       icon: 'cpu',
       title: 'เลขฐานสอง 8 บิต และ Subnetting (/24 ถึง /30)',
       desc: 'กดเปิด-ปิดสวิตช์บิต 128–1 ดูค่าเรียลไทม์ ตรวจคลาส IP และหั่นวงย่อยด้วยไม้บรรทัด 0–255'
     },
     {
       id: 'w09',
+      unitId: 3,
       shortWeek: 'ส.9–10',
       shortTitle: 'IPv6 & CLI',
       weekLabel: 'สัปดาห์ที่ 9–10',
       unitLabel: 'หน่วยที่ 3',
       badge: 'พร้อมใช้งาน',
-      activityTag: 'ย่อ IPv6 + ซ่อมเน็ต PC-LAB-04 + CLI',
       icon: 'terminal',
       title: 'IPv6 2-Rule, ncpa.cpl และ CLI Diagnostics',
       desc: 'ฝึกย่อรูป IPv6 ตั้งค่า IPv4 แบบ Windows และใช้คำสั่ง ipconfig/ping แก้ภารกิจเน็ตหลุด'
     },
     {
       id: 'w13',
+      unitId: 4,
       shortWeek: 'ส.13',
       shortTitle: 'DHCP & DNS',
       weekLabel: 'สัปดาห์ที่ 13',
       unitLabel: 'หน่วยที่ 4',
       badge: 'พร้อมใช้งาน',
-      activityTag: 'จำลอง DORA 4 ขั้น + nslookup สด',
       icon: 'server',
       title: 'บริการ DHCP (DORA) และ DNS Server',
       desc: 'ดูการแจก IP แบบ D-O-R-A ทีละขั้น จัดการตาราง Lease และลองรัน nslookup แก้ระเบียน DNS'
     },
     {
       id: 'w15',
+      unitId: 5,
       shortWeek: 'ส.15',
       shortTitle: 'Firewall & Phishing',
       weekLabel: 'สัปดาห์ที่ 15',
       unitLabel: 'หน่วยที่ 5',
       badge: 'พร้อมใช้งาน',
-      activityTag: 'ตั้งกฎ Firewall + จับผิดเว็บปลอม 5 เคส',
       icon: 'shield',
       title: 'Firewall Filter Rules และตรวจจับ Phishing',
       desc: 'ทดลองเรียงกฎ Firewall แบบ Top-Down ยิงแพ็กเก็ตทดสอบ และวิเคราะห์ลิงก์หลอกลวง 5 กรณี'

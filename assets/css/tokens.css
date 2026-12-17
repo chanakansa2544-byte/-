@@ -43,26 +43,20 @@
   --success-soft: #DCFCE7;
   --success-ink: #065F46;
 
-  /* Per-Unit Distinct Identity Colors (Light Mode) */
-  --unit-w04: #0F766E;
-  --unit-w04-soft: #CCFBF1;
-  --unit-w04-ink: #115E59;
+  /* Per-Unit Identity Colors (Units 1-6, Light Mode) */
+  --unit-u1: #0F766E; --unit-u1-soft: #CCFBF1; --unit-u1-ink: #115E59;
+  --unit-u2: #0284C7; --unit-u2-soft: #E0F2FE; --unit-u2-ink: #075985;
+  --unit-u3: #1D4ED8; --unit-u3-soft: #DBEAFE; --unit-u3-ink: #1E40AF;
+  --unit-u4: #6D28D9; --unit-u4-soft: #EDE9FE; --unit-u4-ink: #5B21B6;
+  --unit-u5: #C2410C; --unit-u5-soft: #FFEDD5; --unit-u5-ink: #9A3412;
+  --unit-u6: #BE123C; --unit-u6-soft: #FFE4E6; --unit-u6-ink: #9F1239;
 
-  --unit-w08: #1D4ED8;
-  --unit-w08-soft: #DBEAFE;
-  --unit-w08-ink: #1E40AF;
-
-  --unit-w09: #6D28D9;
-  --unit-w09-soft: #EDE9FE;
-  --unit-w09-ink: #5B21B6;
-
-  --unit-w13: #C2410C;
-  --unit-w13-soft: #FFEDD5;
-  --unit-w13-ink: #9A3412;
-
-  --unit-w15: #BE123C;
-  --unit-w15-soft: #FFE4E6;
-  --unit-w15-ink: #9F1239;
+  /* Legacy aliases for w04..w15 */
+  --unit-w04: var(--unit-u2); --unit-w04-soft: var(--unit-u2-soft); --unit-w04-ink: var(--unit-u2-ink);
+  --unit-w08: var(--unit-u3); --unit-w08-soft: var(--unit-u3-soft); --unit-w08-ink: var(--unit-u3-ink);
+  --unit-w09: var(--unit-u3); --unit-w09-soft: var(--unit-u3-soft); --unit-w09-ink: var(--unit-u3-ink);
+  --unit-w13: var(--unit-u4); --unit-w13-soft: var(--unit-u4-soft); --unit-w13-ink: var(--unit-u4-ink);
+  --unit-w15: var(--unit-u5); --unit-w15-soft: var(--unit-u5-soft); --unit-w15-ink: var(--unit-u5-ink);
 
   /* Hero Heading Text Gradient */
   --hero-grad-start: #0F172A;
@@ -183,26 +177,19 @@
   --success-soft: rgba(16, 185, 129, 0.20);
   --success-ink: #6EE7B7;
 
-  /* Per-Unit Distinct Identity Colors (Dark Mode — bright legible accents) */
-  --unit-w04: #2DD4BF;
-  --unit-w04-soft: rgba(45, 212, 191, 0.16);
-  --unit-w04-ink: #5EEAD4;
+  /* Per-Unit Identity Colors (Units 1-6, Dark Mode — bright legible accents) */
+  --unit-u1: #2DD4BF; --unit-u1-soft: rgba(45, 212, 191, 0.16); --unit-u1-ink: #5EEAD4;
+  --unit-u2: #38BDF8; --unit-u2-soft: rgba(56, 189, 248, 0.16); --unit-u2-ink: #7DD3FC;
+  --unit-u3: #60A5FA; --unit-u3-soft: rgba(96, 165, 250, 0.18); --unit-u3-ink: #93C5FD;
+  --unit-u4: #A78BFA; --unit-u4-soft: rgba(167, 139, 250, 0.18); --unit-u4-ink: #DDD6FE;
+  --unit-u5: #FB923C; --unit-u5-soft: rgba(251, 146, 60, 0.18); --unit-u5-ink: #FED7AA;
+  --unit-u6: #FB7185; --unit-u6-soft: rgba(251, 113, 133, 0.18); --unit-u6-ink: #FECDD3;
 
-  --unit-w08: #60A5FA;
-  --unit-w08-soft: rgba(96, 165, 250, 0.18);
-  --unit-w08-ink: #93C5FD;
-
-  --unit-w09: #A78BFA;
-  --unit-w09-soft: rgba(167, 139, 250, 0.18);
-  --unit-w09-ink: #DDD6FE;
-
-  --unit-w13: #FB923C;
-  --unit-w13-soft: rgba(251, 146, 60, 0.18);
-  --unit-w13-ink: #FED7AA;
-
-  --unit-w15: #FB7185;
-  --unit-w15-soft: rgba(251, 113, 133, 0.18);
-  --unit-w15-ink: #FECDD3;
+  --unit-w04: var(--unit-u2); --unit-w04-soft: var(--unit-u2-soft); --unit-w04-ink: var(--unit-u2-ink);
+  --unit-w08: var(--unit-u3); --unit-w08-soft: var(--unit-u3-soft); --unit-w08-ink: var(--unit-u3-ink);
+  --unit-w09: var(--unit-u3); --unit-w09-soft: var(--unit-u3-soft); --unit-w09-ink: var(--unit-u3-ink);
+  --unit-w13: var(--unit-u4); --unit-w13-soft: var(--unit-u4-soft); --unit-w13-ink: var(--unit-u4-ink);
+  --unit-w15: var(--unit-u5); --unit-w15-soft: var(--unit-u5-soft); --unit-w15-ink: var(--unit-u5-ink);
 
   --hero-grad-start: #FFFFFF;
   --hero-grad-end: #5EEAD4;

@@ -196,7 +196,7 @@ test.describe('Regression & Adversarial Edge Cases', () => {
     await page.locator('[data-w13-timer="30"]').click();
     expect(await page.evaluate(() => window.__activeIntervals.size)).toBeGreaterThanOrEqual(2);
 
-    for (const hash of ['#/unit/w15/lab', '#/unit/w10/lab', '#/unit/w01/lab', '#/unknown']) {
+    for (const hash of ['#/unit/w15/lab', '#/unit/w18/lab', '#/unknown']) {
       await page.evaluate((h) => { window.location.hash = h; }, hash);
       await page.waitForTimeout(50);
     }
