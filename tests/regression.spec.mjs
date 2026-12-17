@@ -254,4 +254,61 @@ test.describe('Regression & Adversarial Edge Cases', () => {
     const keys = await page.evaluate(() => Object.keys(window.localStorage));
     expect(keys.every((k) => k === 'netlab-theme')).toBe(true);
   });
+
+  test('R5. Classroom Security Guard blocks F12/Ctrl+Shift+I/Ctrl+U/contextmenu and auto-reverts DOM score tampering', async ({ page }) => {
+    await page.goto(`${baseUrl}/index.html#/unit/w09/study`, { waitUntil: 'domcontentloaded' });
+    await page.waitForTimeout(150);
+
+    // 1. Verify F12, Ctrl+Shift+I, and Ctrl+U are intercepted (defaultPrevented) and trigger toast
+    const shortcutResults = await page.evaluate(() => {
+      const fire = (init) => {
+        const ev = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init });
+        document.dispatchEvent(ev);
+        return ev.defaultPrevented;
+      };
+      return {
+        f12: fire({ key: 'F12', keyCode: 123 }),
+        csi: fire({ key: 'I', ctrlKey: true, shiftKey: true }),
+        ctrlU: fire({ key: 'u', ctrlKey: true }),
+      };
+    });
+    expect(shortcutResults.f12).toBe(true);
+    expect(shortcutResults.csi).toBe(true);
+    expect(shortcutResults.ctrlU).toBe(true);
+    await expect(page.getByTestId('security-toast')).toBeVisible();
+
+    // 2. Verify contextmenu blocked on content card, allowed on text input
+    const ctxResults = await page.evaluate(() => {
+      const card = document.querySelector('.study-content');
+      const input = document.querySelector('[data-quiz-input="w09-q1"]');
+      const evCard = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
+      const evInput = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
+      card.dispatchEvent(evCard);
+      input.dispatchEvent(evInput);
+      return { cardBlocked: evCard.defaultPrevented, inputBlocked: evInput.defaultPrevented };
+    });
+    expect(ctxResults.cardBlocked).toBe(true);
+    expect(ctxResults.inputBlocked).toBe(false);
+
+    // 3. Verify worksheet score DOM tampering is auto-reverted to real score
+    await page.getByTestId('check-worksheet-btn').click();
+    const scoreBanner = page.getByTestId('worksheet-score-banner');
+    await expect(scoreBanner).toContainText('ได้ 0 / 10 คะแนน');
+
+    await page.evaluate(() => {
+      const el = document.querySelector('[data-testid="worksheet-score-banner"]');
+      el.textContent = 'ผลตรวจใบงาน: ได้ 10 / 10 คะแนน (100%) — HACKED';
+    });
+    await page.waitForTimeout(80);
+    await expect(scoreBanner).toContainText('ได้ 0 / 10 คะแนน');
+    await expect(scoreBanner).not.toContainText('HACKED');
+    await expect(page.getByTestId('security-toast')).toContainText('คืนค่าคะแนนจริงอัตโนมัติ');
+
+    // 4. Verify Teacher Bypass shortcut (Ctrl+Alt+Shift+D) toggles protection cleanly
+    expect(await page.evaluate(() => window.NetLab.security.isProtected())).toBe(true);
+    await page.keyboard.press('Control+Alt+Shift+D');
+    expect(await page.evaluate(() => window.NetLab.security.isProtected())).toBe(false);
+    await page.keyboard.press('Control+Alt+Shift+D');
+    expect(await page.evaluate(() => window.NetLab.security.isProtected())).toBe(true);
+  });
 });

@@ -15,6 +15,18 @@
 
 ---
 
+## [v2.2.0-demo] — 2026-12-17
+- **Patch Note ฉบับเต็ม:** [`PATCH_NOTES/v2.2.0-demo.md`](./PATCH_NOTES/v2.2.0-demo.md)
+- **Tag / Branch:** `v2.2.0-demo` / `v2.2-security-guard` (และอัปเดต `main`)
+
+### สรุปการเปลี่ยนแปลงสำคัญ (Classroom Anti-Tamper & DevTools Protection)
+- **ป้องกันการกด F12 และปุ่มลัดนักพัฒนา (`assets/js/security-guard.js`):** บล็อก `F12`, `Ctrl+Shift+I/J/C`, `Ctrl+U`, `Ctrl+S` และคลิกขวา Inspect บนเนื้อหา พร้อมแถบแจ้งเตือนแบบไม่รบกวนการเรียน
+- **ป้องกันการแอบแก้คะแนนในใบงาน (`MutationObserver`):** หากมีการแก้ตัวเลขคะแนนบนหน้าเว็บผ่าน Inspect Element ระบบจะดีดคะแนนกลับเป็นค่าจริงอัตโนมัติทันที
+- **ตรวจจับการเปิด DevTools + ปุ่มลัดผู้สอน:** แสดงหน้าต่างเตือนเมื่อเปิด DevTools และมีคีย์ลัดเฉพาะผู้สอน `Ctrl+Alt+Shift+D` สำหรับปลดล็อกชั่วคราว
+- **ชุดทดสอบความปลอดภัยอัตโนมัติ (`R5`):** เพิ่มการทดสอบยืนยันใน Playwright (`14/14 PASS`)
+
+---
+
 ## [v2.1.0-demo] — 2026-12-17
 - **Patch Note ฉบับเต็ม:** [`PATCH_NOTES/v2.1.0-demo.md`](./PATCH_NOTES/v2.1.0-demo.md)
 - **Tag / Branch:** `v2.1.0-demo` / `v2.1-ux-polish` (และอัปเดต `main`)

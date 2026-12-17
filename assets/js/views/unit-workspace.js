@@ -428,14 +428,14 @@
       }
 
       var pct = totalScore > 0 ? Math.round((earnedScore / totalScore) * 100) : 0;
+      var bannerInnerHtml =
+        '  <span style="display: inline-flex; align-items: center; gap: 8px;">' + icon(pct >= 70 ? 'award' : 'info', 'nl-icon-sm') +
+        '<span>ผลตรวจใบงาน: ได้ ' + earnedScore + ' / ' + totalScore + ' คะแนน (' + pct + '%) — ถูก ' + correctCount + ' จาก ' + items.length + ' ข้อ</span></span>' +
+        '  <span class="badge ' + (pct >= 70 ? 'badge-demo' : 'badge-planned') + '">' +
+        (pct >= 70 ? 'ผ่านเกณฑ์ร้อยละ 70' : 'แนะนำอ่านใบเนื้อหาและลองทบทวนอีกครั้ง') +
+        '  </span>';
       var bannerHtml = state.checked
-        ? '<div class="quiz-score-banner" data-testid="worksheet-score-banner" role="status">' +
-          '  <span style="display: inline-flex; align-items: center; gap: 8px;">' + icon(pct >= 70 ? 'award' : 'info', 'nl-icon-sm') +
-          '<span>ผลตรวจใบงาน: ได้ ' + earnedScore + ' / ' + totalScore + ' คะแนน (' + pct + '%) — ถูก ' + correctCount + ' จาก ' + items.length + ' ข้อ</span></span>' +
-          '  <span class="badge ' + (pct >= 70 ? 'badge-demo' : 'badge-planned') + '">' +
-          (pct >= 70 ? 'ผ่านเกณฑ์ร้อยละ 70' : 'แนะนำอ่านใบเนื้อหาและลองทบทวนอีกครั้ง') +
-          '  </span>' +
-          '</div>'
+        ? '<div class="quiz-score-banner" data-testid="worksheet-score-banner" role="status">' + bannerInnerHtml + '</div>'
         : '';
 
       var itemsHtml = items
@@ -498,7 +498,7 @@
         '  <div>' +
         '    <span class="badge badge-accent">' + icon('check-circle', 'nl-icon-sm') + '<span>แบบฝึกทบทวนพร้อมตรวจคำตอบทันที</span></span>' +
         '    <h2 class="section-title" style="margin-top: 8px;">' + esc(worksheet.title) + '</h2>' +
-        '    <p class="section-subtitle" style="margin-top: 4px;">ประมวลผลตรวจคะแนนและแสดงเฉลยในหน่วยความจำทันที (ยังไม่บันทึกลงระบบฐานข้อมูลตามขอบเขต Demo v2.0)</p>' +
+        '    <p class="section-subtitle" style="margin-top: 4px;">ประมวลผลตรวจคะแนนและแสดงเฉลยในหน่วยความจำทันที พร้อมระบบป้องกันการแก้ไขผลคะแนนบนหน้าเว็บ</p>' +
         '  </div>' +
         '  <span class="badge badge-primary">คะแนนเต็ม ' + esc(totalScore) + ' คะแนน</span>' +
         '</div>' +
@@ -512,6 +512,17 @@
         icon('refresh', 'nl-icon-sm') + '<span>ล้างคำตอบทำใหม่</span>' +
         '  </button>' +
         '</div>';
+
+      if (NetLab.security) {
+        if (state.checked) {
+          var liveBanner = quizEl.querySelector('[data-testid="worksheet-score-banner"]');
+          if (liveBanner && typeof NetLab.security.guardScoreElement === 'function') {
+            NetLab.security.guardScoreElement(liveBanner, bannerInnerHtml);
+          }
+        } else if (typeof NetLab.security.disconnectScoreGuard === 'function') {
+          NetLab.security.disconnectScoreGuard();
+        }
+      }
     }
 
     function handleInput(evt) {
@@ -559,6 +570,9 @@
     renderWorksheet();
 
     return function () {
+      if (NetLab.security && typeof NetLab.security.disconnectScoreGuard === 'function') {
+        NetLab.security.disconnectScoreGuard();
+      }
       quizEl.removeEventListener('input', handleInput);
       quizEl.removeEventListener('change', handleChange);
       quizEl.removeEventListener('click', handleClick);
