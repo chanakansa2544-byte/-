@@ -205,148 +205,149 @@
   }
 
   /* ========================================================================
-     View 1: #/home — Course Hub, 3-Pillar Loop, 5 Demo Units & Future Plan
+     View 1: #/home — Guided Student-First Course Hub (v2.1 UX Polish)
      ======================================================================== */
   function renderHomeView(container) {
     var meta = NetLab.COURSE_META;
     var highlights = NetLab.DEMO_HIGHLIGHTS || [];
+    var units = NetLab.UNITS || [];
     var futureItems = NetLab.FUTURE_FEATURES || [];
 
-    document.title = meta.code + ' ' + meta.titleTh + ' | สื่อการสอนอีเลิร์นนิง Demo v2.0';
+    document.title = meta.code + ' ' + meta.titleTh + ' | สื่อการสอนอีเลิร์นนิง Demo v2.1';
 
-    var demoCardsHtml = highlights
+    var lessonCardsHtml = highlights
       .map(function (item) {
         return (
-          '<article class="demo-card">' +
-          '<div class="demo-card-top">' +
-          '<span class="demo-card-icon">' + icon(item.icon, 'nl-icon') + '</span>' +
-          '<span class="badge badge-demo">' + esc(item.badge) + '</span>' +
-          '</div>' +
-          '<div>' +
-          '<div style="font-size: var(--text-xs); color: var(--ink-muted); font-weight: 600;">' +
-          esc(item.unitLabel) + ' • ' + esc(item.weekLabel) +
-          '</div>' +
-          '<h3 class="demo-card-title" style="margin-top: 4px;">' + esc(item.title) + '</h3>' +
-          '</div>' +
-          '<p class="demo-card-desc">' + esc(item.desc) + '</p>' +
-          '<div class="demo-card-actions">' +
-          '<a href="#/unit/' + esc(item.id) + '/lab" class="btn btn-primary btn-sm">' +
-          icon('flask', 'nl-icon-sm') + '<span>ทดลองเล่นกิจกรรม</span></a>' +
-          '<a href="#/unit/' + esc(item.id) + '/slides" class="btn btn-ghost btn-sm">' +
-          icon('slides', 'nl-icon-sm') + '<span>สไลด์</span></a>' +
-          '<a href="#/unit/' + esc(item.id) + '/study" class="btn btn-ghost btn-sm">' +
-          icon('book', 'nl-icon-sm') + '<span>ใบเนื้อหา/ใบงาน</span></a>' +
-          '</div>' +
+          '<article class="lesson-card unit-accent-' + esc(item.id) + '" data-testid="lesson-card-' + esc(item.id) + '">' +
+          '  <div class="lesson-card-head">' +
+          '    <div class="lesson-week-stamp">' +
+          '      <span class="lesson-week-icon">' + icon(item.icon, 'nl-icon') + '</span>' +
+          '      <span class="lesson-week-text">' + esc(item.shortWeek || item.weekLabel) + '</span>' +
+          '    </div>' +
+          '    <span class="lesson-unit-meta">' + esc(item.unitLabel) + ' • ' + esc(item.weekLabel) + '</span>' +
+          '  </div>' +
+          '  <div class="lesson-card-body">' +
+          '    <h3 class="lesson-card-title">' + esc(item.title) + '</h3>' +
+          '    <p class="lesson-card-desc">' + esc(item.desc) + '</p>' +
+          '  </div>' +
+          '  <div class="lesson-card-footer">' +
+          '    <a href="#/unit/' + esc(item.id) + '/lab" class="btn btn-primary lesson-main-cta">' +
+          icon('flask', 'nl-icon-sm') + '<span>เข้าเล่นกิจกรรมทดลอง</span>' + icon('arrow-right', 'nl-icon-sm') +
+          '    </a>' +
+          '    <div class="lesson-sub-links">' +
+          '      <a href="#/unit/' + esc(item.id) + '/slides" class="lesson-sub-link">' +
+          icon('slides', 'nl-icon-sm') + '<span>สไลด์เนื้อหา</span></a>' +
+          '      <a href="#/unit/' + esc(item.id) + '/study" class="lesson-sub-link">' +
+          icon('book', 'nl-icon-sm') + '<span>ใบเนื้อหา / ใบงาน</span></a>' +
+          '    </div>' +
+          '  </div>' +
           '</article>'
         );
       })
       .join('');
 
-    var futureHtml = futureItems
+    var unitOverviewHtml = units
+      .map(function (u) {
+        var hasDemo = u.id === 2 || u.id === 3 || u.id === 4 || u.id === 5;
+        return (
+          '<a href="#/roadmap" class="unit-mini-pill' + (hasDemo ? ' has-demo' : '') + '">' +
+          '  <span class="unit-mini-dot" aria-hidden="true"></span>' +
+          '  <span class="unit-mini-code">' + esc(u.code) + '</span>' +
+          '  <span class="unit-mini-weeks">ส.' + esc(u.weeks[0]) + '–' + esc(u.weeks[u.weeks.length - 1]) + '</span>' +
+          '</a>'
+        );
+      })
+      .join('');
+
+    var futureChipsHtml = futureItems
+      .slice(0, 3)
       .map(function (item) {
         return (
-          '<div class="future-item">' +
-          '<div class="future-item-head">' +
+          '<span class="future-chip">' +
           icon(item.icon, 'nl-icon-sm') +
-          '<span>' + esc(item.title) + '</span>' +
-          '</div>' +
-          '<p>' + esc(item.desc) + '</p>' +
-          '</div>'
+          '<span>' + esc(item.title.split('(')[0].trim()) + '</span>' +
+          '</span>'
         );
       })
       .join('');
 
     container.innerHTML =
       '<div class="container">' +
-      '  <section class="hero" aria-labelledby="hero-heading">' +
+      '  <section class="hero hero-guided" aria-labelledby="hero-heading">' +
       '    <div class="hero-grid">' +
-      '      <div>' +
+      '      <div class="hero-copy">' +
       '        <div class="hero-badge-row">' +
-      '          <span class="badge badge-primary">' + icon('compass', 'nl-icon-sm') + '<span>' + esc(meta.code) + ' ' + esc(meta.level) + '</span></span>' +
-      '          <span class="badge badge-demo">' + icon('check-circle', 'nl-icon-sm') + '<span>Demo v2.0 พร้อมใช้งานทันที ไม่ต้องล็อกอิน</span></span>' +
+      '          <span class="badge badge-primary">' + icon('compass', 'nl-icon-sm') + '<span>' + esc(meta.code) + ' • ' + esc(meta.level) + '</span></span>' +
+      '          <span class="badge badge-demo">' + icon('check-circle', 'nl-icon-sm') + '<span>ใช้งานได้ทันที ไม่ต้องล็อกอิน</span></span>' +
       '        </div>' +
-      '        <h1 id="hero-heading" class="hero-heading">สื่อการสอนเครือข่ายคอมพิวเตอร์แบบโต้ตอบ ครบวงจรสไลด์ ใบงาน และห้องทดลอง</h1>' +
+      '        <h1 id="hero-heading" class="hero-heading">เลือกบทเรียนแล้วเริ่มทดลองได้ทันที</h1>' +
       '        <p class="hero-lead">' +
-      '          ต่อยอดจากคลังแล็บเดิมสู่เว็บอีเลิร์นนิงสำหรับการสอนจริงและงานวิจัยในชั้นเรียน เชื่อมโยงทุกกิจกรรมทดลองเข้ากับสไลด์เนื้อหาและใบงานทบทวนแบบโต้ตอบในที่เดียว' +
+      '          สื่อการสอนอีเลิร์นนิงรายวิชาเครือข่ายคอมพิวเตอร์ รวมห้องแล็บโต้ตอบ สไลด์เนื้อหา และใบงานตรวจคำตอบไว้ในที่เดียว' +
       '        </p>' +
       '        <div class="hero-cta-row">' +
-      '          <a href="#/unit/w04/lab" class="btn btn-primary">' +
-      icon('flask', 'nl-icon-sm') + '<span>เริ่มทดลองหน่วยตัวอย่าง (สัปดาห์ที่ 4)</span></a>' +
-      '          <a href="#/roadmap" class="btn btn-secondary">' +
-      icon('layers', 'nl-icon-sm') + '<span>ดูแผนการสอนครบ 17 สัปดาห์</span></a>' +
-      '          <a href="#/demo-guide" class="btn btn-ghost">' +
-      icon('info', 'nl-icon-sm') + '<span>เปรียบเทียบแผนกับเดโม v2.0</span></a>' +
+      '          <a href="#/unit/w04/lab" class="btn btn-primary hero-primary-cta">' +
+      icon('flask', 'nl-icon-sm') + '<span>เริ่มเรียนทันที (สัปดาห์ที่ 4)</span>' + icon('arrow-right', 'nl-icon-sm') + '</a>' +
+      '          <a href="#/roadmap" class="btn btn-ghost">' +
+      icon('layers', 'nl-icon-sm') + '<span>ดูตารางเรียน 17 สัปดาห์</span></a>' +
       '        </div>' +
       '      </div>' +
-      '      <div class="hero-stats-panel" aria-label="ภาพรวมรายวิชา">' +
-      '        <div class="hero-stat-item">' +
-      '          <div class="hero-stat-value">6 หน่วย</div>' +
-      '          <div class="hero-stat-label">โครงสร้างตามประมวลรายวิชา (72 ชม.)</div>' +
-      '        </div>' +
-      '        <div class="hero-stat-item">' +
-      '          <div class="hero-stat-value">17 สัปดาห์</div>' +
-      '          <div class="hero-stat-label">แผนทฤษฎีและปฏิบัติครบภาคเรียน (+ สอบ ส.18)</div>' +
-      '        </div>' +
-      '        <div class="hero-stat-item">' +
-      '          <div class="hero-stat-value">5 หน่วยเดโม</div>' +
-      '          <div class="hero-stat-label">ครบ 3 เสาหลัก: สไลด์ + ใบเนื้อหา/ใบงาน + แล็บ</div>' +
-      '        </div>' +
-      '        <div class="hero-stat-item">' +
-      '          <div class="hero-stat-value">3 เสาหลัก</div>' +
-      '          <div class="hero-stat-label">ติดขัดในแล็บ กดย้อนอ่านสไลด์และใบงานได้ทันที</div>' +
-      '        </div>' +
-      '      </div>' +
+      '      <aside class="quick-steps-card" aria-label="วิธีใช้งานเว็บใน 3 ขั้นตอน">' +
+      '        <div class="quick-steps-title">เริ่มใช้งานง่ายๆ ใน 3 ขั้นตอน</div>' +
+      '        <ol class="quick-steps-list">' +
+      '          <li>' +
+      '            <span class="step-dot">1</span>' +
+      '            <div><strong>เลือกสัปดาห์ด้านล่าง</strong><span>แยกสีชัดทั้ง 5 บทเรียนที่เปิดให้ลองเล่นจริง</span></div>' +
+      '          </li>' +
+      '          <li>' +
+      '            <span class="step-dot">2</span>' +
+      '            <div><strong>กดทดลองเล่นในห้องแล็บ</strong><span>ปรับสวิตช์ รันคำสั่ง CLI หรือตั้งกฎ Firewall แล้วเห็นผลทันที</span></div>' +
+      '          </li>' +
+      '          <li>' +
+      '            <span class="step-dot">3</span>' +
+      '            <div><strong>งงตรงไหน กดดูสไลด์หรือใบงานได้เลย</strong><span>สลับแท็บอ่านทบทวนและตรวจคำตอบในหน้าเดียวกัน</span></div>' +
+      '          </li>' +
+      '        </ol>' +
+      '      </aside>' +
       '    </div>' +
       '  </section>' +
 
-      '  <section class="page-section" aria-labelledby="pillars-heading">' +
+      '  <section class="page-section lessons-focal" aria-labelledby="demo-units-heading">' +
       '    <div class="section-header">' +
       '      <div>' +
-      '        <h2 id="pillars-heading" class="section-title">วงจรการเรียนรู้อีเลิร์นนิง 3 เสาหลักในทุกหน่วยตัวอย่าง</h2>' +
-      '        <p class="section-subtitle">ออกแบบให้ผู้เรียนสลับระหว่างการดูภาพรวม ทดลองลงมือทำ และย้อนทบทวนได้อย่างไร้รอยต่อ</p>' +
+      '        <h2 id="demo-units-heading" class="section-title">เลือกบทเรียนที่พร้อมใช้งาน (5 สัปดาห์)</h2>' +
+      '        <p class="section-subtitle">กดปุ่มสีเขียวเพื่อเข้าทดลองเล่นทันที หรือเลือกเปิดสไลด์ / ใบงานทบทวนของแต่ละสัปดาห์</p>' +
       '      </div>' +
+      '      <a href="#/roadmap" class="btn btn-ghost btn-sm">' + icon('layers', 'nl-icon-sm') + '<span>ดูครบทั้ง 17 สัปดาห์</span></a>' +
       '    </div>' +
-      '    <div class="pillars-grid">' +
-      '      <article class="pillar-card">' +
-      '        <span class="pillar-icon-box">' + icon('slides', 'nl-icon-lg') + '</span>' +
-      '        <h3>1. สไลด์เนื้อหาบทเรียน (Slide Viewer)</h3>' +
-      '        <p>สรุปประเด็นสำคัญจากสไลด์สอนจริงในชั้นเรียน แยกหัวข้อชัดเจน กดเลื่อนดูทีละหน้าหรือใช้ปุ่มลูกศรคีย์บอร์ดได้</p>' +
-      '      </article>' +
-      '      <article class="pillar-card">' +
-      '        <span class="pillar-icon-box">' + icon('book', 'nl-icon-lg') + '</span>' +
-      '        <h3>2. ใบเนื้อหา และใบงานทบทวนพร้อมเฉลย</h3>' +
-      '        <p>รวบรวมเนื้อหาอ่านทบทวนและแบบฝึกหัดจากใบงานจริง ตรวจคำตอบรับคะแนนทันทีพร้อมคำอธิบายเหตุผลทุกข้อ</p>' +
-      '      </article>' +
-      '      <article class="pillar-card">' +
-      '        <span class="pillar-icon-box">' + icon('flask', 'nl-icon-lg') + '</span>' +
-      '        <h3>3. กิจกรรมทดลองโต้ตอบ + ปุ่มย้อนทบทวน</h3>' +
-      '        <p>ลงมือปรับบิต แบ่งซับเน็ต รันคำสั่ง CLI ทดสอบ DHCP/DNS หรือกรองแพ็กเก็ต Firewall พร้อมแถบทางลัดกลับไปอ่านทบทวนเมื่อไม่เข้าใจ</p>' +
-      '      </article>' +
-      '    </div>' +
+      '    <div class="lesson-cards-grid">' + lessonCardsHtml + '</div>' +
       '  </section>' +
 
-      '  <section class="page-section" aria-labelledby="demo-units-heading">' +
-      '    <div class="section-header">' +
-      '      <div>' +
-      '        <h2 id="demo-units-heading" class="section-title">5 หน่วยการเรียนตัวอย่างที่เปิดให้ใช้งานจริงใน Demo v2.0</h2>' +
-      '        <p class="section-subtitle">ครอบคลุมสัปดาห์ที่ 4 (สร้างใหม่), สัปดาห์ที่ 8, 9–10, 13 และ 15 (อัปเกรดจากเว็บเดิมพร้อมเพิ่มสไลด์และใบงาน)</p>' +
+      '  <section class="page-section" aria-label="ภาพรวมโครงสร้างหลักสูตร 6 หน่วย">' +
+      '    <div class="course-strip">' +
+      '      <div class="course-strip-head">' +
+      '        <div>' +
+      '          <strong class="course-strip-title">ภาพรวมหลักสูตรครบ 6 หน่วยการเรียนรู้ (17 สัปดาห์ • 72 ชม.)</strong>' +
+      '          <span class="course-strip-note">จุดสีเขียว = มีบทเรียนพร้อมทดลองแล้วใน Demo v2.1</span>' +
+      '        </div>' +
+      '        <a href="#/demo-guide" class="btn btn-ghost btn-sm">' + icon('info', 'nl-icon-sm') + '<span>สรุปเทียบแผนกับเดโม</span></a>' +
       '      </div>' +
-      '      <a href="#/roadmap" class="btn btn-ghost">' + icon('arrow-right', 'nl-icon-sm') + '<span>ดูครบทั้ง 17 สัปดาห์</span></a>' +
+      '      <div class="unit-mini-row">' + unitOverviewHtml + '</div>' +
       '    </div>' +
-      '    <div class="unit-cards-grid">' + demoCardsHtml + '</div>' +
       '  </section>' +
 
       '  <section class="page-section" aria-labelledby="future-plan-heading">' +
-      '    <div class="future-notice-card" id="future-plan-notice" data-testid="future-plan-notice">' +
-      '      <div class="future-notice-header">' +
-      '        <div>' +
-      '          <span class="badge badge-planned">' + icon('lock', 'nl-icon-sm') + '<span>ขอบเขตเวอร์ชันปัจจุบันเทียบกับแผนในอนาคต</span></span>' +
-      '          <h2 id="future-plan-heading" class="section-title" style="margin-top: 8px;">ระบบล็อกอินและการเก็บข้อมูลผู้เรียน (วางแผนไว้ในเฟส 2)</h2>' +
-      '          <p class="section-subtitle">ในเวอร์ชันตัวอย่างนี้เน้นให้สื่อการสอนและกิจกรรมทดลองทำงานได้ทันทีแบบ Client-Side 100% ส่วนระบบจัดการบัญชีและฐานข้อมูลคะแนนถูกกำหนดไว้ในแผนพัฒนาระยะถัดไป</p>' +
+      '    <div class="future-notice-bar" id="future-plan-notice" data-testid="future-plan-notice">' +
+      '      <div class="future-notice-top">' +
+      '        <div class="future-notice-copy">' +
+      '          <span class="badge badge-planned">' + icon('lock', 'nl-icon-sm') + '<span>แผนพัฒนาเฟส 2</span></span>' +
+      '          <div>' +
+      '            <h2 id="future-plan-heading" class="future-bar-title">ระบบล็อกอินและการเก็บคะแนนผู้เรียน ยังไม่เปิดใช้งานในเวอร์ชันเดโมนี้</h2>' +
+      '            <p class="future-bar-desc">ปัจจุบันเน้นให้ผู้เรียนเข้าใช้งานสไลด์ ใบงาน และห้องแล็บได้ทันที ส่วนระบบบัญชีและฐานข้อมูลงานวิจัยจะพัฒนาต่อในเฟส 2</p>' +
+      '          </div>' +
       '        </div>' +
-      '        <a href="#/demo-guide" class="btn btn-secondary btn-sm">' + icon('info', 'nl-icon-sm') + '<span>อ่านสรุปขอบเขต Demo v2.0</span></a>' +
+      '        <button type="button" class="btn btn-ghost btn-sm" data-future-trigger aria-haspopup="dialog">' + icon('info', 'nl-icon-sm') + '<span>ดูรายละเอียดเฟส 2</span></button>' +
       '      </div>' +
-      '      <div class="future-grid">' + futureHtml + '</div>' +
+      '      <div class="future-chips-row">' + futureChipsHtml + '</div>' +
       '    </div>' +
       '  </section>' +
       '</div>';
@@ -420,7 +421,7 @@
               '<a href="#/unit/w' + (w.week < 10 ? '0' + w.week : w.week) + '/lab" class="btn btn-ghost btn-sm">ดูรายละเอียดแผน</a>';
 
           return (
-            '<article class="roadmap-card">' +
+            '<article class="roadmap-card ' + (isDemo ? 'is-demo unit-accent-' + esc(w.demoUnitId) : 'is-planned') + '">' +
             '  <div class="roadmap-week-badge">' +
             '    <span class="roadmap-week-num">' + esc(w.week) + '</span>' +
             '    <span class="roadmap-week-lbl">สัปดาห์</span>' +
@@ -431,9 +432,8 @@
             statusBadge +
             '    </div>' +
             '    <h3 class="roadmap-title">' + esc(w.title) + '</h3>' +
-            '    <p class="roadmap-detail"><strong>จุดประสงค์เชิงพฤติกรรม:</strong> ' + esc(w.objectives) + '</p>' +
-            '    <p class="roadmap-detail"><strong>สื่อต้นฉบับในรายวิชา:</strong> ' + esc(w.assets) + '</p>' +
-            '    <p class="roadmap-detail"><strong>กิจกรรมโต้ตอบตามแผน:</strong> ' + esc(w.plannedActivity) + '</p>' +
+            '    <p class="roadmap-detail"><strong>กิจกรรมโต้ตอบ:</strong> ' + esc(w.plannedActivity) + '</p>' +
+            '    <p class="roadmap-detail roadmap-detail-sub">' + esc(w.assets) + '</p>' +
             '  </div>' +
             '  <div class="roadmap-actions">' + actionHtml + '</div>' +
             '</article>'

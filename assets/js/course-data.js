@@ -279,48 +279,63 @@
   NetLab.DEMO_HIGHLIGHTS = [
     {
       id: 'w04',
+      shortWeek: 'ส.4',
+      shortTitle: 'OSI & สื่อกลาง',
       weekLabel: 'สัปดาห์ที่ 4',
       unitLabel: 'หน่วยที่ 2',
-      badge: 'ใหม่ใน v2.0 Demo',
+      badge: 'ใหม่ในเดโม',
+      activityTag: 'จัดเรียง OSI 7 ชั้น + เลือกสาย/โทโพโลยี',
       icon: 'layers',
       title: 'แบบจำลอง OSI 7 Layers และสื่อกลางนำสัญญาณ',
-      desc: 'จัดเรียงชั้นสื่อสาร OSI ทั้ง 7 ชั้น จับคู่ PDU/อุปกรณ์ และเลือกสื่อกลางสาย UTP/Fiber กับโทโพโลยีจากโจทย์จริง พร้อมสไลด์และใบงานที่ 4'
+      desc: 'ฝึกเรียงชั้น OSI จับคู่ PDU/อุปกรณ์ และเลือกสาย UTP/Fiber กับโทโพโลยีจากโจทย์หน้างาน'
     },
     {
       id: 'w08',
+      shortWeek: 'ส.8',
+      shortTitle: 'ฐานสอง & Subnet',
       weekLabel: 'สัปดาห์ที่ 8',
       unitLabel: 'หน่วยที่ 3',
-      badge: 'อัปเกรดจาก v1.0',
+      badge: 'พร้อมใช้งาน',
+      activityTag: 'สวิตช์บิต 8 บิต + แบ่งวง /24–/30',
       icon: 'cpu',
       title: 'เลขฐานสอง 8 บิต และ Subnetting (/24 ถึง /30)',
-      desc: 'สวิตช์บิต 128 ถึง 1 แบบเรียลไทม์ ตรวจคลาส IP/NAT/APIPA พร้อมไม้บรรทัดแบ่งวงย่อย 0 ถึง 255 และเชื่อมใบงานที่ 8 (14 คะแนน)'
+      desc: 'กดเปิด-ปิดสวิตช์บิต 128–1 ดูค่าเรียลไทม์ ตรวจคลาส IP และหั่นวงย่อยด้วยไม้บรรทัด 0–255'
     },
     {
       id: 'w09',
-      weekLabel: 'สัปดาห์ที่ 9 และ 10',
+      shortWeek: 'ส.9–10',
+      shortTitle: 'IPv6 & CLI',
+      weekLabel: 'สัปดาห์ที่ 9–10',
       unitLabel: 'หน่วยที่ 3',
-      badge: 'อัปเกรด + เชื่อมสัปดาห์ที่ 10',
+      badge: 'พร้อมใช้งาน',
+      activityTag: 'ย่อ IPv6 + ซ่อมเน็ต PC-LAB-04 + CLI',
       icon: 'terminal',
       title: 'IPv6 2-Rule, ncpa.cpl และ CLI Diagnostics',
-      desc: 'ย่อรูป IPv6 128 บิต ตั้งค่า TCP/IPv4 แบบจำลอง Windows และวินิจฉัยปัญหาด้วย ipconfig/ping/tracert พร้อมภารกิจซ่อม PC-LAB-04'
+      desc: 'ฝึกย่อรูป IPv6 ตั้งค่า IPv4 แบบ Windows และใช้คำสั่ง ipconfig/ping แก้ภารกิจเน็ตหลุด'
     },
     {
       id: 'w13',
+      shortWeek: 'ส.13',
+      shortTitle: 'DHCP & DNS',
       weekLabel: 'สัปดาห์ที่ 13',
       unitLabel: 'หน่วยที่ 4',
-      badge: 'อัปเกรดจาก v1.0',
+      badge: 'พร้อมใช้งาน',
+      activityTag: 'จำลอง DORA 4 ขั้น + nslookup สด',
       icon: 'server',
-      title: 'บริการ DHCP (DORA) และ DNS Server (nslookup)',
-      desc: 'จำลองวงจรแจกไอพี D-O-R-A ทีละขั้น ตาราง Lease ปรับแก้ DNS Records (A/AAAA/CNAME/MX) และทดสอบคำสั่ง nslookup สด'
+      title: 'บริการ DHCP (DORA) และ DNS Server',
+      desc: 'ดูการแจก IP แบบ D-O-R-A ทีละขั้น จัดการตาราง Lease และลองรัน nslookup แก้ระเบียน DNS'
     },
     {
       id: 'w15',
+      shortWeek: 'ส.15',
+      shortTitle: 'Firewall & Phishing',
       weekLabel: 'สัปดาห์ที่ 15',
       unitLabel: 'หน่วยที่ 5',
-      badge: 'อัปเกรดจาก v1.0',
+      badge: 'พร้อมใช้งาน',
+      activityTag: 'ตั้งกฎ Firewall + จับผิดเว็บปลอม 5 เคส',
       icon: 'shield',
       title: 'Firewall Filter Rules และตรวจจับ Phishing',
-      desc: 'สร้างและทดสอบกฎ Firewall แบบ Top-Down พร้อมส่งแพ็กเก็ตทดลองและวิเคราะห์ URL หลอกลวง 5 กรณีศึกษา'
+      desc: 'ทดลองเรียงกฎ Firewall แบบ Top-Down ยิงแพ็กเก็ตทดสอบ และวิเคราะห์ลิงก์หลอกลวง 5 กรณี'
     }
   ];
 

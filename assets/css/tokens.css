@@ -1,6 +1,6 @@
 /* ==========================================================================
-   NetLab 21900-1005 Design System Tokens
-   Crisp Academic Studio (Light Default) + Dark Lab Mode ([data-theme="dark"])
+   NetLab 21900-1005 Design System Tokens (v2.1 UX Polish)
+   Crisp Academic Studio (Light Default) + High-Contrast Dark Lab Mode
    Owner: คุณ ชนกันต์ แสงขัติย์ (Chanakan)
    ========================================================================== */
 
@@ -8,11 +8,11 @@
   color-scheme: light;
 
   /* Surfaces & Borders — Light Mode (Default) */
-  --bg: #F8FAFC;
+  --bg: #F4F7FB;
   --surface: #FFFFFF;
-  --surface-muted: #F1F5F9;
+  --surface-muted: #EEF3F9;
   --surface-elevated: #FFFFFF;
-  --topbar-bg: rgba(248, 250, 252, 0.88);
+  --topbar-bg: rgba(255, 255, 255, 0.92);
   --scrim: rgba(15, 23, 42, 0.56);
 
   /* Ink / Text Hierarchy */
@@ -23,12 +23,12 @@
   /* Brand & Semantic Accents */
   --primary: #0F766E;
   --primary-hover: #0D5F58;
-  --primary-soft: #CCFBF1;
+  --primary-soft: #E6FAF7;
   --primary-ink: #0F524C;
   --on-primary: #FFFFFF;
 
   --accent: #1D4ED8;
-  --accent-soft: #DBEAFE;
+  --accent-soft: #EBF2FF;
   --accent-ink: #1E40AF;
 
   --amber: #B45309;
@@ -40,21 +40,42 @@
   --danger-ink: #9F1239;
 
   --success: #047857;
-  --success-soft: #D1FAE5;
+  --success-soft: #DCFCE7;
   --success-ink: #065F46;
 
-  /* Hero Heading Text Gradient (allowed only on hero heading text) */
+  /* Per-Unit Distinct Identity Colors (Light Mode) */
+  --unit-w04: #0F766E;
+  --unit-w04-soft: #CCFBF1;
+  --unit-w04-ink: #115E59;
+
+  --unit-w08: #1D4ED8;
+  --unit-w08-soft: #DBEAFE;
+  --unit-w08-ink: #1E40AF;
+
+  --unit-w09: #6D28D9;
+  --unit-w09-soft: #EDE9FE;
+  --unit-w09-ink: #5B21B6;
+
+  --unit-w13: #C2410C;
+  --unit-w13-soft: #FFEDD5;
+  --unit-w13-ink: #9A3412;
+
+  --unit-w15: #BE123C;
+  --unit-w15-soft: #FFE4E6;
+  --unit-w15-ink: #9F1239;
+
+  /* Hero Heading Text Gradient */
   --hero-grad-start: #0F172A;
-  --hero-grad-end: #334155;
+  --hero-grad-end: #0F766E;
 
   /* Borders & Focus */
-  --border: #CBD5E1;
+  --border: #D5DFEC;
   --border-strong: #94A3B8;
   --focus-ring: #0F766E;
 
   /* Terminal / Code Surface (Always legible high-contrast) */
-  --terminal-bg: #0F172A;
-  --terminal-surface: #1E293B;
+  --terminal-bg: #0B1220;
+  --terminal-surface: #182438;
   --terminal-ink: #E2E8F0;
   --terminal-muted: #94A3B8;
   --terminal-accent: #2DD4BF;
@@ -103,72 +124,103 @@
 
   /* Motion */
   --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
-  --dur-fast: 200ms;
-  --dur-base: 300ms;
-  --dur-slow: 450ms;
+  --dur-fast: 180ms;
+  --dur-base: 260ms;
+  --dur-slow: 420ms;
 
   /* Layout */
-  --container-max: 1240px;
-  --topbar-height: 68px;
+  --container-max: 1180px;
+  --topbar-height: 66px;
   --tap-min: 44px;
 
-  /* Shadows (subtle structural elevation, never heavy neon) */
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-  --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.08);
-  --shadow-lg: 0 16px 36px rgba(15, 23, 42, 0.14);
+  /* Shadows */
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.09);
+  --shadow-lg: 0 18px 40px rgba(15, 23, 42, 0.14);
+  --surface-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.8);
 }
 
+/* ==========================================================================
+   High-Contrast Dark Lab Mode
+   Clear 4-tier luminance ladder + solid WCAG AA semantic fills + crisp borders
+   ========================================================================== */
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --bg: #0B1120;
-  --surface: #131D31;
-  --surface-muted: #18253F;
-  --surface-elevated: #1B2945;
-  --topbar-bg: rgba(11, 17, 32, 0.88);
-  --scrim: rgba(2, 6, 23, 0.72);
+  /* Tier 0 Canvas -> Tier 1 Card -> Tier 2 Nested -> Tier 3 Hover/Elevated */
+  --bg: #080C16;
+  --surface: #121B2E;
+  --surface-muted: #1C2942;
+  --surface-elevated: #253657;
+  --topbar-bg: rgba(11, 16, 29, 0.94);
+  --scrim: rgba(2, 6, 18, 0.78);
 
+  /* Crisp, non-washed-out text hierarchy */
   --ink: #F8FAFC;
-  --ink-muted: #94A3B8;
+  --ink-muted: #CBD5E1;
   --ink-subtle: #94A3B8;
 
-  --primary: #2DD4BF;
-  --primary-hover: #5EEAD4;
-  --primary-soft: rgba(45, 212, 191, 0.14);
+  /* Solid fills tuned for WCAG AA contrast with #FFFFFF / --on-primary */
+  --primary: #14B8A6;
+  --primary-hover: #2DD4BF;
+  --primary-soft: rgba(20, 184, 166, 0.18);
   --primary-ink: #5EEAD4;
-  --on-primary: #062825;
+  --on-primary: #032623;
 
-  --accent: #38BDF8;
-  --accent-soft: rgba(56, 189, 248, 0.15);
-  --accent-ink: #7DD3FC;
+  --accent: #2563EB;
+  --accent-soft: rgba(59, 130, 246, 0.22);
+  --accent-ink: #93C5FD;
 
-  --amber: #FBBF24;
-  --amber-soft: rgba(251, 191, 36, 0.14);
-  --amber-ink: #FCD34D;
+  --amber: #B45309;
+  --amber-soft: rgba(245, 158, 11, 0.20);
+  --amber-ink: #FDE68A;
 
-  --danger: #FB7185;
-  --danger-soft: rgba(251, 113, 133, 0.15);
+  --danger: #E11D48;
+  --danger-soft: rgba(244, 63, 94, 0.20);
   --danger-ink: #FDA4AF;
 
-  --success: #34D399;
-  --success-soft: rgba(52, 211, 153, 0.15);
+  --success: #059669;
+  --success-soft: rgba(16, 185, 129, 0.20);
   --success-ink: #6EE7B7;
 
-  --hero-grad-start: #F8FAFC;
-  --hero-grad-end: #94A3B8;
+  /* Per-Unit Distinct Identity Colors (Dark Mode — bright legible accents) */
+  --unit-w04: #2DD4BF;
+  --unit-w04-soft: rgba(45, 212, 191, 0.16);
+  --unit-w04-ink: #5EEAD4;
 
-  --border: rgba(148, 163, 184, 0.24);
-  --border-strong: rgba(148, 163, 184, 0.42);
+  --unit-w08: #60A5FA;
+  --unit-w08-soft: rgba(96, 165, 250, 0.18);
+  --unit-w08-ink: #93C5FD;
+
+  --unit-w09: #A78BFA;
+  --unit-w09-soft: rgba(167, 139, 250, 0.18);
+  --unit-w09-ink: #DDD6FE;
+
+  --unit-w13: #FB923C;
+  --unit-w13-soft: rgba(251, 146, 60, 0.18);
+  --unit-w13-ink: #FED7AA;
+
+  --unit-w15: #FB7185;
+  --unit-w15-soft: rgba(251, 113, 133, 0.18);
+  --unit-w15-ink: #FECDD3;
+
+  --hero-grad-start: #FFFFFF;
+  --hero-grad-end: #5EEAD4;
+
+  /* Solid crisp structural borders so cards never melt into the canvas */
+  --border: #2C3D5C;
+  --border-strong: #4A628A;
   --focus-ring: #2DD4BF;
 
-  --terminal-bg: #070C17;
+  --terminal-bg: #050912;
   --terminal-surface: #0F172A;
   --terminal-ink: #F1F5F9;
   --terminal-muted: #94A3B8;
   --terminal-accent: #2DD4BF;
-  --terminal-border: rgba(148, 163, 184, 0.25);
+  --terminal-border: #33486B;
 
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
-  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
-  --shadow-lg: 0 20px 44px rgba(0, 0, 0, 0.5);
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.48);
+  --shadow-lg: 0 22px 48px rgba(0, 0, 0, 0.62);
+  --surface-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.07);
 }

@@ -52,50 +52,80 @@
     );
   }
 
+  function renderUnitSwitcherHtml(activeUnitId, activeMode) {
+    var highlights = NetLab.DEMO_HIGHLIGHTS || [];
+    if (!highlights.length) return '';
+    var pills = highlights
+      .map(function (item) {
+        var isActive = item.id === activeUnitId;
+        var cls = 'unit-switch-pill unit-accent-' + esc(item.id) + (isActive ? ' is-active' : '');
+        return (
+          '<a href="#/unit/' + esc(item.id) + '/' + esc(activeMode) + '" class="' + cls + '"' +
+          (isActive ? ' aria-current="page"' : '') + '>' +
+          '<span class="unit-switch-wk">' + esc(item.shortWeek || item.weekLabel) + '</span>' +
+          '<span class="unit-switch-name">' + esc(item.shortTitle || item.title) + '</span>' +
+          '</a>'
+        );
+      })
+      .join('');
+
+    return (
+      '<nav class="unit-switcher" data-testid="unit-switcher" aria-label="สลับบทเรียนด่วน">' +
+      '  <span class="unit-switcher-label">เลือกบทเรียน:</span>' +
+      '  <div class="unit-switcher-pills">' + pills + '</div>' +
+      '</nav>'
+    );
+  }
+
   function renderHeaderHtml(unit, mode) {
     var slideCount = Array.isArray(unit.slides) ? unit.slides.length : 0;
-    var objectivesHtml = (unit.objectives || [])
+    var objectives = Array.isArray(unit.objectives) ? unit.objectives : [];
+    var objectivesHtml = objectives
       .map(function (obj) {
         return '<li>' + esc(obj) + '</li>';
       })
       .join('');
 
     return (
-      '<section class="workspace-header" aria-label="หัวข้อหน่วยการเรียนและแถบสลับ 3 เสาหลัก">' +
-      '  <nav class="workspace-breadcrumb" aria-label="เส้นทางนำทาง">' +
-      '    <a href="#/home">หน้าหลัก</a>' +
+      renderUnitSwitcherHtml(unit.id, mode) +
+      '<section class="workspace-header unit-accent-' + esc(unit.id) + '" aria-label="หัวข้อหน่วยการเรียนและแถบสลับ 3 เสาหลัก">' +
+      '  <div class="workspace-top-meta">' +
+      '    <nav class="workspace-breadcrumb" aria-label="เส้นทางนำทาง">' +
+      '      <a href="#/home">หน้าหลัก</a>' +
       icon('chevron-right', 'nl-icon-sm') +
-      '    <a href="#/roadmap">แผน 17 สัปดาห์</a>' +
+      '      <a href="#/roadmap">แผน 17 สัปดาห์</a>' +
       icon('chevron-right', 'nl-icon-sm') +
-      '    <span>' + esc(unit.weekLabel) + '</span>' +
-      '  </nav>' +
+      '      <span>' + esc(unit.weekLabel) + '</span>' +
+      '    </nav>' +
+      '    <span class="unit-pill-tag unit-accent-' + esc(unit.id) + '">' + esc(unit.weekLabel) + '</span>' +
+      '  </div>' +
       '  <div class="workspace-title-row">' +
-      '    <div>' +
-      '      <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px;">' +
-      '        <span class="badge badge-demo">' + icon('check-circle', 'nl-icon-sm') + '<span>' + esc(unit.weekLabel) + ' • Demo v2.0</span></span>' +
-      '        <span class="badge badge-primary">ครบ 3 เสาหลัก: สไลด์ + ใบเนื้อหา/ใบงาน + กิจกรรมทดลอง</span>' +
-      '      </div>' +
-      '      <h1 class="section-title">' + esc(unit.title) + '</h1>' +
-      '    </div>' +
+      '    <h1 class="workspace-heading">' + esc(unit.title) + '</h1>' +
       '  </div>' +
       (objectivesHtml
-        ? '<ul class="workspace-objectives" aria-label="จุดประสงค์การเรียนรู้">' + objectivesHtml + '</ul>'
+        ? '<details class="objectives-disclosure">' +
+          '  <summary>' + icon('info', 'nl-icon-sm') + '<span>ดูจุดประสงค์การเรียนรู้ประจำบทนี้ (' + objectives.length + ' ข้อ)</span></summary>' +
+          '  <ul class="workspace-objectives" aria-label="จุดประสงค์การเรียนรู้">' + objectivesHtml + '</ul>' +
+          '</details>'
         : '') +
       '  <nav class="pillar-tabs" aria-label="สลับรูปแบบการเรียนรู้ในหน่วยนี้">' +
       '    <a href="#/unit/' + esc(unit.id) + '/slides" class="pillar-tab' + (mode === 'slides' ? ' is-active' : '') + '"' +
       (mode === 'slides' ? ' aria-current="page"' : '') + ' data-testid="pillar-tab-slides">' +
+      '      <span class="pillar-step-num">1</span>' +
       icon('slides', 'nl-icon-sm') +
-      '<span>1. สไลด์เนื้อหา (' + slideCount + ' หน้า)</span>' +
+      '      <span>สไลด์เนื้อหา (' + slideCount + ' หน้า)</span>' +
       '    </a>' +
       '    <a href="#/unit/' + esc(unit.id) + '/study" class="pillar-tab' + (mode === 'study' ? ' is-active' : '') + '"' +
       (mode === 'study' ? ' aria-current="page"' : '') + ' data-testid="pillar-tab-study">' +
+      '      <span class="pillar-step-num">2</span>' +
       icon('book', 'nl-icon-sm') +
-      '<span>2. ใบเนื้อหา &amp; ใบงานทบทวน</span>' +
+      '      <span>ใบเนื้อหา &amp; ใบงาน</span>' +
       '    </a>' +
       '    <a href="#/unit/' + esc(unit.id) + '/lab" class="pillar-tab' + (mode === 'lab' ? ' is-active' : '') + '"' +
       (mode === 'lab' ? ' aria-current="page"' : '') + ' data-testid="pillar-tab-lab">' +
+      '      <span class="pillar-step-num">3</span>' +
       icon('flask', 'nl-icon-sm') +
-      '<span>3. กิจกรรมทดลองโต้ตอบ (Lab)</span>' +
+      '      <span>ทดลองเล่นกิจกรรม (Lab)</span>' +
       '    </a>' +
       '  </nav>' +
       '</section>'
@@ -109,15 +139,15 @@
     bodyEl.innerHTML =
       '<div class="review-bridge" data-testid="lab-review-bridge">' +
       '  <div class="review-bridge-copy">' +
-      icon('info', 'nl-icon') +
-      '    <span>ยังไม่เข้าใจเนื้อหาหรือคำนวณไม่ถูก? เปิดสไลด์บทเรียน หรืออ่านใบเนื้อหา/ทำใบงานทบทวนได้เลย</span>' +
+      icon('info', 'nl-icon-sm') +
+      '    <span>ติดขัดหรือไม่เข้าใจขั้นตอน? เปิดดูสไลด์หรือใบเนื้อหาทบทวนได้ทันที</span>' +
       '  </div>' +
       '  <div class="review-bridge-actions">' +
-      '    <a href="#/unit/' + esc(unit.id) + '/slides" class="btn btn-primary btn-sm" data-testid="jump-to-slides">' +
-      icon('slides', 'nl-icon-sm') + '<span>เปิดสไลด์บทเรียน</span>' +
+      '    <a href="#/unit/' + esc(unit.id) + '/slides" class="btn btn-sm review-bridge-btn" data-testid="jump-to-slides">' +
+      icon('slides', 'nl-icon-sm') + '<span>เปิดสไลด์</span>' +
       '    </a>' +
-      '    <a href="#/unit/' + esc(unit.id) + '/study" class="btn btn-secondary btn-sm" data-testid="jump-to-study">' +
-      icon('book', 'nl-icon-sm') + '<span>อ่านใบเนื้อหา / ทำใบงาน</span>' +
+      '    <a href="#/unit/' + esc(unit.id) + '/study" class="btn btn-sm review-bridge-btn" data-testid="jump-to-study">' +
+      icon('book', 'nl-icon-sm') + '<span>อ่านใบเนื้อหา / ใบงาน</span>' +
       '    </a>' +
       '  </div>' +
       '</div>' +
