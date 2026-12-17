@@ -159,10 +159,10 @@
       title: 'แบบจำลอง TCP/IP โพรโทคอลสื่อสาร พอร์ตบริการ และพื้นฐาน IPv4',
       objectives: '3.1.1-3.1.2, 3.2.1-3.2.2 TCP/IP 4 ชั้น, กระบวนการ Encapsulation/PDU และ Well-Known Ports',
       assets: 'สไลด์ ส7 (9 หน้า), ใบเนื้อหา ส7, ใบงานที่ 7 และเฉลย',
-      status: 'planned',
-      demoUnitId: null,
-      releaseTarget: 'v2.2',
-      plannedActivity: 'TCP/UDP Port Matching & Encapsulation Animator'
+      status: 'demo',
+      demoUnitId: 'w07',
+      releaseTarget: 'v2.4.0',
+      plannedActivity: 'TCP/IP 4-Layer Encapsulation Animator & Well-Known Ports Matcher'
     },
     {
       week: 8,
@@ -193,9 +193,9 @@
       objectives: '3.2.7-3.2.8 Subnetting /25 ถึง /28 และวิเคราะห์ปัญหาตามชั้น OSI L1 ถึง L7 ด้วย CLI',
       assets: 'สไลด์ ส10 (16 หน้า), ใบเนื้อหา ส10, ใบงานที่ 10 และเฉลย',
       status: 'demo',
-      demoUnitId: 'w09',
-      releaseTarget: 'v2.0-demo (บูรณาการร่วมกับสัปดาห์ที่ 9) + v2.2 Deep Ticket',
-      plannedActivity: 'เชื่อมใช้งานร่วมกับห้องปฏิบัติการ CLI & Break-Fix (สัปดาห์ 9-10) และเพิ่ม Ticket L1 ถึง L7 เฉพาะทางใน v2.2'
+      demoUnitId: 'w10',
+      releaseTarget: 'v2.4.0',
+      plannedActivity: 'Subnetting & Same-Subnet Diagnostic Calculator + Helpdesk L1–L7 Tickets'
     },
     {
       week: 11,
@@ -203,10 +203,10 @@
       title: 'ระบบปฏิบัติการเครือข่าย และ Virtual Machine',
       objectives: '4.1.1-4.1.3 NOS 4 เสาหลัก, Windows vs Linux Server, Hypervisor, Bridged/NAT/Host-Only',
       assets: 'สไลด์ ส11 (15 หน้า), ใบเนื้อหา ส11, ใบงานที่ 11 และเฉลย',
-      status: 'planned',
-      demoUnitId: null,
-      releaseTarget: 'v2.2',
-      plannedActivity: 'VM Resource & Network Mode (Bridged/NAT/Host-Only) Advisor'
+      status: 'demo',
+      demoUnitId: 'w11',
+      releaseTarget: 'v2.4.0',
+      plannedActivity: 'NOS Advisor & Interactive VM Network Mode (Bridged/NAT/Host-Only/Internal) Simulator'
     },
     {
       week: 12,
@@ -214,10 +214,10 @@
       title: 'การจัดการผู้ใช้ สิทธิ์ไฟล์ และการแชร์ทรัพยากร',
       objectives: '4.2.1-4.2.3 หลักการ AGDLP/RBAC, NTFS Effective Permissions, Linux chmod และ SMB/Print Server',
       assets: 'สไลด์ ส12 (15 หน้า), ใบเนื้อหา ส12, ใบงานที่ 12 และเฉลย',
-      status: 'planned',
-      demoUnitId: null,
-      releaseTarget: 'v2.2',
-      plannedActivity: 'Effective Permission Calculator (NTFS + Share & chmod Octal Lab)'
+      status: 'demo',
+      demoUnitId: 'w12',
+      releaseTarget: 'v2.4.0',
+      plannedActivity: 'Linux chmod Permission Studio & Windows NTFS vs Share Effective Permission Lab'
     },
     {
       week: 13,
@@ -350,6 +350,18 @@
       desc: 'จับคู่หน้าที่ Hub/Switch/Router/Gateway และลองตั้งค่า SSID, ช่องสัญญาณ 1/6/11 และ WPA2/WPA3 บนหน้าเว็บ AP'
     },
     {
+      id: 'w07',
+      unitId: 3,
+      shortWeek: 'ส.7',
+      shortTitle: 'TCP/IP & Ports',
+      weekLabel: 'สัปดาห์ที่ 7',
+      unitLabel: 'หน่วยที่ 3',
+      badge: 'ใหม่ใน v2.4.0',
+      icon: 'layers',
+      title: 'แบบจำลอง TCP/IP 4 ชั้น และพอร์ตบริการ (TCP/UDP)',
+      desc: 'จำลองการห่อหุ้มข้อมูล Data→Segment→Packet→Frame ทีละขั้น พร้อมจับคู่ Well-Known Ports และ IANA Ranges'
+    },
+    {
       id: 'w08',
       unitId: 3,
       shortWeek: 'ส.8',
@@ -364,14 +376,50 @@
     {
       id: 'w09',
       unitId: 3,
-      shortWeek: 'ส.9–10',
+      shortWeek: 'ส.9',
       shortTitle: 'IPv6 & CLI',
-      weekLabel: 'สัปดาห์ที่ 9–10',
+      weekLabel: 'สัปดาห์ที่ 9',
       unitLabel: 'หน่วยที่ 3',
       badge: 'พร้อมใช้งาน',
       icon: 'terminal',
       title: 'IPv6 2-Rule, ncpa.cpl และ CLI Diagnostics',
       desc: 'ฝึกย่อรูป IPv6 ตั้งค่า IPv4 แบบ Windows และใช้คำสั่ง ipconfig/ping แก้ภารกิจเน็ตหลุด'
+    },
+    {
+      id: 'w10',
+      unitId: 3,
+      shortWeek: 'ส.10',
+      shortTitle: 'Subnet & Ticket',
+      weekLabel: 'สัปดาห์ที่ 10',
+      unitLabel: 'หน่วยที่ 3',
+      badge: 'ใหม่ใน v2.4.0',
+      icon: 'compass',
+      title: 'คำนวณ Subnetting (/25–/28) และแก้ปัญหา Helpdesk',
+      desc: 'คำนวณ Network/Broadcast/Host ตรวจจับ 2 เครื่องอยู่วงเดียวกันหรือไม่ และฝึกวิเคราะห์ Ticket L1–L7'
+    },
+    {
+      id: 'w11',
+      unitId: 4,
+      shortWeek: 'ส.11',
+      shortTitle: 'NOS & VM Modes',
+      weekLabel: 'สัปดาห์ที่ 11',
+      unitLabel: 'หน่วยที่ 4',
+      badge: 'ใหม่ใน v2.4.0',
+      icon: 'cpu',
+      title: 'ระบบปฏิบัติการเครือข่าย (NOS) และโหมดเครือข่าย VM',
+      desc: 'เลือก Windows/Linux Server ให้ตรงสเปก และจำลองการเชื่อมต่อ Bridged / NAT / Host-Only / Internal'
+    },
+    {
+      id: 'w12',
+      unitId: 4,
+      shortWeek: 'ส.12',
+      shortTitle: 'chmod & NTFS',
+      weekLabel: 'สัปดาห์ที่ 12',
+      unitLabel: 'หน่วยที่ 4',
+      badge: 'ใหม่ใน v2.4.0',
+      icon: 'lock',
+      title: 'การจัดการสิทธิ์ไฟล์ Linux chmod และ Windows NTFS',
+      desc: 'คลิกสลับบิต r/w/x ดูเลขฐานแปด 755/644 สด พร้อมคำนวณสิทธิ์แท้จริง NTFS ∩ Share (Explicit Deny)'
     },
     {
       id: 'w13',

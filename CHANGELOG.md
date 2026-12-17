@@ -8,9 +8,19 @@
 ## [Unreleased / Planned Roadmap]
 
 แผนพัฒนาต่อเนื่องตามเอกสาร [`DEVELOPMENT_PLAN.md`](./DEVELOPMENT_PLAN.md):
-- **`v2.4.0`** — เติมสื่อ 3 เสาหลัก หน่วยที่ 3–4 ให้ครบ (สัปดาห์ที่ 7, 10 เจาะลึก Subnetting/L1–L7 Ticket, สัปดาห์ที่ 11, 12)
 - **`v2.5.0`** — เติมสื่อ 3 เสาหลัก หน่วยที่ 5–6 ให้ครบทุกสัปดาห์ (สัปดาห์ที่ 14, 16, 17 — ยังไม่เปิดโหมดสอบปลายภาค/ระบบล็อกอิน)
 - **`v3.0.0`** — ระบบผู้เรียน (Login/SSO), การบันทึกคะแนนและประวัติการเรียนฝั่ง Backend และ Teacher Analytics Dashboard สำหรับเก็บข้อมูลวิจัยในชั้นเรียน
+
+---
+
+## [v2.4.0] — 2026-12-18
+- **Patch Note ฉบับเต็ม:** [`PATCH_NOTES/v2.4.0.md`](./PATCH_NOTES/v2.4.0.md)
+- **Tag / Branch:** `v2.4.0` / `v2.4-units-3-4`
+
+### สรุปการเปลี่ยนแปลงสำคัญ (Units 3–4 Complete: Weeks 7, 10, 11, 12)
+- **หน่วยที่ 3 และ 4 ครบสมบูรณ์ 100% (`w07`, `w10`, `w11`, `w12`):** เพิ่มสไลด์, ใบเนื้อหา, ใบงานตรวจคำตอบ และ 4 ห้องแล็บใหม่ (`TCP/IP Encapsulation & Ports`, `Subnetting & Helpdesk Tickets L1–L7`, `NOS & VM Network Modes`, `Linux chmod & Windows NTFS/Share`)
+- **แยกสัปดาห์ที่ 10 เต็มรูปแบบ:** แยกบทเรียนและห้องแล็บของสัปดาห์ที่ 10 ออกจากสัปดาห์ที่ 9 อย่างสมบูรณ์
+- **ผ่าน Dual Independent QA Audit & Playwright (`16/16 PASS`)**
 
 ---
 
