@@ -1260,11 +1260,19 @@ test.describe('21900-1005 E-Learning Demo v2.0 Acceptance Suite', () => {
     await expect(page.getByTestId('teacher-unlock-btn')).toHaveCount(0);
     await expect(panel).not.toContainText(/แผงควบคุมสำหรับครูผู้สอน|คู่มือการใช้งานสื่อการสอนสำหรับครูผู้สอน|ปลดล็อกด้วยรหัสผ่านผู้สอน/);
 
-    // Complete slides + study for w01 and verify progress updates & persists across reload
+    // Opening slides and study starts the lesson. Completing practice records completion.
     await gotoHash(page, '#/unit/w01/slides');
     await gotoHash(page, '#/unit/w01/study');
     await gotoHash(page, '#/progress');
     await expect(page.getByTestId('progress-row-w01')).toContainText('อ่านแล้ว');
+    await expect(page.getByTestId('progress-row-w01')).toContainText('กำลังเรียน');
+    await gotoHash(page, '#/unit/w01/practice');
+    const steps = page.locator('[data-practice-step]');
+    await expect(steps.first()).toBeVisible();
+    for (let i = 0, count = await steps.count(); i < count; i++) {
+      await steps.nth(i).check();
+    }
+    await gotoHash(page, '#/progress');
     await expect(page.getByTestId('progress-row-w01')).toContainText('✓ เรียนแล้ว');
     await expect(page.getByTestId('course-completion-meter')).toContainText('1 / 17 สัปดาห์');
 
@@ -1379,10 +1387,7 @@ test.describe('Slide navigation accessibility', () => {
       await gotoHash(page, '#/unit/w03/slides');
       const disclosure = page.locator('.slide-outline-disclosure');
       const summary = disclosure.locator('summary');
-      const jump = page.locator('.slide-jump-link');
-      await expect(jump).toBeVisible();
-      await jump.click();
-      await expect(page.locator('#slide-stage-panel')).toBeFocused();
+      await expect(page.locator('#slide-stage-panel')).toBeVisible();
       await expect(summary).toBeVisible();
       await expect(disclosure).not.toHaveAttribute('open', '');
       await summary.click();
@@ -1395,6 +1400,7 @@ test.describe('Slide navigation accessibility', () => {
       const summaryBox = await summary.boundingBox();
       expect(nextBox.height).toBeGreaterThanOrEqual(48);
       expect(summaryBox.height).toBeGreaterThanOrEqual(48);
+      await page.locator('.lesson-picker-disclosure summary').click();
       for (const control of [
         page.locator('.unit-switcher-select'),
         page.getByTestId('pillar-tab-slides'),

@@ -10,8 +10,8 @@
   var NetLab = global.NetLab = global.NetLab || {};
 
   /* Strictly in-memory session state for quiz answers and scores per R3 */
-  var slideIndexByUnit = {};
   var worksheetStateByUnit = {};
+  var cachedLab = null;
 
   function esc(str) {
     return NetLab.escapeHtml ? NetLab.escapeHtml(str) : String(str || '');
@@ -78,19 +78,6 @@
     var units = NetLab.UNITS || [];
     if (!highlights.length) return '';
 
-    var activeIdx = -1;
-    var activeUnitNum = 1;
-    for (var i = 0; i < highlights.length; i++) {
-      if (highlights[i].id === activeUnitId) {
-        activeIdx = i;
-        activeUnitNum = highlights[i].unitId || 1;
-        break;
-      }
-    }
-
-    var prevItem = activeIdx > 0 ? highlights[activeIdx - 1] : null;
-    var nextItem = activeIdx >= 0 && activeIdx < highlights.length - 1 ? highlights[activeIdx + 1] : null;
-
     var optGroupsHtml = units
       .map(function (u) {
         var groupItems = highlights.filter(function (h) { return h.unitId === u.id; });
@@ -105,44 +92,13 @@
       })
       .join('');
 
-    var unitPeers = highlights.filter(function (h) { return h.unitId === activeUnitNum; });
-    var peersHtml = unitPeers
-      .map(function (item) {
-        var isActive = item.id === activeUnitId;
-        var cls = 'unit-switch-pill unit-accent-u' + esc(item.unitId || 1) + (isActive ? ' is-active' : '');
-        return (
-          '<a href="#/unit/' + esc(item.id) + '/' + esc(activeMode) + '" class="' + cls + '"' +
-          (isActive ? ' aria-current="page"' : '') + '>' +
-          '<span class="unit-switch-wk">' + esc(item.shortWeek || item.weekLabel) + '</span>' +
-          '<span class="unit-switch-name">' + esc(item.shortTitle || item.title) + '</span>' +
-          '</a>'
-        );
-      })
-      .join('');
-
     return (
-      '<nav class="unit-switcher" data-mode="' + esc(activeMode) + '" data-testid="unit-switcher" aria-label="สลับบทเรียนด่วน">' +
-      '  <div class="unit-switcher-top">' +
-      '    <div class="unit-switcher-select-wrap">' +
-      '      <label for="unit-switcher-select" class="unit-switcher-label">เลือกบทเรียน:</label>' +
-      '      <select id="unit-switcher-select" class="unit-switcher-select" data-unit-select="' + esc(activeMode) + '">' +
+      '<div class="lesson-picker" data-testid="unit-switcher">' +
+      '  <label for="unit-switcher-select">เปลี่ยนบทเรียน</label>' +
+      '  <select id="unit-switcher-select" class="unit-switcher-select" data-unit-select="' + esc(activeMode) + '">' +
       optGroupsHtml +
-      '      </select>' +
-      '    </div>' +
-      '    <div class="unit-switcher-nav">' +
-      (prevItem
-        ? '<a href="#/unit/' + esc(prevItem.id) + '/' + esc(activeMode) + '" class="btn btn-ghost btn-sm">' + icon('chevron-left', 'nl-icon-sm') + '<span>' + esc(prevItem.shortWeek) + '</span></a>'
-        : '') +
-      (nextItem
-        ? '<a href="#/unit/' + esc(nextItem.id) + '/' + esc(activeMode) + '" class="btn btn-ghost btn-sm"><span>' + esc(nextItem.shortWeek) + '</span>' + icon('chevron-right', 'nl-icon-sm') + '</a>'
-        : '') +
-      '    </div>' +
-      '  </div>' +
-      '  <div class="unit-switcher-pills">' +
-      '    <span class="unit-switcher-label">ในหน่วยที่ ' + esc(activeUnitNum) + ':</span>' +
-      peersHtml +
-      '  </div>' +
-      '</nav>'
+      '  </select>' +
+      '</div>'
     );
   }
 
@@ -312,10 +268,6 @@
     var progressBadge = renderUnitProgressBadgeInner(unit.id);
 
     return (
-      (mode === 'slides' && slideCount > 0
-        ? '<button type="button" class="btn btn-secondary slide-jump-link" aria-controls="slide-stage-panel">ไปยังสไลด์ปัจจุบัน</button>'
-        : '') +
-      renderUnitSwitcherHtml(unit.id, mode) +
       '<section class="workspace-header unit-accent-' + esc(unit.id) + '" aria-label="หัวข้อหน่วยการเรียนและแถบสลับเสาการเรียนรู้">' +
       '  <div class="workspace-top-meta">' +
       '    <nav class="workspace-breadcrumb" aria-label="เส้นทางนำทาง">' +
@@ -327,44 +279,48 @@
       '    </nav>' +
       '    <div class="workspace-meta-badges">' +
       '      <span class="' + esc(progressBadge.cls) + '" data-testid="unit-progress-badge">' + progressBadge.html + '</span>' +
-      '      <span class="unit-pill-tag unit-accent-' + esc(unit.id) + '">' + esc(unit.weekLabel) + '</span>' +
       '    </div>' +
       '  </div>' +
       '  <div class="workspace-title-row">' +
       '    <h1 class="workspace-heading">' + esc(unit.title) + '</h1>' +
       '  </div>' +
-      (objectivesHtml
-        ? '<details class="objectives-disclosure">' +
-          '  <summary>' + icon('info', 'nl-icon-sm') + '<span>ดูจุดประสงค์การเรียนรู้ประจำบทนี้ (' + objectives.length + ' ข้อ)</span></summary>' +
-          '  <ul class="workspace-objectives" aria-label="จุดประสงค์การเรียนรู้">' + objectivesHtml + '</ul>' +
-          '</details>'
-        : '') +
-      '  <nav class="pillar-tabs" aria-label="สลับรูปแบบการเรียนรู้ในหน่วยนี้">' +
+      '<details class="lesson-picker-disclosure" open>' +
+      '  <summary>เปลี่ยนบทเรียน</summary>' +
+      renderUnitSwitcherHtml(unit.id, mode) +
+      '</details>' +
+      '  <p class="activity-nav-label">กิจกรรมในบทเรียน <span>เลือกได้ตามต้องการ</span></p>' +
+      '  <nav class="pillar-tabs" aria-label="กิจกรรมในบทเรียน">' +
       '    <a href="#/unit/' + esc(unit.id) + '/slides" class="pillar-tab' + (mode === 'slides' ? ' is-active' : '') + '"' +
       (mode === 'slides' ? ' aria-current="page"' : '') + ' data-testid="pillar-tab-slides">' +
       '      <span class="pillar-step-num">1</span>' +
       icon('slides', 'nl-icon-sm') +
-      '      <span>สไลด์เนื้อหา (' + slideCount + ' หน้า)</span>' +
+      '      <span>สไลด์ (' + slideCount + ' หน้า)</span>' +
       '    </a>' +
       '    <a href="#/unit/' + esc(unit.id) + '/study" class="pillar-tab' + (mode === 'study' ? ' is-active' : '') + '"' +
       (mode === 'study' ? ' aria-current="page"' : '') + ' data-testid="pillar-tab-study">' +
       '      <span class="pillar-step-num">2</span>' +
       icon('book', 'nl-icon-sm') +
-      '      <span>ใบเนื้อหา &amp; ใบงาน</span>' +
+      '      <span>เนื้อหาและใบงาน</span>' +
       '    </a>' +
       '    <a href="#/unit/' + esc(unit.id) + '/lab" class="pillar-tab' + (mode === 'lab' ? ' is-active' : '') + '"' +
       (mode === 'lab' ? ' aria-current="page"' : '') + ' data-testid="pillar-tab-lab">' +
       '      <span class="pillar-step-num">3</span>' +
       icon('flask', 'nl-icon-sm') +
-      '      <span>ทดลองเล่นกิจกรรม (Lab)</span>' +
+      '      <span>ทดลองแล็บ</span>' +
       '    </a>' +
       '    <a href="#/unit/' + esc(unit.id) + '/practice" class="pillar-tab' + (mode === 'practice' ? ' is-active' : '') + '"' +
       (mode === 'practice' ? ' aria-current="page"' : '') + ' data-testid="pillar-tab-practice">' +
       '      <span class="pillar-step-num">4</span>' +
       icon('clipboard', 'nl-icon-sm') +
-      '      <span>คู่มือปฏิบัติการ &amp; Rubric</span>' +
+      '      <span>ฝึกปฏิบัติ</span>' +
       '    </a>' +
       '  </nav>' +
+      (objectivesHtml
+        ? '<details class="objectives-disclosure">' +
+          '  <summary>' + icon('info', 'nl-icon-sm') + '<span>จุดประสงค์การเรียนรู้ (' + objectives.length + ' ข้อ)</span></summary>' +
+          '  <ul class="workspace-objectives" aria-label="จุดประสงค์การเรียนรู้">' + objectivesHtml + '</ul>' +
+          '</details>'
+        : '') +
       '</section>'
     );
   }
@@ -372,6 +328,14 @@
   /* ======================================================================
      Mode 1: Interactive Lab + Contextual Review Bridge
      ====================================================================== */
+  function releaseCachedLab() {
+    if (!cachedLab) return;
+    var lab = cachedLab;
+    cachedLab = null;
+    lab.controller.abort();
+    if (typeof lab.unmount === 'function') lab.unmount();
+  }
+
   function mountLabMode(bodyEl, unit, ctx) {
     bodyEl.innerHTML =
       '<div class="review-bridge" data-testid="lab-review-bridge">' +
@@ -405,15 +369,20 @@
       return null;
     }
 
-    var ret = labMod.mount(labHost, ctx);
-    if (typeof ret === 'function') {
-      return ret;
+    if (cachedLab && cachedLab.unitId === unit.id) {
+      labHost.replaceWith(cachedLab.host);
+      return null;
     }
-    if (ret && typeof ret.unmount === 'function') {
-      return function () {
-        ret.unmount();
-      };
-    }
+    releaseCachedLab();
+    var controller = new AbortController();
+    var ret = labMod.mount(labHost, Object.assign({}, ctx, { signal: controller.signal }));
+    cachedLab = {
+      unitId: unit.id,
+      host: labHost,
+      controller: controller,
+      unmount: typeof ret === 'function' ? ret : ret && typeof ret.unmount === 'function'
+        ? function () { ret.unmount(); } : null
+    };
     return null;
   }
 
@@ -421,11 +390,6 @@
      Mode 2: Slide Viewer + Keyboard Navigation + Reverse Bridge
      ====================================================================== */
   function mountSlidesMode(bodyEl, unit, ctx, rootContainer) {
-    if (NetLab.progress && typeof NetLab.progress.markSlideVisited === 'function') {
-      NetLab.progress.markSlideVisited(unit.id);
-      syncWorkspaceProgressBadge(rootContainer, unit.id);
-    }
-
     var slides = Array.isArray(unit.slides) ? unit.slides : [];
     if (slides.length === 0) {
       bodyEl.innerHTML =
@@ -433,7 +397,8 @@
       return null;
     }
 
-    var idx = slideIndexByUnit[unit.id] || 0;
+    var savedLesson = NetLab.progress && NetLab.progress.getState().lessons[unit.id];
+    var idx = savedLesson ? savedLesson.lastSlide : 0;
     if (idx < 0 || idx >= slides.length) idx = 0;
 
     bodyEl.innerHTML =
@@ -467,14 +432,12 @@
     var disclosureEl = bodyEl.querySelector('.slide-outline-disclosure');
     var summaryEl = bodyEl.querySelector('.slide-outline-summary');
     var mobileOutline = global.matchMedia('(max-width: 640px)');
-    var jumpButton = rootContainer.querySelector('.slide-jump-link');
 
     function jumpToSlide() {
       stageEl.focus({ preventScroll: true });
       stageEl.scrollIntoView({ block: 'start' });
     }
 
-    if (jumpButton) jumpButton.addEventListener('click', jumpToSlide);
 
     function syncOutlineLayout() {
       disclosureEl.open = !mobileOutline.matches;
@@ -484,9 +447,17 @@
     mobileOutline.addEventListener('change', syncOutlineLayout);
 
     function renderSlide() {
-      slideIndexByUnit[unit.id] = idx;
+      if (NetLab.progress) {
+        NetLab.progress.markSlideVisited(unit.id, idx);
+        syncWorkspaceProgressBadge(rootContainer, unit.id);
+      }
+      var lessonProgress = NetLab.progress && NetLab.progress.getState().lessons[unit.id];
+      var visitedCount = lessonProgress ? lessonProgress.slideVisits.filter(function (n) {
+        return n < slides.length;
+      }).length : 0;
       var s = slides[idx];
-      summaryEl.textContent = 'สารบัญสไลด์ · ' + (idx + 1) + ' / ' + slides.length + ' · ' + s.title;
+      summaryEl.innerHTML = 'สารบัญสไลด์ · ' + (idx + 1) + ' / ' + slides.length +
+        '<span class="slide-outline-current"> · ' + esc(s.title) + '</span>';
 
       if (outlineEl) {
         outlineEl.innerHTML = slides
@@ -564,6 +535,7 @@
           (s.lead ? '<p class="slide-stage-lead">' + esc(s.lead) + '</p>' : '') +
           bodyContentHtml +
           takeawayHtml +
+          '<p class="slide-visit-note">เปิดดูแล้ว ' + visitedCount + ' จาก ' + slides.length + ' หน้า</p>' +
           '<div class="slide-controls">' +
           '  <button type="button" class="btn btn-secondary btn-sm" data-testid="slide-prev"' + (idx === 0 ? ' disabled' : '') + '>' +
           icon('chevron-left', 'nl-icon-sm') + '<span>สไลด์ก่อนหน้า</span>' +
@@ -572,7 +544,11 @@
           '  <button type="button" class="btn btn-primary btn-sm" data-testid="slide-next"' + (idx === slides.length - 1 ? ' disabled' : '') + '>' +
           '<span>สไลด์ถัดไป</span>' + icon('chevron-right', 'nl-icon-sm') +
           '  </button>' +
-          '</div>';
+          '</div>' +
+          (idx === slides.length - 1
+            ? '<a class="btn btn-primary slide-finish-link" href="#/unit/' + esc(unit.id) +
+              '/study" data-testid="slide-finish-study">อ่านเนื้อหาและทำใบงาน</a>'
+            : '');
       }
     }
 
@@ -650,7 +626,6 @@
       bodyEl.removeEventListener('click', handleClick);
       global.document.removeEventListener('keydown', handleKeydown);
       mobileOutline.removeEventListener('change', syncOutlineLayout);
-      if (jumpButton) jumpButton.removeEventListener('click', jumpToSlide);
     };
   }
 
@@ -688,7 +663,7 @@
     var state = getWorksheetState(unit.id);
 
     var sectionsHtml = (study.sections || [])
-      .map(function (sec) {
+      .map(function (sec, sectionIndex) {
         var diagramHtml = sec.diagram ? renderDiagramFigure(sec.diagram, 'nl-diagram-study') : '';
         var tableHtml = sec.table ? renderTableHtml(sec.table, 'study-table') : '';
         var calloutHtml = sec.callout
@@ -700,7 +675,7 @@
             '</div>'
           : '';
         return (
-          '<article class="study-section">' +
+          '<article class="study-section" id="study-section-' + sectionIndex + '" tabindex="-1">' +
           '  <h3>' + esc(sec.heading) + '</h3>' +
           '  <p>' + esc(sec.body) + '</p>' +
           diagramHtml +
@@ -713,15 +688,24 @@
 
     bodyEl.innerHTML =
       '<div class="study-layout">' +
-      '  <section class="study-content" data-testid="study-content" aria-label="ใบเนื้อหาบทเรียน">' +
+      '  <nav class="study-quick-nav" aria-label="ไปยังส่วนของเนื้อหา">' +
+      '    <button type="button" class="btn btn-secondary" data-study-target="study-reading">อ่านเนื้อหา</button>' +
+      '    <button type="button" class="btn btn-primary" data-study-target="worksheet-quiz-section">ไปทำใบงาน</button>' +
+      '  </nav>' +
+      '  <section class="study-content" id="study-reading" tabindex="-1" data-testid="study-content" aria-label="ใบเนื้อหาบทเรียน">' +
       '    <div>' +
       '      <span class="badge badge-primary">' + icon('book', 'nl-icon-sm') + '<span>ใบเนื้อหาประจำ' + esc(unit.weekLabel) + '</span></span>' +
       '      <h2 class="section-title" style="margin-top: 8px;">สรุปองค์ความรู้สำหรับอ่านทบทวน</h2>' +
       '      <p class="section-subtitle" style="margin-top: 6px;">' + esc(study.summary) + '</p>' +
       '    </div>' +
+      '<details class="study-outline"><summary>หัวข้อในบทนี้</summary>' +
+      (study.sections || []).map(function (sec, i) {
+        return '<button type="button" class="study-outline-link" data-study-target="study-section-' + i + '">' + esc(sec.heading) + '</button>';
+      }).join('') +
+      '</details>' +
       sectionsHtml +
       '  </section>' +
-      '  <section class="worksheet-quiz" data-testid="worksheet-quiz" aria-label="ใบงานทบทวนพร้อมเฉลย" id="worksheet-quiz-section"></section>' +
+      '  <section class="worksheet-quiz" tabindex="-1" data-testid="worksheet-quiz" aria-label="ใบงานทบทวนพร้อมเฉลย" id="worksheet-quiz-section"></section>' +
       '  <div class="reverse-bridge">' +
       '    <div class="reverse-bridge-copy">' +
       '      <span>ทบทวนใบเนื้อหาและใบงานครบแล้ว? พร้อมกลับไปลงมือทดลองในกิจกรรมโต้ตอบได้ทันที</span>' +
@@ -738,6 +722,18 @@
       '</div>';
 
     var quizEl = bodyEl.querySelector('#worksheet-quiz-section');
+
+    function goToStudySection(evt) {
+      var button = evt.target.closest('[data-study-target]');
+      if (!button) return;
+      var target = bodyEl.querySelector('#' + button.getAttribute('data-study-target'));
+      if (!target) return;
+      var outline = button.closest('details');
+      if (outline) outline.open = false;
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ block: 'start' });
+    }
+    bodyEl.addEventListener('click', goToStudySection);
 
     function renderWorksheet() {
       if (!quizEl) return;
@@ -915,6 +911,7 @@
     renderWorksheet();
 
     return function () {
+      bodyEl.removeEventListener('click', goToStudySection);
       if (NetLab.security && typeof NetLab.security.disconnectScoreGuard === 'function') {
         NetLab.security.disconnectScoreGuard();
       }
@@ -1138,6 +1135,8 @@
     }
 
     var safeMode = (mode === 'slides' || mode === 'study' || mode === 'practice') ? mode : 'lab';
+    if (cachedLab && cachedLab.unitId !== unitId) releaseCachedLab();
+    if (NetLab.progress) NetLab.progress.setLastActivity(unitId, safeMode);
     var meta = NetLab.COURSE_META || { code: '21900-1005' };
     var modeLabel = safeMode === 'slides'
       ? 'สไลด์เนื้อหา'
@@ -1151,10 +1150,21 @@
     container.innerHTML =
       '<div class="container">' +
       renderHeaderHtml(unit, safeMode) +
+      (cachedLab && cachedLab.unitId === unitId && safeMode !== 'lab'
+        ? '<div class="return-to-lab"><span>แล็บของบทนี้ยังเปิดค้างอยู่</span>' +
+          '<a class="btn btn-secondary" href="#/unit/' + esc(unitId) + '/lab" data-testid="return-to-lab">กลับไปทำแล็บ</a></div>'
+        : '') +
       '  <div id="workspace-mode-body"></div>' +
       '</div>';
 
     var bodyEl = container.querySelector('#workspace-mode-body');
+    var pickerDisclosure = container.querySelector('.lesson-picker-disclosure');
+    var mobilePicker = global.matchMedia('(max-width: 640px)');
+    function syncPickerLayout() {
+      if (pickerDisclosure) pickerDisclosure.open = !mobilePicker.matches;
+    }
+    syncPickerLayout();
+    mobilePicker.addEventListener('change', syncPickerLayout);
     var switcherSelect = container.querySelector('[data-unit-select]');
     function onSwitchSelectChange() {
       var targetUnit = switcherSelect.value;
@@ -1185,6 +1195,7 @@
       if (switcherSelect) {
         switcherSelect.removeEventListener('change', onSwitchSelectChange);
       }
+      mobilePicker.removeEventListener('change', syncPickerLayout);
       if (typeof modeUnmount === 'function') {
         try {
           modeUnmount();

@@ -487,12 +487,12 @@
                 '    <p class="lesson-card-desc">' + esc(item.desc) + '</p>' +
                 '  </div>' +
                 '  <div class="lesson-card-footer">' +
-                '    <a href="#/unit/' + esc(item.id) + '/lab" class="btn btn-primary lesson-main-cta">' +
-                icon('flask', 'nl-icon-sm') + '<span>เข้าเล่นกิจกรรมทดลอง</span>' + icon('arrow-right', 'nl-icon-sm') +
+                '    <a href="#/unit/' + esc(item.id) + '/slides" class="btn btn-primary lesson-main-cta">' +
+                icon('slides', 'nl-icon-sm') + '<span>เริ่มบทเรียน</span>' + icon('arrow-right', 'nl-icon-sm') +
                 '    </a>' +
                 '    <div class="lesson-sub-links">' +
-                '      <a href="#/unit/' + esc(item.id) + '/slides" class="lesson-sub-link">' +
-                icon('slides', 'nl-icon-sm') + '<span>สไลด์เนื้อหา</span></a>' +
+                '      <a href="#/unit/' + esc(item.id) + '/lab" class="lesson-sub-link">' +
+                icon('flask', 'nl-icon-sm') + '<span>เปิดแล็บ</span></a>' +
                 '      <a href="#/unit/' + esc(item.id) + '/study" class="lesson-sub-link">' +
                 icon('book', 'nl-icon-sm') + '<span>ใบเนื้อหา / ใบงาน</span></a>' +
                 '    </div>' +
@@ -563,6 +563,11 @@
     var courseSummary = NetLab.progress && typeof NetLab.progress.getCourseSummary === 'function'
       ? NetLab.progress.getCourseSummary()
       : { completedWeeks: 0, totalWeeks: 17, pct: 0 };
+    var lastActivity = NetLab.progress && NetLab.progress.getState().lastActivity;
+    var lastLesson = lastActivity && highlights.filter(function (h) { return h.id === lastActivity.unitId; })[0];
+    var startId = lastLesson ? lastLesson.id : firstLiveId;
+    var startMode = lastLesson ? lastActivity.mode : 'slides';
+    var startLabel = lastLesson ? 'เรียนต่อ ' + lastLesson.weekLabel : 'เริ่มเรียน ' + firstLiveLabel;
 
     container.innerHTML =
       '<div class="container" id="home-root">' +
@@ -574,40 +579,40 @@
       '          <span class="badge badge-demo">' + icon('check-circle', 'nl-icon-sm') + '<span>เปิดใช้งาน ' + highlights.length + ' บทเรียนแล้ว ไม่ต้องล็อกอิน</span></span>' +
       '          <span class="badge badge-accent" data-testid="home-progress-summary">' + icon('award', 'nl-icon-sm') + '<span>ความคืบหน้าเครื่องนี้: ' + courseSummary.completedWeeks + ' / ' + courseSummary.totalWeeks + ' สัปดาห์</span></span>' +
       '        </div>' +
-      '        <h1 id="hero-heading" class="hero-heading">เลือกบทเรียนแล้วเริ่มทดลองได้ทันที</h1>' +
+      '        <h1 id="hero-heading" class="hero-heading">ห้องเรียนเครือข่ายคอมพิวเตอร์</h1>' +
       '        <p class="hero-lead">' +
-      '          สื่อการสอนอีเลิร์นนิงรายวิชาเครือข่ายคอมพิวเตอร์ รวมห้องแล็บโต้ตอบ สไลด์เนื้อหา ใบงาน และคู่มือปฏิบัติการจริงไว้ในที่เดียว' +
+      '          เรียนจากสไลด์ อ่านเนื้อหา ทำใบงาน และทดลองแล็บตามหัวข้อประจำสัปดาห์' +
       '        </p>' +
       '        <div class="hero-cta-row">' +
-      '          <a href="#/unit/' + esc(firstLiveId) + '/lab" class="btn btn-primary hero-primary-cta">' +
-      icon('flask', 'nl-icon-sm') + '<span>เริ่มเรียนทันที (' + esc(firstLiveLabel) + ')</span>' + icon('arrow-right', 'nl-icon-sm') + '</a>' +
+      '          <a href="#/unit/' + esc(startId) + '/' + esc(startMode) + '" class="btn btn-primary hero-primary-cta" data-testid="continue-learning">' +
+      icon('book', 'nl-icon-sm') + '<span>' + esc(startLabel) + '</span>' + icon('arrow-right', 'nl-icon-sm') + '</a>' +
       '          <a href="#/glossary" class="btn btn-secondary">' +
       icon('book', 'nl-icon-sm') + '<span>คลังคำศัพท์ &amp; Flashcards</span></a>' +
       '          <a href="#/progress" class="btn btn-ghost">' +
       icon('award', 'nl-icon-sm') + '<span>ความก้าวหน้าของฉัน</span></a>' +
       '        </div>' +
-      '        <div class="local-notice-banner" style="margin-top: 14px;" data-testid="home-local-notice">' +
+      '        <div class="local-notice-banner" data-testid="home-local-notice">' +
       icon('info', 'nl-icon-sm') +
-      '          <span>บันทึกสถานะเฉพาะบนเบราว์เซอร์เครื่องนี้เท่านั้น (Local-Only — ไม่ใช้ระบบ Login หรือฐานข้อมูลหลังบ้าน)</span>' +
+      '          <span>บันทึกความก้าวหน้าบนเบราว์เซอร์เครื่องนี้</span>' +
       '        </div>' +
       '      </div>' +
-      '      <aside class="quick-steps-card" aria-label="วิธีใช้งานเว็บใน 3 ขั้นตอน">' +
-      '        <div class="quick-steps-title">เริ่มใช้งานง่ายๆ ใน 3 ขั้นตอน</div>' +
+      '      <details class="quick-steps-card"' + (global.matchMedia('(min-width: 769px)').matches ? ' open' : '') + '>' +
+      '        <summary class="quick-steps-title">เส้นทางการเรียนที่แนะนำ</summary>' +
       '        <ol class="quick-steps-list">' +
       '          <li>' +
       '            <span class="step-dot">1</span>' +
-      '            <div><strong>เลือกหน่วยหรือสัปดาห์ด้านล่าง</strong><span>แยกหมวดหมู่ตามหน่วยการเรียนไม่ลายตา</span></div>' +
+      '            <div><strong>ดูสไลด์</strong><span>ทำความรู้จักแนวคิดสำคัญ</span></div>' +
       '          </li>' +
       '          <li>' +
       '            <span class="step-dot">2</span>' +
-      '            <div><strong>กดทดลองเล่นในห้องแล็บ</strong><span>ปรับสวิตช์ ต่อสาย รันคำสั่ง CLI หรือตั้งกฎ Firewall</span></div>' +
+      '            <div><strong>อ่านและทำใบงาน</strong><span>ทบทวนความเข้าใจ</span></div>' +
       '          </li>' +
       '          <li>' +
       '            <span class="step-dot">3</span>' +
-      '            <div><strong>งงตรงไหน กดดูสไลด์หรือใบงานได้เลย</strong><span>สลับแท็บอ่านทบทวนและตรวจคำตอบในหน้าเดียวกัน</span></div>' +
+      '            <div><strong>ทดลองแล็บและฝึกปฏิบัติ</strong><span>เลือกย้อนกลับไปทบทวนได้ทุกเมื่อ</span></div>' +
       '          </li>' +
       '        </ol>' +
-      '      </aside>' +
+      '      </details>' +
       '    </div>' +
       '  </section>' +
 
@@ -615,7 +620,7 @@
       '    <div class="section-header">' +
       '      <div>' +
       '        <h2 id="demo-units-heading" class="section-title">เลือกบทเรียนที่พร้อมใช้งาน (' + highlights.length + ' บทเรียน)</h2>' +
-      '        <p class="section-subtitle">กดกรองตามหน่วยการเรียนรู้ด้านล่าง แล้วกดปุ่มเข้าเล่นกิจกรรม สไลด์ หรือใบงานได้ทันที</p>' +
+      '        <p class="section-subtitle">เลือกตามหน่วยหรือสัปดาห์ แล้วเริ่มบทเรียนที่ต้องการ</p>' +
       '      </div>' +
       '      <a href="#/roadmap" class="btn btn-ghost btn-sm">' + icon('layers', 'nl-icon-sm') + '<span>ดูครบทั้ง 17 สัปดาห์</span></a>' +
       '    </div>' +

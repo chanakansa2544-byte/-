@@ -92,7 +92,7 @@
         leftTitle: 'อุปกรณ์ A (Tx + Rx)',
         leftSub: 'เช่น PC + Gigabit Switch',
         rightTitle: 'อุปกรณ์ B (Tx + Rx)',
-        rightSub: 'แยกคู่สายส่ง (Tx) และรับ (Rx)',
+        rightSub: '1000BASE-T ใช้สาย 4 คู่รับส่ง',
         lane: 'full',
         note: 'ส่งและรับสวนทางพร้อมกันได้ทันที ไม่ชนกัน'
       }
@@ -847,7 +847,7 @@
     'comm-duplex': {
       id: 'comm-duplex',
       title: 'แผนภาพทิศทางการสื่อสารข้อมูล 3 รูปแบบ (Simplex / Half-Duplex / Full-Duplex)',
-      caption: 'เปรียบเทียบช่องทางการไหลของข้อมูลและการแยกคู่สาย Tx/Rx บน Gigabit Switch',
+      caption: 'เปรียบเทียบทิศทางการรับส่งข้อมูล โดย 1000BASE-T ใช้สายทั้ง 4 คู่รับส่งพร้อมกัน',
       renderSvg: renderCommDuplex
     },
     'network-scope': {

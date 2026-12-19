@@ -30,6 +30,8 @@
   function createEmptyLesson() {
     return {
       slidesRead: false,
+      slideVisits: [],
+      lastSlide: 0,
       studyRead: false,
       worksheetChecked: false,
       worksheetPassed: false,
@@ -45,6 +47,14 @@
       return base;
     }
     base.slidesRead = Boolean(raw.slidesRead);
+    if (Array.isArray(raw.slideVisits)) {
+      base.slideVisits = raw.slideVisits.filter(function (n, i, all) {
+        return Number.isInteger(n) && n >= 0 && n < 500 && all.indexOf(n) === i;
+      });
+    }
+    if (Number.isInteger(raw.lastSlide) && raw.lastSlide >= 0 && raw.lastSlide < 500) {
+      base.lastSlide = raw.lastSlide;
+    }
     base.studyRead = Boolean(raw.studyRead);
     base.worksheetChecked = Boolean(raw.worksheetChecked);
     base.worksheetPassed = Boolean(raw.worksheetPassed);
@@ -88,7 +98,8 @@
     return {
       version: SCHEMA_VERSION,
       lessons: {},
-      flashcards: {}
+      flashcards: {},
+      lastActivity: null
     };
   }
 
@@ -96,6 +107,10 @@
     var clean = createDefaultState();
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
       return clean;
+    }
+    if (parsed.lastActivity && /^w(0[1-9]|1[0-7])$/.test(parsed.lastActivity.unitId) &&
+      ['slides', 'study', 'lab', 'practice'].indexOf(parsed.lastActivity.mode) >= 0) {
+      clean.lastActivity = { unitId: parsed.lastActivity.unitId, mode: parsed.lastActivity.mode };
     }
 
     if (parsed.lessons && typeof parsed.lessons === 'object' && !Array.isArray(parsed.lessons)) {
@@ -169,13 +184,25 @@
     return state.lessons[unitId];
   }
 
-  function markSlideVisited(unitId) {
+  function markSlideVisited(unitId, index) {
     var state = getState();
     var lesson = ensureLesson(state, unitId);
     if (!lesson) return null;
     lesson.slidesRead = true;
+    if (Number.isInteger(index) && index >= 0 && index < 500) {
+      if (lesson.slideVisits.indexOf(index) < 0) lesson.slideVisits.push(index);
+      lesson.lastSlide = index;
+    }
     saveState(state);
     return lesson;
+  }
+
+  function setLastActivity(unitId, mode) {
+    if (!/^w(0[1-9]|1[0-7])$/.test(unitId) ||
+      ['slides', 'study', 'lab', 'practice'].indexOf(mode) < 0) return;
+    var state = getState();
+    state.lastActivity = { unitId: unitId, mode: mode };
+    saveState(state);
   }
 
   function markStudyVisited(unitId) {
@@ -274,8 +301,7 @@
     var checklistSummary = getUnitChecklistSummary(unitId);
     return Boolean(
       lesson.worksheetPassed ||
-      (checklistSummary.total > 0 && checklistSummary.allDone) ||
-      (lesson.slidesRead && lesson.studyRead)
+      (checklistSummary.total > 0 && checklistSummary.allDone)
     );
   }
 
@@ -472,6 +498,7 @@
   NetLab.progress = {
     STORAGE_KEY: STORAGE_KEY,
     getState: getState,
+    setLastActivity: setLastActivity,
     markSlideVisited: markSlideVisited,
     markStudyVisited: markStudyVisited,
     recordWorksheetResult: recordWorksheetResult,
