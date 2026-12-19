@@ -57,10 +57,241 @@
     var modalClose = document.getElementById('future-modal-close');
     if (modalClose) modalClose.innerHTML = icon('close', 'nl-icon');
 
+    var searchIcon = document.getElementById('global-search-icon');
+    if (searchIcon) searchIcon.innerHTML = icon('search', 'nl-icon-sm');
+
+    var searchToggle = document.querySelector('[data-testid="global-search-toggle"]');
+    if (searchToggle) searchToggle.innerHTML = icon('search', 'nl-icon');
+
     var futureBtns = document.querySelectorAll('[data-future-trigger]');
     for (var i = 0; i < futureBtns.length; i++) {
       futureBtns[i].innerHTML = icon('lock', 'nl-icon-sm') + '<span>ระบบผู้เรียน (แผนเฟส 2)</span>';
     }
+  }
+
+  /* ========================================================================
+     Global Topbar Search (Indexed dynamically across Weeks, Slides, Study, Practice, Glossary)
+     ======================================================================== */
+  function buildGlobalSearchIndex() {
+    var items = [];
+    var weeks = Array.isArray(NetLab.WEEKS) ? NetLab.WEEKS : [];
+    var demoUnits = NetLab.DEMO_UNITS || {};
+    var practices = NetLab.LAB_PRACTICES || {};
+    var terms = Array.isArray(NetLab.GLOSSARY_TERMS) ? NetLab.GLOSSARY_TERMS : [];
+
+    for (var i = 0; i < weeks.length; i++) {
+      var w = weeks[i];
+      var unitId = w.demoUnitId || ('w' + (w.week < 10 ? '0' + w.week : w.week));
+      items.push({
+        typeLabel: 'บทเรียน ส.' + w.week,
+        title: w.title,
+        subtitle: w.plannedActivity || w.objectives || '',
+        hash: '#/unit/' + unitId + '/lab',
+        searchText: ('สัปดาห์ที่ ' + w.week + ' ' + unitId + ' ' + w.title + ' ' + w.objectives + ' ' + w.plannedActivity).toLowerCase()
+      });
+
+      var du = demoUnits[unitId];
+      if (du) {
+        if (Array.isArray(du.slides)) {
+          for (var s = 0; s < du.slides.length; s++) {
+            var sl = du.slides[s];
+            items.push({
+              typeLabel: 'สไลด์ ส.' + w.week,
+              title: sl.title || '',
+              subtitle: sl.lead || sl.takeaway || '',
+              hash: '#/unit/' + unitId + '/slides',
+              searchText: (unitId + ' ' + (sl.title || '') + ' ' + (sl.lead || '') + ' ' + (sl.takeaway || '')).toLowerCase()
+            });
+          }
+        }
+        if (du.study && Array.isArray(du.study.sections)) {
+          for (var secIdx = 0; secIdx < du.study.sections.length; secIdx++) {
+            var sec = du.study.sections[secIdx];
+            items.push({
+              typeLabel: 'ใบเนื้อหา ส.' + w.week,
+              title: sec.heading || '',
+              subtitle: (sec.body || '').slice(0, 90),
+              hash: '#/unit/' + unitId + '/study',
+              searchText: (unitId + ' ' + (sec.heading || '') + ' ' + (sec.body || '') + ' ' + (sec.callout || '')).toLowerCase()
+            });
+          }
+        }
+        if (du.worksheet && du.worksheet.title) {
+          items.push({
+            typeLabel: 'ใบงาน ส.' + w.week,
+            title: du.worksheet.title,
+            subtitle: 'แบบฝึกทบทวนพร้อมเฉลย ' + unitId.toUpperCase(),
+            hash: '#/unit/' + unitId + '/study',
+            searchText: (unitId + ' ใบงาน ' + du.worksheet.title).toLowerCase()
+          });
+        }
+      }
+
+      var pr = practices[unitId];
+      if (pr) {
+        var stepText = Array.isArray(pr.steps)
+          ? pr.steps.map(function (st) { return (st.title || '') + ' ' + (st.detail || ''); }).join(' ')
+          : '';
+        items.push({
+          typeLabel: 'ปฏิบัติการ ส.' + w.week,
+          title: pr.title || '',
+          subtitle: 'คู่มือปฏิบัติการจริง & Rubric (' + (pr.totalScore || '10 คะแนน') + ')',
+          hash: '#/unit/' + unitId + '/practice',
+          searchText: (unitId + ' ปฏิบัติการ rubric ' + (pr.title || '') + ' ' + stepText).toLowerCase()
+        });
+      }
+    }
+
+    for (var g = 0; g < terms.length; g++) {
+      var t = terms[g];
+      items.push({
+        typeLabel: 'คำศัพท์ หน่วย ' + t.unitId,
+        title: t.term + ' — ' + t.thai,
+        subtitle: t.category + ': ' + (t.definition || '').slice(0, 80),
+        hash: '#/glossary/' + t.id,
+        searchText: ((t.term || '') + ' ' + (t.thai || '') + ' ' + (t.category || '') + ' ' + (t.definition || '')).toLowerCase()
+      });
+    }
+
+    return items;
+  }
+
+  function closeGlobalSearch(clearInput) {
+    var bar = document.getElementById('global-search-bar');
+    var resultsEl = document.getElementById('global-search-results');
+    var toggleBtn = document.querySelector('[data-testid="global-search-toggle"]');
+    var inputEl = document.getElementById('global-search-input');
+    var topbar = document.querySelector('.topbar');
+
+    if (resultsEl) {
+      resultsEl.hidden = true;
+      resultsEl.innerHTML = '';
+    }
+    if (bar) bar.classList.remove('is-open');
+    if (topbar) topbar.classList.remove('is-search-open');
+    if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'false');
+    if (clearInput && inputEl) inputEl.value = '';
+  }
+
+  function initGlobalSearch() {
+    var bar = document.getElementById('global-search-bar');
+    var inputEl = document.getElementById('global-search-input');
+    var resultsEl = document.getElementById('global-search-results');
+    var toggleBtn = document.querySelector('[data-testid="global-search-toggle"]');
+    var topbar = document.querySelector('.topbar');
+    if (!bar || !inputEl || !resultsEl) return;
+
+    function renderSearchResults(rawQuery) {
+      var q = String(rawQuery || '').trim();
+      if (!q) {
+        resultsEl.hidden = true;
+        resultsEl.innerHTML = '';
+        return;
+      }
+
+      var lowerQ = q.toLowerCase();
+      var index = buildGlobalSearchIndex();
+      var matches = [];
+      for (var i = 0; i < index.length; i++) {
+        if (index[i].searchText.indexOf(lowerQ) !== -1) {
+          matches.push(index[i]);
+          if (matches.length >= 10) break;
+        }
+      }
+
+      if (matches.length === 0) {
+        resultsEl.innerHTML =
+          '<div class="global-search-empty">ไม่พบเนื้อหาหรือคำศัพท์ที่ตรงกับ &#39;' + esc(q) + '&#39;</div>';
+        resultsEl.hidden = false;
+        return;
+      }
+
+      resultsEl.innerHTML = matches
+        .map(function (m) {
+          return (
+            '<button type="button" class="global-search-item" role="option" data-global-search-hash="' + esc(m.hash) + '">' +
+            '  <span class="badge badge-primary global-search-type">' + esc(m.typeLabel) + '</span>' +
+            '  <span class="global-search-item-body">' +
+            '    <strong class="global-search-item-title">' + esc(m.title) + '</strong>' +
+            (m.subtitle ? '<span class="global-search-item-sub">' + esc(m.subtitle) + '</span>' : '') +
+            '  </span>' +
+            '</button>'
+          );
+        })
+        .join('');
+      resultsEl.hidden = false;
+    }
+
+    inputEl.addEventListener('input', function () {
+      renderSearchResults(inputEl.value);
+    });
+
+    inputEl.addEventListener('focus', function () {
+      if (inputEl.value.trim()) {
+        renderSearchResults(inputEl.value);
+      }
+    });
+
+    resultsEl.addEventListener('click', function (evt) {
+      var itemBtn = evt.target && evt.target.closest ? evt.target.closest('[data-global-search-hash]') : null;
+      if (!itemBtn) return;
+      var targetHash = itemBtn.getAttribute('data-global-search-hash');
+      closeGlobalSearch(true);
+      if (targetHash) {
+        global.location.hash = targetHash;
+      }
+    });
+
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', function () {
+        var willOpen = !bar.classList.contains('is-open');
+        bar.classList.toggle('is-open', willOpen);
+        if (topbar) topbar.classList.toggle('is-search-open', willOpen);
+        toggleBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        if (willOpen) {
+          inputEl.focus();
+          if (inputEl.value.trim()) {
+            renderSearchResults(inputEl.value);
+          }
+        } else {
+          resultsEl.hidden = true;
+        }
+      });
+    }
+
+    document.addEventListener('click', function (evt) {
+      var target = evt.target;
+      if (!target || !target.closest) return;
+      if (target.closest('#global-search-bar') || target.closest('[data-testid="global-search-toggle"]')) {
+        return;
+      }
+      if (!resultsEl.hidden || bar.classList.contains('is-open')) {
+        closeGlobalSearch(false);
+      }
+    });
+
+    document.addEventListener('keydown', function (evt) {
+      if (evt.key === 'Escape') {
+        if (!resultsEl.hidden || bar.classList.contains('is-open')) {
+          closeGlobalSearch(false);
+        }
+        return;
+      }
+      if (evt.key === '/' && !evt.ctrlKey && !evt.metaKey && !evt.altKey) {
+        var active = document.activeElement;
+        var tag = active ? active.tagName : '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (active && active.isContentEditable)) {
+          return;
+        }
+        evt.preventDefault();
+        if (!bar.classList.contains('is-open')) {
+          bar.classList.add('is-open');
+          if (topbar) topbar.classList.add('is-search-open');
+          if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'true');
+        }
+        inputEl.focus();
+      }
+    });
   }
 
   function updateActiveNav(routeKey) {
@@ -232,6 +463,12 @@
           if (!unitCards.length) return '';
           var cardsHtml = unitCards
             .map(function (item) {
+              var isComplete = NetLab.progress && typeof NetLab.progress.isLessonComplete === 'function'
+                ? NetLab.progress.isLessonComplete(item.id)
+                : false;
+              var progressBadgeHtml = isComplete
+                ? '<span class="badge badge-demo progress-badge is-complete" data-testid="progress-badge-' + esc(item.id) + '">' + icon('check-circle', 'nl-icon-sm') + '<span>✓ เรียนแล้ว</span></span>'
+                : '';
               return (
                 '<article class="lesson-card unit-accent-u' + esc(u.id) + '" data-testid="lesson-card-' + esc(item.id) + '">' +
                 '  <div class="lesson-card-head">' +
@@ -239,7 +476,10 @@
                 '      <span class="lesson-week-icon">' + icon(item.icon, 'nl-icon') + '</span>' +
                 '      <span class="lesson-week-text">' + esc(item.shortWeek || item.weekLabel) + '</span>' +
                 '    </div>' +
-                '    <span class="lesson-unit-meta">' + esc(item.weekLabel) + '</span>' +
+                '    <div class="lesson-head-right">' +
+                progressBadgeHtml +
+                '      <span class="lesson-unit-meta">' + esc(item.weekLabel) + '</span>' +
+                '    </div>' +
                 '  </div>' +
                 '  <div class="lesson-card-body">' +
                 '    <h3 class="lesson-card-title">' + esc(item.title) + '</h3>' +
@@ -319,6 +559,10 @@
       })
       .join('');
 
+    var courseSummary = NetLab.progress && typeof NetLab.progress.getCourseSummary === 'function'
+      ? NetLab.progress.getCourseSummary()
+      : { completedWeeks: 0, totalWeeks: 17, pct: 0 };
+
     container.innerHTML =
       '<div class="container" id="home-root">' +
       '  <section class="hero hero-guided" aria-labelledby="hero-heading">' +
@@ -327,16 +571,23 @@
       '        <div class="hero-badge-row">' +
       '          <span class="badge badge-primary">' + icon('compass', 'nl-icon-sm') + '<span>' + esc(meta.code) + ' • ' + esc(meta.level) + '</span></span>' +
       '          <span class="badge badge-demo">' + icon('check-circle', 'nl-icon-sm') + '<span>เปิดใช้งาน ' + highlights.length + ' บทเรียนแล้ว ไม่ต้องล็อกอิน</span></span>' +
+      '          <span class="badge badge-accent" data-testid="home-progress-summary">' + icon('award', 'nl-icon-sm') + '<span>ความคืบหน้าเครื่องนี้: ' + courseSummary.completedWeeks + ' / ' + courseSummary.totalWeeks + ' สัปดาห์</span></span>' +
       '        </div>' +
       '        <h1 id="hero-heading" class="hero-heading">เลือกบทเรียนแล้วเริ่มทดลองได้ทันที</h1>' +
       '        <p class="hero-lead">' +
-      '          สื่อการสอนอีเลิร์นนิงรายวิชาเครือข่ายคอมพิวเตอร์ รวมห้องแล็บโต้ตอบ สไลด์เนื้อหา และใบงานตรวจคำตอบไว้ในที่เดียว' +
+      '          สื่อการสอนอีเลิร์นนิงรายวิชาเครือข่ายคอมพิวเตอร์ รวมห้องแล็บโต้ตอบ สไลด์เนื้อหา ใบงาน และคู่มือปฏิบัติการจริงไว้ในที่เดียว' +
       '        </p>' +
       '        <div class="hero-cta-row">' +
       '          <a href="#/unit/' + esc(firstLiveId) + '/lab" class="btn btn-primary hero-primary-cta">' +
       icon('flask', 'nl-icon-sm') + '<span>เริ่มเรียนทันที (' + esc(firstLiveLabel) + ')</span>' + icon('arrow-right', 'nl-icon-sm') + '</a>' +
-      '          <a href="#/roadmap" class="btn btn-ghost">' +
-      icon('layers', 'nl-icon-sm') + '<span>ดูตารางเรียน 17 สัปดาห์</span></a>' +
+      '          <a href="#/glossary" class="btn btn-secondary">' +
+      icon('book', 'nl-icon-sm') + '<span>คลังคำศัพท์ &amp; Flashcards</span></a>' +
+      '          <a href="#/teacher-guide" class="btn btn-ghost">' +
+      icon('users', 'nl-icon-sm') + '<span>คู่มือครู &amp; สถานะ</span></a>' +
+      '        </div>' +
+      '        <div class="local-notice-banner" style="margin-top: 14px;" data-testid="home-local-notice">' +
+      icon('info', 'nl-icon-sm') +
+      '          <span>บันทึกสถานะเฉพาะบนเบราว์เซอร์เครื่องนี้เท่านั้น (Local-Only — ไม่ใช้ระบบ Login หรือฐานข้อมูลหลังบ้าน)</span>' +
       '        </div>' +
       '      </div>' +
       '      <aside class="quick-steps-card" aria-label="วิธีใช้งานเว็บใน 3 ขั้นตอน">' +
@@ -473,6 +724,12 @@
       listEl.innerHTML = matched
         .map(function (w) {
           var isDemo = w.status === 'demo' && w.demoUnitId;
+          var isComplete = isDemo && NetLab.progress && typeof NetLab.progress.isLessonComplete === 'function'
+            ? NetLab.progress.isLessonComplete(w.demoUnitId)
+            : false;
+          var progressBadge = isComplete
+            ? '<span class="badge badge-demo progress-badge is-complete" data-testid="roadmap-progress-' + esc(w.demoUnitId) + '">' + icon('check-circle', 'nl-icon-sm') + '<span>✓ เรียนแล้ว</span></span>'
+            : '';
           var statusBadge = isDemo
             ? '<span class="badge badge-demo">' + icon('check-circle', 'nl-icon-sm') + '<span>เปิดให้ทดลองแล้ว (' + esc(w.releaseTarget) + ')</span></span>'
             : '<span class="badge badge-planned">' + icon('clock', 'nl-icon-sm') + '<span>อยู่ในแผนพัฒนา (' + esc(w.releaseTarget) + ')</span></span>';
@@ -495,6 +752,7 @@
             '    <div class="roadmap-meta">' +
             '      <span class="badge badge-unit">' + esc(getUnitName(w.unitId)) + '</span>' +
             statusBadge +
+            progressBadge +
             '    </div>' +
             '    <h3 class="roadmap-title">' + esc(w.title) + '</h3>' +
             '    <p class="roadmap-detail"><strong>กิจกรรมโต้ตอบ:</strong> ' + esc(w.plannedActivity) + '</p>' +
@@ -550,7 +808,7 @@
       '        <strong>สัปดาห์ที่ 18: การสอบปลายภาคและการประเมินสมรรถนะรายวิชา</strong>' +
       '        <p style="font-size: var(--text-sm); color: var(--ink-muted); margin-top: 4px;">ทฤษฎี 1 ชั่วโมง + ปฏิบัติ 3 ชั่วโมง ประเมินผลรวมหน่วยที่ 1 ถึง 6 (ยังไม่เปิดโหมดสอบในเวอร์ชันนี้ — เตรียมเชื่อมพร้อมระบบล็อกอินและคลังคะแนนในเฟส 2)</p>' +
       '      </div>' +
-      '      <a href="#/demo-guide" class="btn btn-secondary btn-sm">ดูสรุปความก้าวหน้าล่าสุด v2.5.0</a>' +
+      '      <a href="#/demo-guide" class="btn btn-secondary btn-sm">ดูสรุปความก้าวหน้าล่าสุด v2.6.0</a>' +
       '    </div>' +
       '  </section>' +
       '</div>';
@@ -613,25 +871,25 @@
      ======================================================================== */
   function renderDemoGuideView(container) {
     var meta = NetLab.COURSE_META;
-    document.title = 'สรุปเวอร์ชัน v2.5.0 | ' + meta.code + ' ' + meta.titleTh;
+    document.title = 'สรุปเวอร์ชัน v2.6.0 | ' + meta.code + ' ' + meta.titleTh;
 
     container.innerHTML =
       '<div class="container" data-testid="demo-guide-view">' +
       '  <section class="page-header-card">' +
-      '    <span class="badge badge-demo">สรุปวิวัฒนาการระบบเทียบแผนพัฒนาครบ 17 สัปดาห์</span>' +
-      '    <h1 class="page-title" style="margin-top: 10px;">ความก้าวหน้าจาก v1.0.0 สู่แพลตฟอร์มอีเลิร์นนิงครบทุกหน่วย (v2.5.0)</h1>' +
-      '    <p class="section-subtitle">ตารางด้านล่างสรุปผลต่อยอดจากเว็บไซต์เดิม (v1.0.0) จนถึงเวอร์ชันปัจจุบัน (v2.5.0) ที่ครบ 17 สัปดาห์ (6 หน่วย) และส่วนที่วางแผนไว้ในเฟส 2 (v3.0.0)</p>' +
+      '    <span class="badge badge-demo">สรุปวิวัฒนาการระบบเทียบแผนพัฒนาครบ 17 สัปดาห์ (ระยะ A)</span>' +
+      '    <h1 class="page-title" style="margin-top: 10px;">ความก้าวหน้าจาก v1.0.0 สู่แพลตฟอร์มอีเลิร์นนิงระยะ A (v2.6.0)</h1>' +
+      '    <p class="section-subtitle">ตารางด้านล่างสรุปผลต่อยอดจากเว็บไซต์เดิม (v1.0.0) จนถึงเวอร์ชันปัจจุบัน (v2.6.0) ที่ครบ 17 สัปดาห์ พร้อมคู่มือปฏิบัติการจริง ไดอะแกรม SVG คลังคำศัพท์ และสถานะเฉพาะเครื่อง และส่วนที่วางแผนไว้ในเฟส 2 (v3.0.0)</p>' +
       '  </section>' +
 
       '  <section class="card">' +
-      '    <h2 class="section-title" style="margin-bottom: 16px;">ตารางเปรียบเทียบ v1.0.0 เดิม • v2.5.0 ปัจจุบัน • แผนเฟส 2</h2>' +
+      '    <h2 class="section-title" style="margin-bottom: 16px;">ตารางเปรียบเทียบ v1.0.0 เดิม • v2.6.0 ปัจจุบัน • แผนเฟส 2</h2>' +
       '    <div class="table-scroll">' +
       '      <table class="data-table">' +
       '        <thead>' +
       '          <tr>' +
       '            <th>องค์ประกอบในแผนพัฒนา</th>' +
       '            <th>เว็บไซต์เดิม (v1.0.0)</th>' +
-      '            <th>สิ่งที่พัฒนาจริงถึงปัจจุบัน (v2.5.0)</th>' +
+      '            <th>สิ่งที่พัฒนาจริงถึงปัจจุบัน (v2.6.0)</th>' +
       '            <th>แผนพัฒนาต่อในเฟส 2 (v3.0.0)</th>' +
       '          </tr>' +
       '        </thead>' +
@@ -639,31 +897,31 @@
       '          <tr>' +
       '            <td><strong>โครงสร้างเว็บอีเลิร์นนิงและ UI/UX</strong></td>' +
       '            <td>พอร์ทัลรวม 4 แล็บ (Theme ไม่เท่ากันทุกหน้า และบางตารางล้นบนมือถือ)</td>' +
-      '            <td>ระบบสี Crisp Academic Studio (สว่าง/มืดคมชัด 4 ระดับ), จัดกลุ่มหน้าหลัก 6 หน่วย, Smart Unit Switcher, เมนูมือถือ ไร้การล้นกรอบ</td>' +
+      '            <td>ระบบสี Crisp Academic Studio (สว่าง/มืดคมชัด 4 ระดับ), Topbar Global Search, Smart Unit Switcher, เมนูมือถือ ไร้การล้นกรอบ</td>' +
       '            <td>ปรับแต่ง Dashboard แยกบทบาทผู้เรียนกับครูผู้สอน</td>' +
       '          </tr>' +
       '          <tr>' +
-      '            <td><strong>ความครอบคลุม 17 สัปดาห์ (6 หน่วย)</strong></td>' +
+      '            <td><strong>ความครอบคลุม 17 สัปดาห์ (6 หน่วย) &amp; เสาปฏิบัติการ</strong></td>' +
       '            <td>มีเฉพาะสัปดาห์ 8, 9-10, 13, 15</td>' +
-      '            <td><strong>ครบ 100% ทั้ง 17 สัปดาห์ (w01–w17)</strong> มีห้องแล็บโต้ตอบเฉพาะทางครบทุกสัปดาห์</td>' +
+      '            <td><strong>ครบ 100% ทั้ง 17 สัปดาห์ (w01–w17)</strong> มีห้องแล็บโต้ตอบ + เสาเสริม <strong>คู่มือปฏิบัติการ &amp; Rubric</strong> พร้อม Checklist ครบทุกสัปดาห์</td>' +
       '            <td>เชื่อมโหมดสอบปลายภาค (สัปดาห์ที่ 18) และชุด Pre/Post-test เฉพาะกิจ</td>' +
       '          </tr>' +
       '          <tr>' +
-      '            <td><strong>หน้าสไลด์ ใบเนื้อหา และใบงานทบทวน</strong></td>' +
+      '            <td><strong>สไลด์ ไดอะแกรม SVG คลังคำศัพท์ และใบงาน</strong></td>' +
       '            <td>ยังไม่มี</td>' +
-      '            <td>มีครบทั้ง <strong>17 สัปดาห์</strong> พร้อมสารบัญสไลด์, ตารางสรุปใบเนื้อหา, ใบงานสุ่มลำดับตัวเลือก และตรวจคะแนนพร้อมเฉลยทันที</td>' +
+      '            <td>มีครบทั้ง <strong>17 สัปดาห์</strong> เสริมไดอะแกรม SVG 9 ภาพ, <strong>คลังคำศัพท์ &amp; Flashcards 48 คำ</strong>, และใบงานตรวจคะแนนพร้อมเฉลยทันที</td>' +
       '            <td>บันทึกเวลาการอ่านและคะแนนรายสัปดาห์ลงฐานข้อมูลอัตโนมัติ</td>' +
       '          </tr>' +
       '          <tr>' +
-      '            <td><strong>ความปลอดภัยในห้องเรียน (v2.2.0)</strong></td>' +
+      '            <td><strong>ความปลอดภัยในห้องเรียน &amp; หน้าคู่มือครู</strong></td>' +
       '            <td>ไม่มี</td>' +
-      '            <td>บล็อก F12 / Ctrl+Shift+I / คลิกขวา Inspect และคืนค่าคะแนนใบงานอัตโนมัติหากถูกแก้ DOM (ผู้สอนกด Ctrl+Alt+Shift+D)</td>' +
+      '            <td>บล็อก F12 / Ctrl+Shift+I / คลิกขวา Inspect คืนค่าคะแนนอัตโนมัติ + หน้า <strong>คู่มือครู &amp; สถานะเฉพาะเครื่อง</strong> พร้อมแผงควบคุมแบบล็อกป้องกันหน้าจอโปรเจกเตอร์</td>' +
       '            <td>ย้ายเฉลยและการตรวจคะแนนไปประมวลผลบน Backend เพื่อป้องกัน 100%</td>' +
       '          </tr>' +
       '          <tr>' +
-      '            <td><strong>ระบบล็อกอินและการเก็บข้อมูล (R3)</strong></td>' +
+      '            <td><strong>ระบบล็อกอินและการเก็บข้อมูล (R3/R5)</strong></td>' +
       '            <td>ไม่มี</td>' +
-      '            <td><strong>ยังไม่เปิดใช้ตามคำสั่ง</strong> เพื่อให้เนื้อหาและกิจกรรมใช้งานได้ทันทีโดยไม่ติด Login</td>' +
+      '            <td><strong>เก็บสถานะเฉพาะเครื่อง (Local-Only)</strong> โดยไม่ติดกำแพง Login เพื่อให้ใช้งานในห้องเรียนได้ทันที</td>' +
       '            <td>v3.0.0: Login/SSO ผู้เรียน, โปรไฟล์, เก็บคะแนนและแดชบอร์ดวิจัยในชั้นเรียน (CAR)</td>' +
       '          </tr>' +
       '        </tbody>' +
@@ -675,7 +933,7 @@
       '    <div class="lab-grid-2">' +
       '      <article class="card">' +
       '        <span class="badge badge-demo">ครบทั้ง 6 หน่วยการเรียนรู้</span>' +
-      '        <h2 style="margin-top: 10px; font-size: var(--text-xl);">ทางเข้าด่วนเริ่มต้นแต่ละหน่วย (v2.5.0)</h2>' +
+      '        <h2 style="margin-top: 10px; font-size: var(--text-xl);">ทางเข้าด่วนเริ่มต้นแต่ละหน่วย (v2.6.0)</h2>' +
       '        <div style="display: grid; gap: 10px; margin-top: 14px;">' +
       '          <a href="#/unit/w01/lab" class="btn btn-primary btn-wrap">หน่วยที่ 1 (ส.1–3): พื้นฐานสื่อสาร, PAN–WAN, P2P/Client-Server</a>' +
       '          <a href="#/unit/w04/lab" class="btn btn-secondary btn-wrap">หน่วยที่ 2 (ส.4–6): OSI 7 Layers, เข้าหัวสาย T568A/B, อุปกรณ์ &amp; AP</a>' +
@@ -689,10 +947,12 @@
       '        <span class="badge badge-planned">การเก็บรักษาโค้ดเดิมและการแยกเวอร์ชัน (R5)</span>' +
       '        <h2 style="margin-top: 10px; font-size: var(--text-xl);">สายเวอร์ชันบน GitHub</h2>' +
       '        <p style="color: var(--ink-muted); font-size: var(--text-sm); margin-top: 10px;">' +
-      '          แยกเก็บครบทุกช่วงตั้งแต่ <code>v1.0.0-original</code> (ใน <code>archive/v1.0-original/</code>), <code>v2.0.0-demo</code>, <code>v2.1.0-demo</code> (UX/Dark Mode), <code>v2.2.0-demo</code> (กัน F12), <code>v2.3.0</code> (หน่วย 1–2), <code>v2.4.0</code> (หน่วย 3–4), จนถึง <code>v2.5.0</code> (ครบ 17 สัปดาห์) พร้อม Patch Notes ครบทุกเวอร์ชัน' +
+      '          แยกเก็บครบทุกช่วงตั้งแต่ <code>v1.0.0-original</code> (ใน <code>archive/v1.0-original/</code>), <code>v2.0.0-demo</code>, <code>v2.1.0-demo</code> (UX/Dark Mode), <code>v2.2.0-demo</code> (กัน F12), <code>v2.3.0</code> (หน่วย 1–2), <code>v2.4.0</code> (หน่วย 3–4), <code>v2.5.0</code> (ครบ 17 สัปดาห์), จนถึง <code>v2.6.0</code> (ระยะ A: คู่มือปฏิบัติการ SVG คลังคำศัพท์ และสถานะเฉพาะเครื่อง) พร้อม Patch Notes ครบทุกเวอร์ชัน' +
       '        </p>' +
       '        <div style="margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px;">' +
       '          <a href="#/roadmap" class="btn btn-ghost">กลับไปดูแผน 17 สัปดาห์</a>' +
+      '          <a href="#/glossary" class="btn btn-ghost">ไปที่คลังคำศัพท์</a>' +
+      '          <a href="#/teacher-guide" class="btn btn-ghost">ไปที่คู่มือครู &amp; สถานะ</a>' +
       '          <a href="#/home" class="btn btn-ghost">กลับหน้าหลัก</a>' +
       '        </div>' +
       '      </article>' +
@@ -759,6 +1019,7 @@
 
     cleanupActiveView();
     closeDrawer();
+    closeGlobalSearch(false);
 
     var parsed = parseHash();
     var route = parsed.route;
@@ -771,6 +1032,33 @@
       updateActiveNav('roadmap');
       activeController = new AbortController();
       renderRoadmapView(main, { signal: activeController.signal });
+    } else if (route === 'glossary') {
+      updateActiveNav('glossary');
+      var termId = parsed.parts && parsed.parts[1] ? parsed.parts[1] : '';
+      if (typeof NetLab.renderGlossaryView === 'function') {
+        activeController = new AbortController();
+        var glosUnmount = NetLab.renderGlossaryView(main, termId, {
+          signal: activeController.signal
+        });
+        if (typeof glosUnmount === 'function') {
+          activeUnmount = glosUnmount;
+        }
+      } else {
+        renderPlannedFallback(main, '');
+      }
+    } else if (route === 'teacher-guide') {
+      updateActiveNav('teacher-guide');
+      if (typeof NetLab.renderTeacherGuideView === 'function') {
+        activeController = new AbortController();
+        var tgUnmount = NetLab.renderTeacherGuideView(main, {
+          signal: activeController.signal
+        });
+        if (typeof tgUnmount === 'function') {
+          activeUnmount = tgUnmount;
+        }
+      } else {
+        renderPlannedFallback(main, '');
+      }
     } else if (route === 'demo-guide') {
       updateActiveNav('demo-guide');
       renderDemoGuideView(main);
@@ -778,7 +1066,7 @@
       updateActiveNav('unit');
       var unitId = parsed.parts[1] || '';
       var mode = parsed.parts[2] || 'lab';
-      var validModes = { lab: true, slides: true, study: true };
+      var validModes = { lab: true, slides: true, study: true, practice: true };
       var hasDemoUnit = NetLab.DEMO_UNITS && Object.prototype.hasOwnProperty.call(NetLab.DEMO_UNITS, unitId);
 
       if (!hasDemoUnit || !validModes[mode]) {
@@ -808,6 +1096,7 @@
     NetLab.initTheme();
     setupChromeIcons();
     setupGlobalListeners();
+    initGlobalSearch();
 
     if (!global.location.hash || global.location.hash === '#' || global.location.hash === '#/') {
       global.history.replaceState(null, '', '#/home');

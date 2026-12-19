@@ -8,7 +8,21 @@
 ## [Unreleased / Planned Roadmap]
 
 แผนพัฒนาต่อเนื่องตามเอกสาร [`DEVELOPMENT_PLAN.md`](./DEVELOPMENT_PLAN.md):
-- **`v3.0.0`** — ระบบผู้เรียน (Login/SSO), โหมดสอบประเมินผล, การบันทึกคะแนนและประวัติการเรียนฝั่ง Backend (ย้ายการตรวจเฉลยขึ้น Server) และ Teacher Analytics Dashboard สำหรับเก็บข้อมูลวิจัยในชั้นเรียน
+- **`v3.0.0`** — ระบบผู้เรียน (Login/SSO), โหมดสอบปลายภาค (`w18`), การบันทึกคะแนนและประวัติการเรียนฝั่ง Backend (ย้ายการตรวจเฉลยขึ้น Server) และ Teacher Analytics Dashboard สำหรับเก็บข้อมูลวิจัยในชั้นเรียน
+
+---
+
+## [v2.6.0] — 2026-12-19
+- **Patch Note ฉบับเต็ม:** [`PATCH_NOTES/v2.6.0.md`](./PATCH_NOTES/v2.6.0.md)
+- **Tag / Branch:** `v2.6.0` / `v2.6-phase-a` (และรวมเข้า `main`)
+
+### สรุปการเปลี่ยนแปลงสำคัญ (Phase A: Lab Practice & Rubric, SVG Diagrams, Glossary & Flashcards, Global Search, Local Progress & Locked Teacher Panel)
+- **เสาเสริม "คู่มือปฏิบัติการจริง & Rubric" ครบ 17 สัปดาห์ (`w01`–`w17`):** ดึงขั้นตอนปฏิบัติและเกณฑ์ประเมินจาก `แผนรายสัปดาห์\แผนปฏิบัติ` มาเป็นแท็บที่ 4 (`#/unit/<id>/practice`, `assets/js/content/practice-data.js`) พร้อม Interactive Practice Checklist และตาราง Rubric ระดับ `ดี / พอใช้ / ปรับปรุง`
+- **9 ไดอะแกรม Vector SVG (`assets/js/diagrams.js`):** ฝังประกอบสไลด์และใบเนื้อหาสำคัญ (`comm-duplex`, `network-scope`, `topology-types`, `osi-7-layers`, `t568ab-pinout`, `tcpip-encapsulation`, `subnet-cidr`, `dhcp-dora`, `firewall-dmz`) รองรับ Light/Dark Mode และ Responsive
+- **คลังคำศัพท์ & Flashcards 48 คำ (`#/glossary`):** คำศัพท์ ปวช.1 (8 คำ × 6 หน่วย) ใน `assets/js/content/glossary-data.js` และ `glossary-view.js` พร้อมโหมดพลิกการ์ด โหมดตาราง ตัวกรองหน่วย/สถานะ สุ่มลำดับ และบันทึกความจำลงเครื่อง
+- **Topbar Global Search & Responsive Unification (`<= 1024px`):** ค้นหาสัปดาห์ สไลด์ ใบเนื้อหา ปฏิบัติการ และคำศัพท์ได้ทันที (คีย์ลัด `/`) พร้อมสลับเป็นปุ่มค้นหามือถือและยุบเมนูเข้า Drawer ที่ `<= 1024px` ไม่ล้นจอ `390x844`
+- **หน้า "คู่มือครู & สถานะการเรียนเฉพาะเครื่อง" (`#/teacher-guide`) & `netlab-progress-v1`:** แสดงป้าย `✓ เรียนแล้ว` บนหน้าหลัก แผน 17 สัปดาห์ และหัวข้อบทเรียนแบบ Local-Only พร้อม **แผงควบคุมครูแบบล็อกเป็นค่าเริ่มต้น** (ปลดล็อกด้วยคีย์ลัด `Ctrl+Alt+Shift+D` หรือรหัสผ่านครู `21900` และไม่แสดงคีย์ลัดใน DOM ขณะล็อก)
+- **คงขอบเขตตามนโยบาย & อัปเดตเอกสารครบชุด:** ยังไม่เปิดใช้โหมดสอบ (`w18`), ระบบล็อกอิน หรือฐานข้อมูลหลังบ้าน; คง `security-guard.js` และ `archive/v1.0-original/`; อัปเดต `package.json`, `DEVELOPMENT_PLAN.md`, `DEMO_SUMMARY.md`, `PATCH_NOTES/v2.6.0.md`, `CHANGELOG.md` และ `README.md` โดยระบุผู้จัดทำ **คุณ ชนกันต์ แสงขัติย์**
 
 ---
 

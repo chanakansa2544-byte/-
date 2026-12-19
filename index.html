@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>21900-1005 เครือข่ายคอมพิวเตอร์ | สื่อการสอนอีเลิร์นนิง (v2.5.0)</title>
+  <title>21900-1005 เครือข่ายคอมพิวเตอร์ | สื่อการสอนอีเลิร์นนิง (v2.6.0)</title>
   <meta
     name="description"
     content="เว็บไซต์สื่อการสอนอีเลิร์นนิงรายวิชา 21900-1005 เครือข่ายคอมพิวเตอร์ ระดับ ปวช.1 สาขาวิชาเทคโนโลยีสารสนเทศ พร้อมแผนพัฒนา 17 สัปดาห์ สไลด์เนื้อหา ใบงาน และกิจกรรมทดลองโต้ตอบ"
@@ -45,7 +45,13 @@
   <script defer src="assets/js/labs/w15-firewall-phishing-lab.js"></script>
   <script defer src="assets/js/labs/w16-search-cloud-lab.js"></script>
   <script defer src="assets/js/labs/w17-cyberlaw-ethics-lab.js"></script>
+  <script defer src="assets/js/diagrams.js"></script>
+  <script defer src="assets/js/content/practice-data.js"></script>
+  <script defer src="assets/js/content/glossary-data.js"></script>
+  <script defer src="assets/js/progress-store.js"></script>
   <script defer src="assets/js/views/unit-workspace.js"></script>
+  <script defer src="assets/js/views/glossary-view.js"></script>
+  <script defer src="assets/js/views/teacher-guide-view.js"></script>
   <script defer src="assets/js/security-guard.js"></script>
   <script defer src="assets/js/app.js"></script>
 </head>
@@ -57,7 +63,7 @@
       <a href="#/home" class="brand-link" aria-label="หน้าหลักรายวิชา 21900-1005 เครือข่ายคอมพิวเตอร์">
         <span class="brand-mark" id="brand-mark-icon"></span>
         <span class="brand-text">
-          <span class="brand-code">21900-1005 • v2.5.0</span>
+          <span class="brand-code">21900-1005 • v2.6.0</span>
           <span class="brand-title">เครือข่ายคอมพิวเตอร์</span>
         </span>
       </a>
@@ -66,10 +72,43 @@
         <a href="#/home" class="nav-link" data-nav-route="home">หน้าหลัก</a>
         <a href="#/unit/w01/lab" class="nav-link" data-nav-route="unit">เข้าห้องเรียน</a>
         <a href="#/roadmap" class="nav-link" data-nav-route="roadmap">แผน 17 สัปดาห์</a>
+        <a href="#/glossary" class="nav-link" data-nav-route="glossary">คลังคำศัพท์</a>
+        <a href="#/teacher-guide" class="nav-link" data-nav-route="teacher-guide">คู่มือครู &amp; สถานะ</a>
         <a href="#/demo-guide" class="nav-link" data-nav-route="demo-guide">สรุปเดโม</a>
       </nav>
 
+      <div class="global-search-wrap" id="global-search-bar" data-testid="global-search-mobile-bar">
+        <div class="global-search-field">
+          <span class="global-search-icon" id="global-search-icon" aria-hidden="true"></span>
+          <input
+            type="search"
+            class="form-input global-search-input"
+            id="global-search-input"
+            data-testid="global-search-input"
+            placeholder="ค้นหาบทเรียน คำศัพท์... (/)"
+            aria-label="ค้นหาบทเรียนและคำศัพท์ทั้งหมด"
+            autocomplete="off"
+          />
+        </div>
+        <div
+          class="global-search-results"
+          id="global-search-results"
+          data-testid="global-search-results"
+          role="listbox"
+          aria-label="ผลลัพธ์การค้นหา"
+          hidden
+        ></div>
+      </div>
+
       <div class="topbar-actions">
+        <button
+          type="button"
+          class="btn btn-ghost global-search-toggle"
+          data-testid="global-search-toggle"
+          aria-controls="global-search-bar"
+          aria-expanded="false"
+          aria-label="เปิดช่องค้นหาบทเรียนและคำศัพท์"
+        ></button>
         <button
           type="button"
           class="btn btn-ghost btn-sm btn-future-desktop"
@@ -119,7 +158,9 @@
       <a href="#/home" class="nav-link" data-nav-route="home" data-drawer-link>หน้าหลักรายวิชา</a>
       <a href="#/unit/w01/lab" class="nav-link" data-nav-route="unit" data-drawer-link>เข้าห้องเรียน (เริ่มที่ ส.1)</a>
       <a href="#/roadmap" class="nav-link" data-nav-route="roadmap" data-drawer-link>แผนการสอน 17 สัปดาห์</a>
-      <a href="#/demo-guide" class="nav-link" data-nav-route="demo-guide" data-drawer-link>สรุปเวอร์ชัน v2.5.0</a>
+      <a href="#/glossary" class="nav-link" data-nav-route="glossary" data-drawer-link>คลังคำศัพท์ &amp; Flashcards</a>
+      <a href="#/teacher-guide" class="nav-link" data-nav-route="teacher-guide" data-drawer-link>คู่มือครู &amp; สถานะ</a>
+      <a href="#/demo-guide" class="nav-link" data-nav-route="demo-guide" data-drawer-link>สรุปเวอร์ชัน v2.6.0</a>
     </nav>
     <button
       type="button"
@@ -141,17 +182,19 @@
   <footer class="site-footer">
     <div class="container footer-grid">
       <div class="footer-brand">
-        <div class="footer-title">สื่อการสอนอีเลิร์นนิง รายวิชา 21900-1005 เครือข่ายคอมพิวเตอร์ (v2.5.0)</div>
+        <div class="footer-title">สื่อการสอนอีเลิร์นนิง รายวิชา 21900-1005 เครือข่ายคอมพิวเตอร์ (v2.6.0)</div>
         <div class="footer-meta">
           ผู้พัฒนาและเจ้าของผลงาน: <strong>คุณ ชนกันต์ แสงขัติย์</strong> (Chanakan) — สาขาวิชาเทคโนโลยีสารสนเทศ วิทยาลัยเทคโนโลยีโปลิเทคนิคลานนา เชียงใหม่
         </div>
         <div class="footer-meta">
-          เวอร์ชันต้นแบบสำหรับงานวิจัยในชั้นเรียน (ปวช.1) ใช้งานได้ทันทีโดยไม่ติดกำแพง Login
+          เวอร์ชันระยะ A สำหรับงานวิจัยในชั้นเรียน (ปวช.1) ใช้งานได้ทันทีโดยไม่ติดกำแพง Login (บันทึกสถานะเฉพาะเครื่อง)
         </div>
       </div>
       <div class="footer-links">
         <a href="#/home">หน้าหลัก</a>
         <a href="#/roadmap">แผน 17 สัปดาห์</a>
+        <a href="#/glossary">คลังคำศัพท์</a>
+        <a href="#/teacher-guide">คู่มือครู &amp; สถานะ</a>
         <a href="#/demo-guide">เทียบแผนและเดโม</a>
         <a href="https://github.com/chanakansa2544-byte/-" target="_blank" rel="noopener noreferrer">คลังโค้ด GitHub</a>
       </div>
@@ -180,7 +223,7 @@
         ></button>
       </div>
       <p style="color: var(--ink-muted); font-size: var(--text-sm);">
-        ในเวอร์ชันปัจจุบัน (v2.5.0) มุ่งเน้นให้เนื้อหา สไลด์ ใบงาน และกิจกรรมทดลองโต้ตอบครบทั้ง 17 สัปดาห์ใช้งานได้จริงทันทีโดยไม่ต้องล็อกอิน
+        ในเวอร์ชันปัจจุบัน (v2.6.0) มุ่งเน้นให้เนื้อหา สไลด์ ใบงาน กิจกรรมทดลองโต้ตอบ และคู่มือปฏิบัติการจริงครบทั้ง 17 สัปดาห์ใช้งานได้จริงทันทีโดยไม่ต้องล็อกอิน (พร้อมบันทึกสถานะเฉพาะบนเบราว์เซอร์เครื่องนี้)
         ส่วนระบบบัญชีผู้เรียนและการบันทึกผลลงฐานข้อมูลถูกจัดวางไว้เป็นแผนพัฒนาในเฟส 2 เพื่อรองรับการเก็บข้อมูลงานวิจัยในชั้นเรียน
       </p>
       <div id="future-modal-list" style="display: grid; gap: 10px;"></div>

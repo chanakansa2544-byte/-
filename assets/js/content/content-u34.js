@@ -62,6 +62,7 @@
         num: 3,
         tag: '3.1.2 • Encapsulation & PDU',
         title: 'ข้อมูล 1 ข้อความถูกห่อหุ้มเป็น PDU กี่ชั้นกว่าจะวิ่งออกสายแลน?',
+        diagram: 'tcpip-encapsulation',
         lead: 'เมื่อสั่งเปิดเว็บไซต์ https://www.lannapoly.ac.th ข้อมูลจะถูกเติมส่วนหัว (Header) กำกับทีละชั้นจากบนลงล่าง',
         bullets: [
           'Application → Data: ข้อมูลต้นฉบับจากผู้ใช้ เช่น คำขอหน้าเว็บ (HTTP GET) ที่เข้ารหัส TLS แล้ว',
@@ -175,6 +176,7 @@
         },
         {
           heading: '2. กระบวนการห่อหุ้มข้อมูล (Encapsulation) และถอดรหัส (De-encapsulation)',
+          diagram: 'tcpip-encapsulation',
           body: 'เมื่อผู้ใช้งานเปิดเว็บไซต์ https://www.lannapoly.ac.th ข้อมูลจะเดินทางจากชั้นบนลงล่างผ่านกระบวนการ Encapsulation โดยเติม Header ประจำแต่ละชั้นทำให้ PDU เปลี่ยนตามลำดับคือ Data → Segment → Packet → Frame → Bits และเมื่อวิ่งผ่านสื่อกลางถึงเซิร์ฟเวอร์ปลายทาง จะเกิดกระบวนการ Decapsulation แกะซองย้อนกลับจากล่างขึ้นบน (Bits → Frame → Packet → Segment → Data) เพื่อนำส่งให้โปรแกรมปลายทางตามหมายเลขพอร์ตได้อย่างถูกต้อง',
           callout: 'ข้อควรจำ: คำสั่ง CLI ตรวจสอบตัวตนและการเชื่อมต่อ TCP/IP บน Windows ได้แก่ ipconfig /all (ดู MAC, IPv4, Mask, Gateway), arp -a (ดูตารางจับคู่ IP ↔ MAC ภายใน LAN) และ netstat -an (ดูพอร์ต LISTENING ที่เปิดรอรับบริการ และ ESTABLISHED ที่กำลังเชื่อมต่ออยู่)'
         },

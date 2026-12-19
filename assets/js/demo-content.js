@@ -27,6 +27,7 @@
           num: 1,
           tag: '2.1 • ภาพรวมบทเรียน',
           title: 'แบบจำลอง OSI 7 Layers และสื่อกลางนำสัญญาณ',
+          diagram: 'topology-types',
           lead: 'ปูพื้นฐานสถาปัตยกรรมการสื่อสาร 7 ชั้นของมาตรฐาน ISO ควบคู่กับการเลือกใช้สายสัญญาณและคลื่นไร้สายให้ตรงหน้างานจริง',
           bullets: [
             '2.1.1 แบบจำลอง OSI 7 Layers และหน้าที่ของแต่ละชั้นสื่อสาร (L1 Physical ถึง L7 Application)',
@@ -40,6 +41,7 @@
           num: 2,
           tag: '2.1.1 • มาตรฐานอ้างอิงสากล',
           title: 'แบบจำลอง OSI 7 Layers (L1 → L7)',
+          diagram: 'osi-7-layers',
           lead: 'มาตรฐานกลางจาก ISO แบ่งกระบวนการสื่อสารออกเป็น 7 ชั้น ช่วยให้ผู้ผลิตอุปกรณ์และผู้พัฒนาซอฟต์แวร์ทำงานร่วมกันได้',
           bullets: [
             'L7 Application — ติดต่อแอปพลิเคชันผู้ใช้โดยตรง (HTTP, DNS, DHCP, SMTP, FTP)',
@@ -155,6 +157,7 @@
         sections: [
           {
             heading: '1. โครงสร้างการเชื่อมต่อเครือข่าย (Network Topology)',
+            diagram: 'topology-types',
             body: 'โทโพโลยีเครือข่าย (Network Topology) คือแผนผังการจัดวางและเชื่อมโยงสายสัญญาณระหว่างคอมพิวเตอร์กับอุปกรณ์เครือข่าย ส่งผลโดยตรงต่อความเสถียร ความยากง่ายในการซ่อมบำรุง และงบประมาณ โดยมี 4 รูปแบบพื้นฐาน ได้แก่ Bus, Star, Ring และ Mesh โดยในห้องปฏิบัติการและสำนักงานปัจจุบันนิยมใช้แบบดาว (Star Topology) ร่วมกับ Switch เป็นศูนย์กลางมากที่สุด เพราะหากสายของเครื่องใดเครื่องหนึ่งขาด เครื่องอื่นยังใช้งานได้ตามปกติ',
             table: {
               headers: ['รูปแบบโทโพโลยี', 'ลักษณะการเชื่อมต่อ', 'จุดเด่นสำคัญ', 'ข้อจำกัด', 'การประยุกต์ใช้งาน'],
@@ -181,6 +184,7 @@
           },
           {
             heading: '3. แบบจำลอง OSI 7 Layers และหน่วยข้อมูล (PDU)',
+            diagram: 'osi-7-layers',
             body: 'แบบจำลอง OSI (Open Systems Interconnection Model) พัฒนาโดย ISO แบ่งการสื่อสารเป็น 7 ชั้น ฝั่งผู้ส่งจะห่อหุ้มข้อมูล (Encapsulation) จาก Layer 7 ลงไป Layer 1 และฝั่งผู้รับจะถอดข้อมูล (De-encapsulation) จาก Layer 1 ขึ้นสู่ Layer 7',
             table: {
               headers: ['ชั้น (Layer)', 'ชื่อชั้นสื่อสาร', 'หน้าที่สำคัญ', 'PDU', 'โพรโทคอล / อุปกรณ์'],
@@ -499,6 +503,7 @@
           num: 9,
           tag: '3.2.4 • ตัวอย่างคำนวณ 4 ขั้นตอน',
           title: 'ตัวอย่างทำทีละขั้น: แบ่ง 192.168.10.0/24 เป็น 4 วง (/26)',
+          diagram: 'subnet-cidr',
           lead: 'ขั้นที่ 1 หา n (2²=4) → ขั้นที่ 2 ได้ Mask /26 (.192) → ขั้นที่ 3 Block Size 64 → ขั้นที่ 4 Usable 62 เครื่อง/วง',
           bullets: [
             '1. บวก Network ID ทีละ +64: .0 → .64 → .128 → .192',
@@ -562,6 +567,7 @@
           },
           {
             heading: '3. สูตรคำนวณ Subnetting (/24–/30) และตัวอย่างแบ่ง 4 วงย่อย (/26)',
+            diagram: 'subnet-cidr',
             body: 'การแบ่งเครือข่ายย่อยใช้ 3 สูตรหลัก: (1) จำนวนวงย่อย = 2ⁿ (n = บิตที่ยืม), (2) จำนวนเครื่องใช้งานจริง = 2ʰ − 2 (h = บิต Host ที่เหลือ หัก Network ID และ Broadcast ID), (3) ขนาดบล็อก (Block Size) = 2ʰ = 256 − ค่า Mask ชุดท้าย',
             table: {
               headers: ['CIDR', 'บิตยืม (n)', 'บิตโฮสต์ (h)', 'Subnet Mask', 'จำนวนวง (2ⁿ)', 'บล็อก (2ʰ)', 'โฮสต์ใช้งานจริง (2ʰ − 2)'],
@@ -1119,6 +1125,7 @@
           num: 2,
           tag: '4.3.1 • กระบวนการ DORA (ขั้น 1–2)',
           title: 'กลไก DHCP DORA ขั้นที่ 1–2: Discover → Offer',
+          diagram: 'dhcp-dora',
           lead: 'เมื่อเครื่องลูกข่ายบูตหรือต่อสายแลนโดยยังไม่มี IP (0.0.0.0) จะส่งเสียงประกาศหาเซิร์ฟเวอร์ในวง LAN',
           bullets: [
             '1. DHCPDISCOVER (Client → Broadcast 255.255.255.255): ส่งจาก UDP 68 ไปยัง UDP 67 ถามหา "มี DHCP Server อยู่ในวงนี้ไหม?"',
@@ -1248,6 +1255,7 @@
         sections: [
           {
             heading: '1. บริการแจกจ่าย IP อัตโนมัติ (DHCP Server — UDP Port 67/68)',
+            diagram: 'dhcp-dora',
             body: 'DHCP (Dynamic Host Configuration Protocol) ทำงานผ่าน UDP Port 67 (Server) และ UDP Port 68 (Client) แจกค่า IP, Subnet Mask, Gateway (Option 003) และ DNS (Option 006) ผ่านกระบวนการ DORA 4 ขั้น: (1) DHCPDISCOVER (Client ส่ง Broadcast ถามหาเซิร์ฟเวอร์), (2) DHCPOFFER (Server เสนอ IP ว่างจาก Pool), (3) DHCPREQUEST (Client Broadcast ยืนยันเลือก IP) และ (4) DHCPACK (Server ยืนยัน Lease พร้อมพารามิเตอร์ครบชุด) เมื่อใช้งานครบ 50% ของเวลาเช่า (T1) เครื่องจะขอต่ออายุแบบ Unicast และที่ 87.5% (T2) จะขอต่อแบบ Broadcast หากอยู่คนละ VLAN กับเซิร์ฟเวอร์ ต้องตั้งค่า DHCP Relay Agent (ip helper-address) บน Router',
             table: {
               headers: ['วิธีการจัดสรร IP', 'ความคงที่ของ IP', 'การบริหารจัดการ', 'อุปกรณ์ที่เหมาะสม'],
@@ -1483,6 +1491,7 @@
           num: 5,
           tag: '5.2.2 • สถาปัตยกรรม 3 โซน & DMZ',
           title: 'สถาปัตยกรรม 3 โซนและเขตกันชน DMZ (Demilitarized Zone)',
+          diagram: 'firewall-dmz',
           lead: 'แยกเซิร์ฟเวอร์บริการสาธารณะไว้ในเขตกันชน DMZ เพื่อกันไม่ให้แฮกเกอร์เจาะทะลุเข้าถึงเครื่องพนักงานและฐานข้อมูลใน LAN',
           bullets: [
             '1. Untrusted WAN (Internet): โซนภายนอกที่ไม่น่าเชื่อถือ 100% ห้ามตรงเข้าถึง LAN โดยเด็ดขาด',
@@ -1584,6 +1593,7 @@
           },
           {
             heading: '2. กลไก Firewall (5-Tuple, Stateful Inspection, DMZ) และกฎ Top-Down ACL',
+            diagram: 'firewall-dmz',
             body: 'Firewall ตรวจสอบแพ็กเก็ตจากองค์ประกอบ 5-Tuple (Source IP, Source Port, Destination IP, Destination Port, Protocol) และจดจำสถานะการเชื่อมต่อด้วย Stateful Inspection สำหรับองค์กรที่เปิดบริการเว็บสาธารณะต้องสร้างเขตกันชน DMZ คั่นระหว่าง Untrusted WAN กับ Trusted LAN และห้าม DMZ เชื่อมต่อเข้าสู่ LAN โดยตรง กฎคัดกรอง (Filter Rules/ACL) จะประมวลผลจากบนลงล่าง (Top-to-Bottom) แบบ First-Match และปิดท้ายด้วย Implicit DENY ตามหลัก Least Privilege',
             table: {
               headers: ['ลำดับ', 'Action', 'ต้นทาง → ปลายทาง', 'พอร์ต / โพรโทคอล', 'วัตถุประสงค์'],

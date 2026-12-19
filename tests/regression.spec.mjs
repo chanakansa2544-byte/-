@@ -251,8 +251,21 @@ test.describe('Regression & Adversarial Edge Cases', () => {
     await page.getByTestId('check-worksheet-btn').click();
     await expect(page.getByTestId('quiz-feedback-w09-q1')).toContainText('ถูกต้อง');
 
-    const keys = await page.evaluate(() => Object.keys(window.localStorage));
-    expect(keys.every((k) => k === 'netlab-theme')).toBe(true);
+    const storageCheck = await page.evaluate(() => {
+      const keys = Object.keys(window.localStorage);
+      const rawProgress = window.localStorage.getItem('netlab-progress-v1');
+      let parsed = null;
+      try {
+        parsed = rawProgress ? JSON.parse(rawProgress) : null;
+      } catch {
+        parsed = null;
+      }
+      return { keys, progress: parsed };
+    });
+    expect(storageCheck.keys.every((k) => k === 'netlab-theme' || k === 'netlab-progress-v1')).toBe(true);
+    expect(storageCheck.keys.some((k) => /auth|token|user|login|email|password|pin|student/i.test(k))).toBe(false);
+    expect(storageCheck.progress).toBeTruthy();
+    expect(storageCheck.progress.version).toBe(1);
   });
 
   test('R5. Classroom Security Guard blocks F12/Ctrl+Shift+I/Ctrl+U/contextmenu and auto-reverts DOM score tampering', async ({ page }) => {
@@ -310,5 +323,166 @@ test.describe('Regression & Adversarial Edge Cases', () => {
     expect(await page.evaluate(() => window.NetLab.security.isProtected())).toBe(false);
     await page.keyboard.press('Control+Alt+Shift+D');
     expect(await page.evaluate(() => window.NetLab.security.isProtected())).toBe(true);
+  });
+
+  test('R6. XSS payloads are safely escaped in Topbar Global Search', async ({ page }) => {
+    const payload = '<img src=x onerror=window.__xss=1>';
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${baseUrl}/index.html#/home`, { waitUntil: 'domcontentloaded' });
+    await page.waitForTimeout(120);
+
+    const searchInput = page.getByTestId('global-search-input');
+    await expect(searchInput).toBeVisible();
+    await searchInput.fill(payload);
+
+    const xssFlag = await page.evaluate(() => window.__xss);
+    expect(xssFlag).toBeUndefined();
+
+    const results = page.getByTestId('global-search-results');
+    await expect(results).toBeVisible();
+    await expect(results).toContainText(payload);
+    await expect(results.locator('img')).toHaveCount(0);
+  });
+
+  test('R7. Corrupted or incompatible localStorage["netlab-progress-v1"] recovers cleanly with zero errors', async ({ page }) => {
+    const consoleErrors = [];
+    const pageErrors = [];
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') consoleErrors.push(msg.text());
+    });
+    page.on('pageerror', (err) => {
+      pageErrors.push(err.message || String(err));
+    });
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${baseUrl}/index.html#/home`, { waitUntil: 'domcontentloaded' });
+
+    const badPayloads = [
+      '{bad-json',
+      JSON.stringify({ version: 999, lessons: { w01: { manualOverride: true } }, flashcards: { 'term-01': 'mastered' } }),
+      '[]',
+    ];
+
+    for (const bad of badPayloads) {
+      await page.evaluate((val) => {
+        window.localStorage.setItem('netlab-progress-v1', val);
+      }, bad);
+
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      await page.evaluate(() => { window.location.hash = '#/teacher-guide'; });
+      await page.waitForTimeout(80);
+
+      const recovered = await page.evaluate(() => window.NetLab.progress.getState());
+      expect(recovered).toEqual({ version: 1, lessons: {}, flashcards: {} });
+      await expect(page.getByTestId('course-completion-meter')).toContainText('0 / 17 สัปดาห์ (0%)');
+
+      await page.evaluate(() => { window.location.hash = '#/unit/w01/practice'; });
+      await page.waitForTimeout(80);
+      await expect(page.getByTestId('practice-progress')).toContainText('0 / 5 ขั้นตอน (0%)');
+    }
+
+    expect(consoleErrors).toEqual([]);
+    expect(pageErrors).toEqual([]);
+  });
+
+  test('R8. Projector safety on Locked Teacher Panel and re-lock synchronization with security guard', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${baseUrl}/index.html#/teacher-guide`, { waitUntil: 'domcontentloaded' });
+    await page.waitForTimeout(120);
+
+    const lockedPanel = page.getByTestId('teacher-panel-locked');
+    await expect(lockedPanel).toBeVisible();
+    await expect(page.getByTestId('teacher-panel-unlocked')).toHaveCount(0);
+
+    // Locked DOM must NEVER expose Ctrl+Alt+Shift+D, PIN 21900, or student-clickable reset/override controls
+    const lockedCheck = await lockedPanel.evaluate((el) => ({
+      text: el.textContent || '',
+      html: el.innerHTML || '',
+    }));
+    expect(lockedCheck.text).not.toMatch(/Ctrl\+Alt\+Shift\+D/i);
+    expect(lockedCheck.html).not.toMatch(/Ctrl\+Alt\+Shift\+D/i);
+    expect(lockedCheck.text).not.toContain('21900');
+    expect(lockedCheck.html).not.toContain('21900');
+
+    await expect(page.getByTestId('teacher-mark-all-btn')).toHaveCount(0);
+    await expect(page.getByTestId('teacher-reset-checklists-btn')).toHaveCount(0);
+    await expect(page.getByTestId('teacher-reset-flashcards-btn')).toHaveCount(0);
+    await expect(page.getByTestId('teacher-reset-all-btn')).toHaveCount(0);
+    await expect(page.locator('[data-teacher-override]')).toHaveCount(0);
+
+    // Unlock via Ctrl+Alt+Shift+D, then re-lock via teacher-lock-btn
+    await page.keyboard.press('Control+Alt+Shift+D');
+    await expect(page.getByTestId('teacher-panel-unlocked')).toBeVisible();
+    expect(await page.evaluate(() => window.NetLab.security.isProtected())).toBe(false);
+
+    await page.getByTestId('teacher-lock-btn').click();
+    await expect(page.getByTestId('teacher-panel-locked')).toBeVisible();
+    await expect(page.getByTestId('teacher-panel-unlocked')).toHaveCount(0);
+    expect(await page.evaluate(() => window.NetLab.teacherAuth.isUnlocked())).toBe(false);
+    expect(await page.evaluate(() => window.NetLab.security.isProtected())).toBe(true);
+  });
+
+  test('R9. Repeated navigation across #/glossary <-> #/teacher-guide <-> #/unit/w01/practice does not stack listeners', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${baseUrl}/index.html#/glossary`, { waitUntil: 'domcontentloaded' });
+    await page.waitForTimeout(100);
+
+    for (let i = 0; i < 4; i++) {
+      for (const hash of ['#/teacher-guide', '#/unit/w01/practice', '#/glossary']) {
+        await page.evaluate((h) => { window.location.hash = h; }, hash);
+        await page.waitForTimeout(40);
+      }
+    }
+
+    // 1. Glossary click flips once (not stacked)
+    const card = page.getByTestId('flashcard-card');
+    await expect(card).toHaveAttribute('aria-pressed', 'false');
+    await card.click();
+    await expect(card).toHaveAttribute('aria-pressed', 'true');
+    await expect(card).toHaveClass(/is-flipped/);
+
+    // 2. Teacher Guide handles single netlab:teacher-toggle & single pin-form toggle without duplicate renders
+    await page.evaluate(() => { window.location.hash = '#/teacher-guide'; });
+    await page.waitForTimeout(60);
+
+    await page.evaluate(() => {
+      window.__toggleEvents = 0;
+      window.__tgRenders = 0;
+      window.addEventListener('netlab:teacher-toggle', () => { window.__toggleEvents++; });
+      const main = document.getElementById('app-main');
+      window.__tgObs = new MutationObserver(() => {
+        if (document.getElementById('teacher-guide-root')) window.__tgRenders++;
+      });
+      window.__tgObs.observe(main, { childList: true });
+    });
+
+    await page.keyboard.press('Control+Alt+Shift+D');
+    await page.waitForTimeout(50);
+    const unlockedMetrics = await page.evaluate(() => ({
+      events: window.__toggleEvents,
+      renders: window.__tgRenders,
+      unlocked: window.NetLab.teacherAuth.isUnlocked(),
+    }));
+    expect(unlockedMetrics.unlocked).toBe(true);
+    expect(unlockedMetrics.events).toBe(1);
+    expect(unlockedMetrics.renders).toBe(1);
+
+    await page.getByTestId('teacher-lock-btn').click();
+    await page.waitForTimeout(50);
+    await page.getByTestId('teacher-unlock-btn').click();
+    await expect(page.getByTestId('teacher-pin-form')).toBeVisible();
+
+    await page.evaluate(() => {
+      if (window.__tgObs) window.__tgObs.disconnect();
+    });
+
+    // 3. Practice view single checklist click updates cleanly
+    await page.evaluate(() => { window.location.hash = '#/unit/w01/practice'; });
+    await page.waitForTimeout(60);
+    const firstStep = page.locator('[data-practice-step="w01-s1"]');
+    await firstStep.check();
+    await expect(page.getByTestId('practice-progress')).toContainText('1 / 5 ขั้นตอน');
+    await page.getByTestId('practice-reset-btn').click();
+    await expect(page.getByTestId('practice-progress')).toContainText('0 / 5 ขั้นตอน');
   });
 });

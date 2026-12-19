@@ -104,27 +104,44 @@
     }
   }
 
-  function handleKeydown(evt) {
-    var key = (evt.key || '').toLowerCase();
-    var code = evt.keyCode || evt.which || 0;
-    var ctrlOrMeta = Boolean(evt.ctrlKey || evt.metaKey);
-
-    // Secret Teacher Bypass toggle: Ctrl + Alt + Shift + D
-    if (evt.ctrlKey && evt.altKey && evt.shiftKey && key === 'd') {
-      evt.preventDefault();
-      evt.stopPropagation();
-      teacherBypass = !teacherBypass;
-      var overlay = document.getElementById('nl-devtools-overlay');
-      if (teacherBypass && overlay) {
-        overlay.hidden = true;
-        devToolsOverlayOpen = false;
-      }
+  function setTeacherBypass(enabled, showToastNotice) {
+    var next = Boolean(enabled);
+    if (next === teacherBypass) return teacherBypass;
+    teacherBypass = next;
+    var overlay = document.getElementById('nl-devtools-overlay');
+    if (teacherBypass && overlay) {
+      overlay.hidden = true;
+      devToolsOverlayOpen = false;
+    }
+    try {
+      global.dispatchEvent(new global.CustomEvent('netlab:teacher-toggle', {
+        detail: { unlocked: teacherBypass }
+      }));
+    } catch (e) {
+      /* ignore CustomEvent errors */
+    }
+    if (showToastNotice) {
       showSecurityToast(
         teacherBypass
           ? 'ปลดล็อกโหมดผู้สอนชั่วคราวแล้ว (กด Ctrl+Alt+Shift+D อีกครั้งเพื่อเปิดป้องกัน)'
           : 'เปิดใช้งานระบบป้องกัน F12 ในห้องเรียนอีกครั้งแล้ว',
         false
       );
+    }
+    return teacherBypass;
+  }
+
+  function handleKeydown(evt) {
+    var key = (evt.key || '').toLowerCase();
+    var code = evt.keyCode || evt.which || 0;
+    var ctrlOrMeta = Boolean(evt.ctrlKey || evt.metaKey);
+
+    // Secret Teacher Bypass toggle: Ctrl + Alt + Shift + D (IME-safe via evt.code)
+    var isDKey = (key === 'd') || (evt.code === 'KeyD');
+    if (evt.ctrlKey && evt.altKey && evt.shiftKey && isDKey) {
+      evt.preventDefault();
+      evt.stopPropagation();
+      setTeacherBypass(!teacherBypass, true);
       return;
     }
 
@@ -222,7 +239,8 @@
 
   function freezeStaticData() {
     try {
-      if (NetLab.COURSE_META && typeof Object.freeze === 'function') {
+      if (typeof Object.freeze !== 'function') return;
+      if (NetLab.COURSE_META) {
         Object.freeze(NetLab.COURSE_META);
       }
       if (Array.isArray(NetLab.UNITS)) {
@@ -232,6 +250,29 @@
       if (Array.isArray(NetLab.WEEKS)) {
         NetLab.WEEKS.forEach(function (w) { Object.freeze(w); });
         Object.freeze(NetLab.WEEKS);
+      }
+      if (NetLab.LAB_PRACTICES && typeof NetLab.LAB_PRACTICES === 'object') {
+        Object.keys(NetLab.LAB_PRACTICES).forEach(function (k) {
+          var p = NetLab.LAB_PRACTICES[k];
+          if (p && typeof p === 'object') {
+            if (Array.isArray(p.objectives)) Object.freeze(p.objectives);
+            if (Array.isArray(p.tools)) Object.freeze(p.tools);
+            if (Array.isArray(p.steps)) {
+              p.steps.forEach(function (s) { if (s && typeof s === 'object') Object.freeze(s); });
+              Object.freeze(p.steps);
+            }
+            if (Array.isArray(p.rubrics)) {
+              p.rubrics.forEach(function (r) { if (r && typeof r === 'object') Object.freeze(r); });
+              Object.freeze(p.rubrics);
+            }
+            Object.freeze(p);
+          }
+        });
+        Object.freeze(NetLab.LAB_PRACTICES);
+      }
+      if (Array.isArray(NetLab.GLOSSARY_TERMS)) {
+        NetLab.GLOSSARY_TERMS.forEach(function (t) { if (t && typeof t === 'object') Object.freeze(t); });
+        Object.freeze(NetLab.GLOSSARY_TERMS);
       }
     } catch (e) {
       /* ignore freeze errors */
@@ -257,6 +298,8 @@
 
   NetLab.security = Object.freeze({
     isProtected: function () { return !teacherBypass; },
+    isTeacherBypass: function () { return Boolean(teacherBypass); },
+    setTeacherBypass: function (enabled) { return setTeacherBypass(enabled, false); },
     getTamperCount: function () { return tamperEventsCount; },
     guardScoreElement: guardScoreElement,
     disconnectScoreGuard: disconnectScoreGuard,

@@ -9,7 +9,7 @@ const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
 
 const DEMO_UNITS = ['w01', 'w02', 'w03', 'w04', 'w05', 'w06', 'w07', 'w08', 'w09', 'w10', 'w11', 'w12', 'w13', 'w14', 'w15', 'w16', 'w17'];
-const PILLAR_MODES = ['slides', 'study', 'lab'];
+const PILLAR_MODES = ['slides', 'study', 'lab', 'practice'];
 const STANDALONE_LABS = [
   { file: 'labs/w08-binary-subnet.html', unitId: 'w08' },
   { file: 'labs/w09-ipv6-cli-lab.html', unitId: 'w09' },
@@ -138,16 +138,24 @@ async function assertNoHorizontalOverflow(page, label) {
     const bodyScrollWidth = document.body ? document.body.scrollWidth : 0;
 
     const selectors = [
+      '.topbar',
+      '.topbar-inner',
       '.card',
       '.study-content',
       '.study-section',
       '.worksheet-quiz',
       '.badge',
       '.lab-panel',
+      '.table-scroll',
+      '.nl-diagram-figure',
+      '.flashcard-stage',
+      '.practice-panel',
+      '.teacher-guide-panel',
     ];
     const offendingBoxes = [];
     document.querySelectorAll(selectors.join(', ')).forEach((el) => {
       if (el.closest('[hidden]')) return;
+      if (!el.classList.contains('table-scroll') && el.closest('.table-scroll')) return;
       const cs = window.getComputedStyle(el);
       if (cs.display === 'none' || cs.visibility === 'hidden') return;
       const rect = el.getBoundingClientRect();
@@ -164,7 +172,50 @@ async function assertNoHorizontalOverflow(page, label) {
       }
     });
 
-    return { docScrollWidth, bodyScrollWidth, innerWidth, offendingBoxes };
+    // Topbar items viewport-bounds and pairwise overlap check
+    const topbarItems = [];
+    const topbarCandidates = document.querySelectorAll(
+      '.topbar-inner > .brand-link, .topbar-inner > .topbar-nav, .topbar-inner > .global-search-wrap, .topbar-actions > button'
+    );
+    topbarCandidates.forEach((el) => {
+      if (el.closest('[hidden]')) return;
+      const cs = window.getComputedStyle(el);
+      if (cs.display === 'none' || cs.visibility === 'hidden') return;
+      const rect = el.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      if (rect.right > innerWidth + 1 || rect.left < -1) {
+        offendingBoxes.push({
+          tag: el.tagName.toLowerCase(),
+          className: `topbar-bounds:${el.className}`,
+          left: Math.round(rect.left * 10) / 10,
+          right: Math.round(rect.right * 10) / 10,
+          innerWidth,
+          text: (el.textContent || '').trim().slice(0, 40),
+        });
+      }
+      topbarItems.push({
+        label: el.getAttribute('data-testid') || el.className || el.tagName,
+        left: rect.left,
+        right: rect.right,
+        top: rect.top,
+        bottom: rect.bottom,
+      });
+    });
+
+    const topbarOverlaps = [];
+    for (let i = 0; i < topbarItems.length; i++) {
+      for (let j = i + 1; j < topbarItems.length; j++) {
+        const a = topbarItems[i];
+        const b = topbarItems[j];
+        const xOverlap = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+        const yOverlap = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+        if (xOverlap > 2 && yOverlap > 2) {
+          topbarOverlaps.push({ a: a.label, b: b.label, xOverlap, yOverlap });
+        }
+      }
+    }
+
+    return { docScrollWidth, bodyScrollWidth, innerWidth, offendingBoxes, topbarOverlaps };
   });
 
   expect(
@@ -178,6 +229,10 @@ async function assertNoHorizontalOverflow(page, label) {
   expect(
     metrics.offendingBoxes,
     `${label}: bounding box overflow (> ${metrics.innerWidth + 1}px)`
+  ).toEqual([]);
+  expect(
+    metrics.topbarOverlaps,
+    `${label}: topbar elements bounding-box overlap`
   ).toEqual([]);
 }
 
@@ -207,9 +262,10 @@ test.afterAll(async () => {
 });
 
 test.describe('21900-1005 E-Learning Demo v2.0 Acceptance Suite', () => {
-  test('1. Desktop (1440x900) & Mobile (390x844) layout integrity, zero errors, theme toggle, drawer, and fallback routes', async ({
+  test('1. Desktop (1440x900), Tablet (1024x768) & Mobile (390x844) layout integrity, zero errors, theme toggle, drawer, and fallback routes', async ({
     page,
   }) => {
+    test.setTimeout(90_000);
     const errors = attachGuards(page);
 
     // Desktop 1440x900 pass across all routes
@@ -261,6 +317,14 @@ test.describe('21900-1005 E-Learning Demo v2.0 Acceptance Suite', () => {
       }
     }
 
+    await gotoHash(page, '#/glossary');
+    await expect(page.getByTestId('glossary-view')).toBeVisible();
+    await assertNoHorizontalOverflow(page, 'Desktop #/glossary');
+
+    await gotoHash(page, '#/teacher-guide');
+    await expect(page.getByTestId('teacher-guide-panel')).toBeVisible();
+    await assertNoHorizontalOverflow(page, 'Desktop #/teacher-guide');
+
     // Planned unit & unknown route fallbacks
     await gotoHash(page, '#/unit/w18/lab');
     await expect(page.getByTestId('planned-unit-fallback')).toBeVisible();
@@ -271,6 +335,13 @@ test.describe('21900-1005 E-Learning Demo v2.0 Acceptance Suite', () => {
 
     await gotoHash(page, '#/unknown-route-check');
     await expect(page.getByTestId('planned-unit-fallback')).toBeVisible();
+
+    // Tablet 1024x768 unified compact breakpoint pass
+    await page.setViewportSize({ width: 1024, height: 768 });
+    for (const hash of ['#/home', '#/roadmap', '#/demo-guide', '#/glossary', '#/teacher-guide', '#/unit/w04/slides', '#/unit/w01/practice']) {
+      await gotoHash(page, hash);
+      await assertNoHorizontalOverflow(page, `Tablet 1024x768 ${hash}`);
+    }
 
     // Mobile 390x844 pass + hamburger drawer toggle
     await page.setViewportSize({ width: 390, height: 844 });
@@ -301,6 +372,14 @@ test.describe('21900-1005 E-Learning Demo v2.0 Acceptance Suite', () => {
 
     await gotoHash(page, '#/demo-guide');
     await assertNoHorizontalOverflow(page, 'Mobile #/demo-guide');
+
+    await gotoHash(page, '#/glossary');
+    await expect(page.getByTestId('glossary-view')).toBeVisible();
+    await assertNoHorizontalOverflow(page, 'Mobile #/glossary');
+
+    await gotoHash(page, '#/teacher-guide');
+    await expect(page.getByTestId('teacher-guide-panel')).toBeVisible();
+    await assertNoHorizontalOverflow(page, 'Mobile #/teacher-guide');
 
     for (const unitId of DEMO_UNITS) {
       for (const mode of PILLAR_MODES) {
@@ -831,5 +910,378 @@ test.describe('21900-1005 E-Learning Demo v2.0 Acceptance Suite', () => {
     }
 
     assertCleanGuards(errors, 'Units 5-6 interactive labs');
+  });
+
+  test('13. v2.6.0 Theme & Viewport Matrix: Practice routes (w01-w17), Glossary, Teacher Guide in Light & Dark modes, zero backend/login calls', async ({
+    page,
+  }) => {
+    test.setTimeout(90_000);
+    const errors = attachGuards(page);
+    const suspiciousRequests = [];
+    page.on('request', (req) => {
+      const url = req.url();
+      if (!url.startsWith(baseUrl) && !url.startsWith('data:') && !url.startsWith('https://fonts.')) {
+        suspiciousRequests.push(url);
+      }
+      if (/\/(api|auth|login|oauth|sso|session)\b/i.test(url)) {
+        suspiciousRequests.push(url);
+      }
+    });
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await gotoHash(page, '#/home');
+
+    // Light & Dark passes on #/glossary, #/teacher-guide across 1440x900, 1024x768, 390x844
+    // plus all 17 practice routes in Dark mode on Desktop and Mobile
+    for (const theme of ['light', 'dark']) {
+      await page.evaluate((t) => {
+        document.documentElement.setAttribute('data-theme', t);
+      }, theme);
+
+      for (const vp of [
+        { width: 1440, height: 900, label: 'Desktop' },
+        { width: 1024, height: 768, label: 'Tablet' },
+        { width: 390, height: 844, label: 'Mobile' },
+      ]) {
+        await page.setViewportSize({ width: vp.width, height: vp.height });
+        await gotoHash(page, '#/glossary');
+        await expect(page.getByTestId('glossary-view')).toBeVisible();
+        await assertNoHorizontalOverflow(page, `${vp.label} (${theme}) #/glossary`);
+
+        await gotoHash(page, '#/teacher-guide');
+        await expect(page.getByTestId('teacher-guide-panel')).toBeVisible();
+        await assertNoHorizontalOverflow(page, `${vp.label} (${theme}) #/teacher-guide`);
+      }
+
+      for (const vp of [
+        { width: 1440, height: 900, label: 'Desktop' },
+        { width: 390, height: 844, label: 'Mobile' },
+      ]) {
+        await page.setViewportSize({ width: vp.width, height: vp.height });
+        for (const unitId of DEMO_UNITS) {
+          await gotoHash(page, `#/unit/${unitId}/practice`);
+          await expect(page.getByTestId('practice-panel')).toBeVisible();
+          await assertNoHorizontalOverflow(page, `${vp.label} (${theme}) #/unit/${unitId}/practice`);
+        }
+      }
+    }
+
+    // Confirm w18 remains planned fallback with no exam mode
+    await gotoHash(page, '#/unit/w18/lab');
+    await expect(page.getByTestId('planned-unit-fallback')).toBeVisible();
+    await gotoHash(page, '#/unit/w18/practice');
+    await expect(page.getByTestId('planned-unit-fallback')).toBeVisible();
+
+    expect(suspiciousRequests, 'Zero backend/auth/login calls allowed').toEqual([]);
+    assertCleanGuards(errors, 'v2.6.0 theme & viewport matrix');
+  });
+
+  test('14. R2 Lab Practice & Rubric: checklist persistence, unit/home/roadmap ✓ badges, reset, and rubric tables', async ({
+    page,
+  }) => {
+    const errors = attachGuards(page);
+    await page.setViewportSize({ width: 1440, height: 900 });
+
+    await gotoHash(page, '#/unit/w01/lab');
+    await page.getByTestId('pillar-tab-practice').click();
+    await expect(page).toHaveURL(/#\/unit\/w01\/practice$/);
+    await expect(page.getByTestId('practice-panel')).toBeVisible();
+
+    const checklist = page.getByTestId('practice-checklist');
+    const stepCheckboxes = checklist.locator('input[data-practice-step]');
+    const stepCount = await stepCheckboxes.count();
+    expect(stepCount).toBe(5);
+
+    for (let i = 0; i < stepCount; i++) {
+      await stepCheckboxes.nth(i).check();
+    }
+
+    await expect(page.getByTestId('practice-progress')).toContainText('5 / 5 ขั้นตอน (100%)');
+    await expect(page.locator('#practice-complete-callout')).toBeVisible();
+    await expect(page.getByTestId('unit-progress-badge')).toContainText('✓ เรียนแล้ว');
+
+    // Reload and verify checklist + badge persistence
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForTimeout(120);
+    for (let i = 0; i < stepCount; i++) {
+      await expect(page.locator('input[data-practice-step]').nth(i)).toBeChecked();
+    }
+    await expect(page.getByTestId('unit-progress-badge')).toContainText('✓ เรียนแล้ว');
+
+    // Verify ✓ badge appears on #/home and #/roadmap
+    await gotoHash(page, '#/home');
+    await expect(page.getByTestId('progress-badge-w01')).toBeVisible();
+    await expect(page.getByTestId('progress-badge-w01')).toContainText('✓ เรียนแล้ว');
+
+    await gotoHash(page, '#/roadmap');
+    await expect(page.getByTestId('roadmap-progress-w01')).toBeVisible();
+    await expect(page.getByTestId('roadmap-progress-w01')).toContainText('✓ เรียนแล้ว');
+
+    // Reset checklist and confirm state clears
+    await gotoHash(page, '#/unit/w01/practice');
+    await page.getByTestId('practice-reset-btn').click();
+    await expect(page.getByTestId('practice-progress')).toContainText('0 / 5 ขั้นตอน (0%)');
+    await expect(page.locator('#practice-complete-callout')).toBeHidden();
+    for (let i = 0; i < stepCount; i++) {
+      await expect(page.locator('input[data-practice-step]').nth(i)).not.toBeChecked();
+    }
+
+    // Verify explicit rubric tables and total scores on w05, w08, w14, w17
+    const rubricExpectations = [
+      { unitId: 'w05', score: '10 คะแนน' },
+      { unitId: 'w08', score: '14 คะแนน' },
+      { unitId: 'w14', score: '14 คะแนน' },
+      { unitId: 'w17', score: '10 คะแนน' },
+    ];
+    for (const item of rubricExpectations) {
+      await gotoHash(page, `#/unit/${item.unitId}/practice`);
+      const panel = page.getByTestId('practice-panel');
+      await expect(panel).toContainText(item.score);
+      const rubricRows = page.getByTestId('practice-rubric').locator('tbody tr');
+      expect(await rubricRows.count()).toBeGreaterThanOrEqual(4);
+    }
+
+    assertCleanGuards(errors, 'R2 Lab Practice & Rubric');
+  });
+
+  test('15. R3 SVG Diagrams: all 9 curriculum diagrams render visible <svg> in Light & Dark modes across Study & Slides', async ({
+    page,
+  }) => {
+    test.setTimeout(60_000);
+    const errors = attachGuards(page);
+    await page.setViewportSize({ width: 1440, height: 900 });
+
+    const diagrams = [
+      { id: 'comm-duplex', unitId: 'w01', slideIndex: 4 },
+      { id: 'network-scope', unitId: 'w02', slideIndex: 3 },
+      { id: 'topology-types', unitId: 'w04', slideIndex: 0 },
+      { id: 'osi-7-layers', unitId: 'w04', slideIndex: 1 },
+      { id: 't568ab-pinout', unitId: 'w05', slideIndex: 1 },
+      { id: 'tcpip-encapsulation', unitId: 'w07', slideIndex: 2 },
+      { id: 'subnet-cidr', unitId: 'w08', slideIndex: 8 },
+      { id: 'dhcp-dora', unitId: 'w13', slideIndex: 1 },
+      { id: 'firewall-dmz', unitId: 'w15', slideIndex: 4 },
+    ];
+
+    await gotoHash(page, '#/home');
+
+    for (const theme of ['light', 'dark']) {
+      await page.evaluate((t) => {
+        document.documentElement.setAttribute('data-theme', t);
+      }, theme);
+
+      for (const d of diagrams) {
+        // Study mode check
+        await gotoHash(page, `#/unit/${d.unitId}/study`);
+        const studySvg = page.getByTestId(`diagram-${d.id}`).locator('svg');
+        await expect(studySvg, `${theme} study diagram-${d.id}`).toBeVisible();
+        const studyBox = await studySvg.boundingBox();
+        expect(studyBox && studyBox.width, `${theme} study diagram-${d.id} width`).toBeGreaterThan(50);
+        expect(studyBox && studyBox.height, `${theme} study diagram-${d.id} height`).toBeGreaterThan(30);
+
+        // Slides mode check
+        await gotoHash(page, `#/unit/${d.unitId}/slides`);
+        await page.locator(`[data-slide-index="${d.slideIndex}"]`).click();
+        const slideSvg = page.getByTestId(`diagram-${d.id}`).locator('svg');
+        await expect(slideSvg, `${theme} slide diagram-${d.id}`).toBeVisible();
+        const slideBox = await slideSvg.boundingBox();
+        expect(slideBox && slideBox.width, `${theme} slide diagram-${d.id} width`).toBeGreaterThan(50);
+        expect(slideBox && slideBox.height, `${theme} slide diagram-${d.id} height`).toBeGreaterThan(30);
+      }
+    }
+
+    assertCleanGuards(errors, 'R3 SVG Diagrams');
+  });
+
+  test('16. R3 Glossary & Flashcards: 48 terms, unit/status filters, search, click+Enter flip, persistence, shuffle & reset', async ({
+    page,
+  }) => {
+    const errors = attachGuards(page);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await gotoHash(page, '#/glossary');
+
+    const root = page.getByTestId('glossary-view');
+    await expect(root).toBeVisible();
+    await expect(page.locator('#glossary-filtered-count')).toContainText('พบ 48 จาก 48 คำศัพท์');
+
+    // Table mode shows 48 rows
+    await page.getByTestId('glossary-mode-table').click();
+    await expect(page.getByTestId('glossary-table-panel').locator('tbody tr')).toHaveCount(48);
+    await page.getByTestId('glossary-mode-flashcards').click();
+
+    // Unit filter (Unit 3 -> 8 terms)
+    await page.locator('[data-glossary-unit="3"]').click();
+    await expect(page.locator('#glossary-filtered-count')).toContainText('พบ 8 จาก 48 คำศัพท์');
+    await page.locator('[data-glossary-unit="all"]').click();
+    await expect(page.locator('#glossary-filtered-count')).toContainText('พบ 48 จาก 48 คำศัพท์');
+
+    // Inline search filter
+    const searchInput = page.getByTestId('glossary-search-input');
+    await searchInput.fill('DORA');
+    await expect(page.getByTestId('flashcard-card')).toContainText(/DHCP|DORA/i);
+    await searchInput.fill('');
+
+    // Click and Enter flip card
+    const card = page.getByTestId('flashcard-card');
+    await expect(card).toHaveAttribute('aria-pressed', 'false');
+    await card.click();
+    await expect(card).toHaveClass(/is-flipped/);
+    await expect(card).toHaveAttribute('aria-pressed', 'true');
+    await card.press('Enter');
+    await expect(card).not.toHaveClass(/is-flipped/);
+    await expect(card).toHaveAttribute('aria-pressed', 'false');
+
+    // Mark mastered + review and verify status filters + reload persistence
+    await page.getByTestId('flashcard-mark-mastered').click();
+    await page.getByTestId('flashcard-mark-review').click();
+    await expect(page.locator('#glossary-stats-row')).toContainText('จำได้แล้ว 1');
+    await expect(page.locator('#glossary-stats-row')).toContainText('ทบทวน 1');
+
+    await page.locator('[data-glossary-status="mastered"]').click();
+    await expect(page.locator('#glossary-filtered-count')).toContainText('พบ 1 จาก 48 คำศัพท์');
+    await page.locator('[data-glossary-status="review"]').click();
+    await expect(page.locator('#glossary-filtered-count')).toContainText('พบ 1 จาก 48 คำศัพท์');
+
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForTimeout(100);
+    await expect(page.locator('#glossary-stats-row')).toContainText('จำได้แล้ว 1');
+    await expect(page.locator('#glossary-stats-row')).toContainText('ทบทวน 1');
+
+    // Prev / Next / Shuffle / Reset
+    await page.locator('[data-glossary-status="all"]').click();
+    await expect(page.getByTestId('flashcard-counter')).toContainText('การ์ดที่ 1 จาก 48');
+    await page.getByTestId('flashcard-next').click();
+    await expect(page.getByTestId('flashcard-counter')).toContainText('การ์ดที่ 2 จาก 48');
+    await page.getByTestId('flashcard-prev').click();
+    await expect(page.getByTestId('flashcard-counter')).toContainText('การ์ดที่ 1 จาก 48');
+
+    await page.getByTestId('flashcard-shuffle').click();
+    await expect(page.getByTestId('flashcard-counter')).toContainText('การ์ดที่ 1 จาก 48');
+
+    await page.getByTestId('flashcard-reset').click();
+    await expect(page.locator('#glossary-stats-row')).toContainText('จำได้แล้ว 0');
+    await expect(page.locator('#glossary-stats-row')).toContainText('ทบทวน 0');
+    await expect(page.locator('#glossary-stats-row')).toContainText('ยังไม่ระบุ 48');
+
+    assertCleanGuards(errors, 'R3 Glossary & Flashcards');
+  });
+
+  test('17. R3 Topbar Global Search: Desktop search + click-to-navigate (DORA/T568B) & Mobile 390x844 toggle', async ({
+    page,
+  }) => {
+    const errors = attachGuards(page);
+
+    // Desktop search
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await gotoHash(page, '#/home');
+
+    const input = page.getByTestId('global-search-input');
+    await expect(input).toBeVisible();
+    await input.fill('DORA');
+    const results = page.getByTestId('global-search-results');
+    await expect(results).toBeVisible();
+    await expect(results).toContainText(/w13|DHCP|DORA/i);
+
+    // Click glossary or unit result for DORA
+    const doraGlossaryResult = results.locator('[data-global-search-hash^="#/glossary/"]').first();
+    if ((await doraGlossaryResult.count()) > 0) {
+      await doraGlossaryResult.click();
+      await expect(page).toHaveURL(/#\/glossary\/term-\d+/);
+      await expect(page.getByTestId('glossary-view')).toBeVisible();
+    } else {
+      await results.locator('[data-global-search-hash]').first().click();
+    }
+    await expect(results).toBeHidden();
+
+    // Search T568B and navigate to w05
+    await input.fill('T568B');
+    await expect(results).toBeVisible();
+    const w05Result = results.locator('[data-global-search-hash^="#/unit/w05/"]').first();
+    await expect(w05Result).toBeVisible();
+    await w05Result.click();
+    await expect(page).toHaveURL(/#\/unit\/w05\//);
+
+    // Mobile 390x844 search toggle & overflow check
+    await page.setViewportSize({ width: 390, height: 844 });
+    await gotoHash(page, '#/home');
+    const toggleBtn = page.getByTestId('global-search-toggle');
+    await expect(toggleBtn).toBeVisible();
+    await toggleBtn.click();
+
+    const mobileBar = page.getByTestId('global-search-mobile-bar');
+    await expect(mobileBar).toHaveClass(/is-open/);
+    await expect(input).toBeVisible();
+    await input.fill('Subnet');
+    await expect(results).toBeVisible();
+    await assertNoHorizontalOverflow(page, 'Mobile 390x844 Global Search Open');
+
+    await results.locator('[data-global-search-hash]').first().click();
+    await expect(results).toBeHidden();
+
+    assertCleanGuards(errors, 'R3 Topbar Global Search');
+  });
+
+  test('18. R4 Teacher Guide & Locked Control Panel: default lock, wrong PIN, PIN 21900 unlock, overrides/bulk, lock btn, Ctrl+Alt+Shift+D, reload auto-lock', async ({
+    page,
+  }) => {
+    const errors = attachGuards(page);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await gotoHash(page, '#/teacher-guide');
+
+    await expect(page.getByTestId('teacher-guide-panel')).toBeVisible();
+    await expect(page.getByTestId('local-only-notice')).toBeVisible();
+    await expect(page.getByTestId('teacher-progress-table').locator('tbody tr')).toHaveCount(17);
+
+    // Locked by default
+    await expect(page.getByTestId('teacher-panel-locked')).toBeVisible();
+    await expect(page.getByTestId('teacher-panel-unlocked')).toHaveCount(0);
+
+    // Wrong PIN error
+    await page.getByTestId('teacher-unlock-btn').click();
+    await expect(page.getByTestId('teacher-pin-form')).toBeVisible();
+    await page.getByTestId('teacher-pin-input').fill('99999');
+    await page.getByTestId('teacher-pin-submit').click();
+    await expect(page.getByTestId('teacher-pin-error')).toContainText('รหัสผ่านผู้สอนไม่ถูกต้อง');
+    await expect(page.getByTestId('teacher-panel-locked')).toBeVisible();
+
+    // Correct PIN 21900 unlocks
+    await page.getByTestId('teacher-pin-input').fill('21900');
+    await page.getByTestId('teacher-pin-submit').click();
+    await expect(page.getByTestId('teacher-panel-unlocked')).toBeVisible();
+
+    // Per-week manual override on w02
+    const overrideDisclosure = page.getByTestId('teacher-panel-unlocked').locator('details.objectives-disclosure summary');
+    await overrideDisclosure.click();
+    await page.locator('[data-teacher-override="w02"]').selectOption('true');
+    await expect(page.getByTestId('teacher-progress-row-w02')).toContainText('✓ เรียนแล้ว');
+
+    // Bulk mark all 17 weeks complete
+    await page.getByTestId('teacher-mark-all-btn').click();
+    await expect(page.getByTestId('course-completion-meter')).toContainText('17 / 17 สัปดาห์ (100%)');
+
+    // Lock immediately via button
+    await page.getByTestId('teacher-lock-btn').click();
+    await expect(page.getByTestId('teacher-panel-locked')).toBeVisible();
+    await expect(page.getByTestId('teacher-panel-unlocked')).toHaveCount(0);
+
+    // Unlock via Ctrl+Alt+Shift+D and verify auto-lock on page reload
+    await page.keyboard.press('Control+Alt+Shift+D');
+    await expect(page.getByTestId('teacher-panel-unlocked')).toBeVisible();
+
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForTimeout(100);
+    await expect(page.getByTestId('teacher-panel-locked')).toBeVisible();
+    await expect(page.getByTestId('teacher-panel-unlocked')).toHaveCount(0);
+
+    // Clean up test progress via PIN unlock -> reset all -> lock
+    await page.getByTestId('teacher-unlock-btn').click();
+    await page.getByTestId('teacher-pin-input').fill('21900');
+    await page.getByTestId('teacher-pin-submit').click();
+    await page.getByTestId('teacher-reset-all-btn').click();
+    await expect(page.getByTestId('course-completion-meter')).toContainText('0 / 17 สัปดาห์ (0%)');
+    await page.getByTestId('teacher-lock-btn').click();
+    await expect(page.getByTestId('teacher-panel-locked')).toBeVisible();
+
+    assertCleanGuards(errors, 'R4 Teacher Guide & Control Panel');
   });
 });
