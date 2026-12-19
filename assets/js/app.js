@@ -273,6 +273,11 @@
     document.addEventListener('keydown', function (evt) {
       if (evt.key === 'Escape') {
         if (!resultsEl.hidden || bar.classList.contains('is-open')) {
+          var active = document.activeElement;
+          if (active && (bar.contains(active) || active === toggleBtn)) {
+            var toggleVisible = toggleBtn && toggleBtn.getClientRects().length > 0;
+            (toggleVisible ? toggleBtn : inputEl).focus();
+          }
           closeGlobalSearch(false);
         }
         return;

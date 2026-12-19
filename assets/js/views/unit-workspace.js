@@ -121,7 +121,7 @@
       .join('');
 
     return (
-      '<nav class="unit-switcher" data-testid="unit-switcher" aria-label="สลับบทเรียนด่วน">' +
+      '<nav class="unit-switcher" data-mode="' + esc(activeMode) + '" data-testid="unit-switcher" aria-label="สลับบทเรียนด่วน">' +
       '  <div class="unit-switcher-top">' +
       '    <div class="unit-switcher-select-wrap">' +
       '      <label for="unit-switcher-select" class="unit-switcher-label">เลือกบทเรียน:</label>' +
@@ -312,6 +312,9 @@
     var progressBadge = renderUnitProgressBadgeInner(unit.id);
 
     return (
+      (mode === 'slides' && slideCount > 0
+        ? '<button type="button" class="btn btn-secondary slide-jump-link" aria-controls="slide-stage-panel">ไปยังสไลด์ปัจจุบัน</button>'
+        : '') +
       renderUnitSwitcherHtml(unit.id, mode) +
       '<section class="workspace-header unit-accent-' + esc(unit.id) + '" aria-label="หัวข้อหน่วยการเรียนและแถบสลับเสาการเรียนรู้">' +
       '  <div class="workspace-top-meta">' +
@@ -436,8 +439,13 @@
     bodyEl.innerHTML =
       '<div class="slide-viewer" data-testid="slide-viewer">' +
       '  <div class="slide-layout">' +
-      '    <aside class="slide-sidebar" aria-label="สารบัญสไลด์บทเรียน" id="slide-outline-list"></aside>' +
-      '    <article class="slide-stage" aria-live="polite" id="slide-stage-panel"></article>' +
+      '    <aside class="slide-sidebar" aria-label="สารบัญสไลด์บทเรียน">' +
+      '      <details class="slide-outline-disclosure" open>' +
+      '        <summary class="slide-outline-summary"></summary>' +
+      '        <div class="slide-outline-list" id="slide-outline-list"></div>' +
+      '      </details>' +
+      '    </aside>' +
+      '    <article class="slide-stage" aria-live="polite" tabindex="0" id="slide-stage-panel"></article>' +
       '  </div>' +
       '  <div class="reverse-bridge">' +
       '    <div class="reverse-bridge-copy">' +
@@ -456,10 +464,29 @@
 
     var outlineEl = bodyEl.querySelector('#slide-outline-list');
     var stageEl = bodyEl.querySelector('#slide-stage-panel');
+    var disclosureEl = bodyEl.querySelector('.slide-outline-disclosure');
+    var summaryEl = bodyEl.querySelector('.slide-outline-summary');
+    var mobileOutline = global.matchMedia('(max-width: 640px)');
+    var jumpButton = rootContainer.querySelector('.slide-jump-link');
+
+    function jumpToSlide() {
+      stageEl.focus({ preventScroll: true });
+      stageEl.scrollIntoView({ block: 'start' });
+    }
+
+    if (jumpButton) jumpButton.addEventListener('click', jumpToSlide);
+
+    function syncOutlineLayout() {
+      disclosureEl.open = !mobileOutline.matches;
+    }
+
+    syncOutlineLayout();
+    mobileOutline.addEventListener('change', syncOutlineLayout);
 
     function renderSlide() {
       slideIndexByUnit[unit.id] = idx;
       var s = slides[idx];
+      summaryEl.textContent = 'สารบัญสไลด์ · ' + (idx + 1) + ' / ' + slides.length + ' · ' + s.title;
 
       if (outlineEl) {
         outlineEl.innerHTML = slides
@@ -549,6 +576,16 @@
       }
     }
 
+    function focusSlideControl(control) {
+      var next = stageEl.querySelector('[data-testid="slide-next"]');
+      var prev = stageEl.querySelector('[data-testid="slide-prev"]');
+      var focusEl = control === 'outline'
+        ? outlineEl.querySelector('[data-slide-index="' + idx + '"]')
+        : control === 'prev' ? prev : next;
+      if (focusEl && focusEl.disabled) focusEl = control === 'prev' ? next : prev;
+      if (focusEl && !focusEl.disabled) focusEl.focus();
+    }
+
     function handleClick(evt) {
       var target = evt.target;
       if (!target || !target.closest) return;
@@ -559,6 +596,12 @@
         if (!isNaN(nextIdx) && nextIdx >= 0 && nextIdx < slides.length) {
           idx = nextIdx;
           renderSlide();
+          if (mobileOutline.matches) {
+            disclosureEl.open = false;
+            jumpToSlide();
+          } else {
+            focusSlideControl('outline');
+          }
         }
         return;
       }
@@ -567,6 +610,7 @@
         if (idx > 0) {
           idx -= 1;
           renderSlide();
+          focusSlideControl('prev');
         }
         return;
       }
@@ -575,29 +619,27 @@
         if (idx < slides.length - 1) {
           idx += 1;
           renderSlide();
+          focusSlideControl('next');
         }
       }
     }
 
     function handleKeydown(evt) {
+      if (evt.defaultPrevented || evt.isComposing || evt.altKey || evt.ctrlKey || evt.metaKey || evt.shiftKey) return;
+      if (evt.key !== 'ArrowLeft' && evt.key !== 'ArrowRight') return;
       var active = global.document && global.document.activeElement;
-      if (active) {
-        var tag = active.tagName;
-        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || active.isContentEditable) {
-          return;
-        }
-      }
-      if (evt.key === 'ArrowLeft') {
-        if (idx > 0) {
-          idx -= 1;
-          renderSlide();
-        }
-      } else if (evt.key === 'ArrowRight') {
-        if (idx < slides.length - 1) {
-          idx += 1;
-          renderSlide();
-        }
-      }
+      if (!active || !bodyEl.contains(active) || active.isContentEditable) return;
+      var control = active.matches('.slide-outline-btn') ? 'outline'
+        : active.matches('[data-testid="slide-prev"]') ? 'prev'
+        : active.matches('[data-testid="slide-next"]') ? 'next'
+        : active === stageEl ? 'stage' : null;
+      if (!control) return;
+      var nextIdx = idx + (evt.key === 'ArrowLeft' ? -1 : 1);
+      if (nextIdx < 0 || nextIdx >= slides.length) return;
+      evt.preventDefault();
+      idx = nextIdx;
+      renderSlide();
+      if (control !== 'stage') focusSlideControl(control);
     }
 
     bodyEl.addEventListener('click', handleClick);
@@ -607,6 +649,8 @@
     return function () {
       bodyEl.removeEventListener('click', handleClick);
       global.document.removeEventListener('keydown', handleKeydown);
+      mobileOutline.removeEventListener('change', syncOutlineLayout);
+      if (jumpButton) jumpButton.removeEventListener('click', jumpToSlide);
     };
   }
 

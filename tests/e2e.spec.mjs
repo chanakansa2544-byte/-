@@ -249,6 +249,15 @@ async function gotoHash(page, hash) {
   }
 }
 
+async function selectSlide(page, index) {
+  const disclosure = page.locator('.slide-outline-disclosure');
+  const summary = disclosure.locator('summary');
+  if (await summary.isVisible() && !(await disclosure.evaluate((element) => element.open))) {
+    await summary.click();
+  }
+  await page.locator(`[data-slide-index="${index}"]`).click();
+}
+
 test.beforeAll(async () => {
   const started = await startStaticServer();
   server = started.srv;
@@ -1093,7 +1102,7 @@ test.describe('21900-1005 E-Learning Demo v2.0 Acceptance Suite', () => {
 
         // Slides mode check
         await gotoHash(page, `#/unit/${d.unitId}/slides`);
-        await page.locator(`[data-slide-index="${d.slideIndex}"]`).click();
+        await selectSlide(page, d.slideIndex);
         const slideSvg = page.getByTestId(`diagram-${d.id}`).locator('svg');
         await expect(slideSvg, `${theme} slide diagram-${d.id}`).toBeVisible();
         const slideBox = await slideSvg.boundingBox();
@@ -1286,49 +1295,146 @@ test.describe('21900-1005 E-Learning Demo v2.0 Acceptance Suite', () => {
 
       // w03: slide 1 (keyStats + visualCards), slide 2 (split + SVG), slide 4 (compare), slide 6 (split + steps + cliExample)
       await gotoHash(page, '#/unit/w03/slides');
-      await page.locator('[data-slide-index="0"]').click();
+      await selectSlide(page, 0);
       await expect(page.getByTestId('slide-progress-fill')).toBeVisible();
       await expect(page.getByTestId('slide-key-stats')).toBeVisible();
       await expect(page.getByTestId('slide-visual-cards')).toBeVisible();
       await assertNoHorizontalOverflow(page, `${vp.label} w03 slide 1`);
 
-      await page.locator('[data-slide-index="1"]').click();
+      await selectSlide(page, 1);
       await expect(page.getByTestId('slide-split-layout')).toBeVisible();
       await expect(page.getByTestId('diagram-p2p-vs-client-server')).toBeVisible();
       await assertNoHorizontalOverflow(page, `${vp.label} w03 slide 2`);
 
-      await page.locator('[data-slide-index="3"]').click();
+      await selectSlide(page, 3);
       await expect(page.getByTestId('slide-compare')).toBeVisible();
       await assertNoHorizontalOverflow(page, `${vp.label} w03 slide 4`);
 
-      await page.locator('[data-slide-index="5"]').click();
+      await selectSlide(page, 5);
       await expect(page.getByTestId('slide-steps')).toBeVisible();
       await expect(page.getByTestId('slide-cli-example')).toBeVisible();
       await assertNoHorizontalOverflow(page, `${vp.label} w03 slide 6`);
 
       // w06: slide 2 (network-devices-wifi SVG + steps), slide 6 (cliExample)
       await gotoHash(page, '#/unit/w06/slides');
-      await page.locator('[data-slide-index="1"]').click();
+      await selectSlide(page, 1);
       await expect(page.getByTestId('diagram-network-devices-wifi')).toBeVisible();
       await expect(page.getByTestId('slide-steps')).toBeVisible();
       await assertNoHorizontalOverflow(page, `${vp.label} w06 slide 2`);
 
-      await page.locator('[data-slide-index="5"]').click();
+      await selectSlide(page, 5);
       await expect(page.getByTestId('slide-cli-example')).toBeVisible();
       await assertNoHorizontalOverflow(page, `${vp.label} w06 slide 6`);
 
       // w11: slide 6 (vm-network-modes SVG), slide 7 (keyStats + steps)
       await gotoHash(page, '#/unit/w11/slides');
-      await page.locator('[data-slide-index="5"]').click();
+      await selectSlide(page, 5);
       await expect(page.getByTestId('diagram-vm-network-modes')).toBeVisible();
       await assertNoHorizontalOverflow(page, `${vp.label} w11 slide 6`);
 
-      await page.locator('[data-slide-index="6"]').click();
+      await selectSlide(page, 6);
       await expect(page.getByTestId('slide-key-stats')).toBeVisible();
       await expect(page.getByTestId('slide-steps')).toBeVisible();
       await assertNoHorizontalOverflow(page, `${vp.label} w11 slide 7`);
     }
 
     assertCleanGuards(errors, 'v2.7.0 Visual Slide Engine Pilot');
+  });
+});
+
+test.describe('Slide navigation accessibility', () => {
+  test('preserves focus when changing slides and at the ends', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await gotoHash(page, '#/unit/w03/slides');
+    const next = page.getByTestId('slide-next');
+    const prev = page.getByTestId('slide-prev');
+    const counter = page.getByTestId('slide-counter');
+    await expect(counter).toContainText('1 /');
+    await next.focus();
+    await page.keyboard.press('Enter');
+    await expect(counter).toContainText('2 /');
+    await expect(next).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(prev).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(next).toBeFocused();
+    await page.keyboard.press('ArrowRight');
+    await expect(counter).toContainText('3 /');
+    await expect(next).toBeFocused();
+    const count = await page.locator('[data-slide-index]').count();
+    await selectSlide(page, count - 2);
+    await expect(page.locator(`[data-slide-index="${count - 2}"]`)).toBeFocused();
+    await next.focus();
+    await page.keyboard.press('Enter');
+    await expect(next).toBeDisabled();
+    await expect(prev).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(prev).toBeFocused();
+    await expect(counter).toContainText(`${count - 1} /`);
+  });
+
+  test('uses a collapsible outline and usable touch targets on small screens', async ({ page }) => {
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      await gotoHash(page, '#/unit/w03/slides');
+      const disclosure = page.locator('.slide-outline-disclosure');
+      const summary = disclosure.locator('summary');
+      const jump = page.locator('.slide-jump-link');
+      await expect(jump).toBeVisible();
+      await jump.click();
+      await expect(page.locator('#slide-stage-panel')).toBeFocused();
+      await expect(summary).toBeVisible();
+      await expect(disclosure).not.toHaveAttribute('open', '');
+      await summary.click();
+      await page.locator('[data-slide-index="1"]').click();
+      await expect(disclosure).not.toHaveAttribute('open', '');
+      await expect(page.locator('#slide-stage-panel')).toBeFocused();
+      await expect(page.getByTestId('slide-counter')).toContainText('2 /');
+      await expect(summary).toContainText('2 /');
+      const nextBox = await page.getByTestId('slide-next').boundingBox();
+      const summaryBox = await summary.boundingBox();
+      expect(nextBox.height).toBeGreaterThanOrEqual(48);
+      expect(summaryBox.height).toBeGreaterThanOrEqual(48);
+      for (const control of [
+        page.locator('.unit-switcher-select'),
+        page.getByTestId('pillar-tab-slides'),
+      ]) {
+        const box = await control.boundingBox();
+        expect(box.height).toBeGreaterThanOrEqual(48);
+      }
+      const sizes = await page.evaluate(() => ({
+        viewport: document.documentElement.clientWidth,
+        content: document.documentElement.scrollWidth,
+      }));
+      expect(sizes.content).toBeLessThanOrEqual(sizes.viewport);
+      await page.locator('.unit-switcher-select').selectOption('w06');
+      await expect(page).toHaveURL(/#\/unit\/w06\/slides$/);
+      await expect(page.locator('#slide-stage-panel')).toBeVisible();
+    }
+  });
+
+  test('keeps search keyboard navigation separate from slides', async ({ page }) => {
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      await gotoHash(page, '#/unit/w03/slides');
+      const toggle = page.getByTestId('global-search-toggle');
+      const input = page.locator('#global-search-input');
+      if (await toggle.isVisible()) await toggle.click();
+      await input.fill('Ethernet');
+      const result = page.locator('.global-search-item').first();
+      await expect(result).toBeVisible();
+      await result.focus();
+      await page.keyboard.press('ArrowRight');
+      await expect(page.getByTestId('slide-counter')).toContainText('1 /');
+      await page.keyboard.press('Escape');
+      await expect(result).toBeHidden();
+      await expect((await toggle.isVisible()) ? toggle : input).toBeFocused();
+    }
+  });
+
+  test('shows the updated Ethernet explanation and worksheet question', async ({ page }) => {
+    await gotoHash(page, '#/unit/w01/study');
+    await expect(page.getByText(/^ข้อที่ 3\. เมื่อพอร์ตเชื่อมต่อแบบ 1000BASE-T/)).toBeVisible();
+    await expect(page.getByText(/โดยใช้สายทั้ง 4 คู่รับและส่งข้อมูล/)).toBeVisible();
   });
 });
