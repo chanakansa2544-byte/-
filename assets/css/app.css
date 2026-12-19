@@ -288,13 +288,13 @@ code, pre, .mono {
   color: var(--ink);
 }
 
-[data-theme="dark"] .btn:not(.btn-primary):not(.btn-secondary):not(.btn-ghost) {
+[data-theme="dark"] .btn:not(.btn-primary):not(.btn-secondary):not(.btn-ghost):not(.slide-focus-toggle-btn) {
   background-color: var(--surface-muted);
   border-color: var(--border-strong);
   color: var(--ink);
 }
 
-[data-theme="dark"] .btn:not(.btn-primary):not(.btn-secondary):not(.btn-ghost):hover {
+[data-theme="dark"] .btn:not(.btn-primary):not(.btn-secondary):not(.btn-ghost):not(.slide-focus-toggle-btn):hover {
   background-color: var(--surface-elevated);
 }
 
@@ -4235,6 +4235,226 @@ code, pre, .mono {
 
   .slide-controls .btn {
     min-height: 48px;
+  }
+}
+
+/* ==========================================================================
+   v2.7.2 Slide Focus Mode & Diagram Zoom Lightbox
+   ========================================================================== */
+
+body.has-slide-focus,
+body.has-diagram-lightbox {
+  overflow: hidden;
+}
+
+.slide-stage-meta-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-75);
+  min-width: 0;
+  flex: 1 1 220px;
+}
+
+.slide-focus-toggle-btn {
+  flex-shrink: 0;
+  background-color: var(--surface-muted);
+  border-color: var(--border-strong);
+  color: var(--ink);
+}
+
+.slide-focus-toggle-btn:hover {
+  background-color: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary-ink);
+}
+
+.slide-focus-toggle-btn.is-active {
+  background-color: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+
+.slide-focus-toggle-btn.is-active:hover {
+  background-color: var(--primary-hover);
+  border-color: var(--primary-hover);
+  color: var(--on-primary);
+}
+
+.slide-viewer.is-slide-focus {
+  position: fixed;
+  inset: 0;
+  z-index: 160;
+  background-color: var(--bg);
+  padding: var(--space-300);
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-200);
+}
+
+.slide-viewer.is-slide-focus .slide-layout {
+  width: min(1080px, 100%);
+  grid-template-columns: minmax(0, 1fr);
+  margin: auto 0;
+}
+
+.slide-viewer.is-slide-focus .slide-sidebar,
+.slide-viewer.is-slide-focus .reverse-bridge {
+  display: none;
+}
+
+.slide-viewer.is-slide-focus .slide-stage {
+  width: 100%;
+  min-height: min(76vh, 720px);
+  box-shadow: var(--shadow-lg);
+  border-color: var(--border-strong);
+}
+
+.nl-diagram-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-75);
+}
+
+.nl-diagram-zoom-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background-color: var(--surface);
+  color: var(--primary-ink);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out-expo),
+              border-color var(--dur-fast) var(--ease-out-expo),
+              color var(--dur-fast) var(--ease-out-expo);
+}
+
+.nl-diagram-zoom-btn:hover {
+  background-color: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary-ink);
+}
+
+.nl-diagram-zoom-glyph {
+  font-size: 0.9rem;
+  line-height: 1;
+}
+
+.nl-diagram-canvas[data-diagram-canvas-id] {
+  cursor: zoom-in;
+}
+
+.diagram-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 210;
+  background-color: var(--scrim);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-300);
+  overflow-y: auto;
+}
+
+.diagram-lightbox-card {
+  width: min(1120px, 100%);
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  background-color: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xl);
+  padding: var(--space-300);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-200);
+}
+
+.diagram-lightbox-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-200);
+  flex-wrap: wrap;
+}
+
+.diagram-lightbox-title {
+  font-size: var(--text-lg);
+  line-height: var(--lh-lg);
+  font-weight: 700;
+  color: var(--ink);
+  flex: 1 1 220px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.diagram-lightbox-close {
+  flex-shrink: 0;
+}
+
+.diagram-lightbox-canvas {
+  width: 100%;
+  min-width: 0;
+  padding: var(--space-100);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background-color: var(--surface-muted);
+  overflow: hidden;
+}
+
+.diagram-lightbox-canvas svg {
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+.diagram-lightbox-caption {
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+  text-align: center;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .slide-viewer.is-slide-focus {
+    padding: var(--space-100);
+  }
+
+  .slide-viewer.is-slide-focus .slide-stage {
+    min-height: auto;
+  }
+
+  .slide-focus-toggle-btn {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .nl-diagram-zoom-btn {
+    min-height: 44px;
+    padding: 6px 14px;
+  }
+
+  .diagram-lightbox {
+    padding: var(--space-100);
+  }
+
+  .diagram-lightbox-card {
+    padding: var(--space-200);
+    max-height: calc(100vh - 16px);
   }
 }
 

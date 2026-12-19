@@ -28,11 +28,16 @@
         tag: '3.1 • ภาพรวมบทเรียน',
         title: 'แบบจำลอง TCP/IP, โพรโทคอลสำคัญ และหมายเลขพอร์ตสื่อสาร',
         lead: 'เจาะลึกสถาปัตยกรรมเครือข่ายที่อินเทอร์เน็ตและอุปกรณ์จริงใช้งานทุกวัน ตั้งแต่การห่อหุ้มข้อมูล 4 ชั้นไปจนถึงหมายเลขพอร์ต 0–65535',
-        bullets: [
-          '3.1.1 แบบจำลอง TCP/IP 4 Layers และการเทียบชั้นต่อชั้นกับ OSI 7 Layers',
-          '3.1.2 การห่อหุ้มข้อมูล (Encapsulation & PDU) และการถอดรหัสข้อมูล (De-encapsulation)',
-          '3.2.1 หน้าที่โพรโทคอลสำคัญ: TCP, UDP, IP, ARP, ICMP, DHCP, DNS, HTTP/HTTPS, FTP',
-          '3.2.2 หมายเลขพอร์ตสื่อสาร (Port 0–65535) และพอร์ตบริการยอดนิยมที่ช่างเครือข่ายต้องจำแม่น'
+        keyStats: [
+          { value: '4 Layers', label: 'แบบจำลอง TCP/IP', note: 'มาตรฐานที่อุปกรณ์จริงใช้' },
+          { value: '5 ระดับ PDU', label: 'ลำดับการห่อหุ้มข้อมูล', note: 'Data → Bits' },
+          { value: '0–65535', label: 'หมายเลขพอร์ต 16 บิต', note: 'แยกช่องบริการในเครื่องเดียว' }
+        ],
+        visualCards: [
+          { icon: 'layers', badge: '3.1.1', title: 'TCP/IP 4 Layers vs OSI', desc: 'เทียบความสัมพันธ์ชั้นต่อชั้นระหว่างแบบจำลอง TCP/IP 4 ชั้น กับ OSI 7 ชั้น' },
+          { icon: 'shuffle', badge: '3.1.2', title: 'Encapsulation & PDU', desc: 'ติดตามการเติมและแกะ Header ทีละชั้นตั้งแต่ Data, Segment, Packet, Frame จนถึง Bits' },
+          { icon: 'globe', badge: '3.2.1', title: 'โพรโทคอลหลักบนเครือข่าย', desc: 'แยกหน้าที่ TCP, UDP, IP, ARP, ICMP, DHCP, DNS, HTTP/HTTPS และ FTP' },
+          { icon: 'sliders', badge: '3.2.2', title: 'หมายเลขพอร์ตสื่อสาร', desc: 'จำแนกช่วงพอร์ต IANA และพอร์ตบริการยอดนิยมที่ช่างเครือข่ายต้องจำแม่น' }
         ],
         takeaway: 'อุปกรณ์ทุกเครื่องบนอินเทอร์เน็ตสื่อสารบน TCP/IP 4 ชั้น พร้อมระบุทั้ง IP (เลขที่บ้าน) และ Port (เลขห้องบริการ) เพื่อให้ข้อมูลวิ่งเข้าถูกโปรแกรม'
       },
@@ -41,11 +46,17 @@
         tag: '3.1.1 • TCP/IP 4 Layers vs OSI',
         title: 'เทียบชั้นต่อชั้น: ทำไมอินเทอร์เน็ตจริงจึงใช้ TCP/IP 4 ชั้น?',
         lead: 'TCP/IP Model ยุบรวมกลุ่มชั้นสื่อสารของ OSI 7 ชั้นให้กระชับ คล่องตัว และตรงกับการทำงานจริงของ Windows, Linux, สมาร์ตโฟน และเราเตอร์',
-        bullets: [
-          'ชั้น 4 Application (รวม OSI L7, L6, L5) — ติดต่อผู้ใช้ เข้ารหัส TLS จัดรูปแบบ และดูแลเซสชัน',
-          'ชั้น 3 Transport (ตรงกับ OSI L4) — แบ่งข้อมูลเป็น Segment ระบุหมายเลขพอร์ต และควบคุมความถูกต้อง',
-          'ชั้น 2 Internet (ตรงกับ OSI L3) — กำหนด Logical IP Address และเลือกเส้นทางส่งแพ็กเก็ตข้ามเครือข่าย',
-          'ชั้น 1 Network Access (รวม OSI L2, L1) — จัดการ MAC Address สร้าง Frame เติม FCS และส่งบิตผ่านสาย/คลื่น'
+        keyStats: [
+          { value: 'L5–L7 → 4', label: 'Application (ยุบ 3)', note: 'แอป + เข้ารหัส + เซสชัน' },
+          { value: 'L4 → 3', label: 'Transport (คงเดิม 1)', note: 'TCP / UDP + Port' },
+          { value: 'L3 → 2', label: 'Internet (คงเดิม 1)', note: 'IP + เลือกเส้นทาง' },
+          { value: 'L1–L2 → 1', label: 'Network Access (ยุบ 2)', note: 'MAC + Frame + Bits' }
+        ],
+        visualCards: [
+          { icon: 'globe', badge: 'ชั้น 4', title: 'Application Layer', desc: 'รวม OSI L7, L6, L5 — ติดต่อผู้ใช้ เข้ารหัส TLS จัดรูปแบบ และดูแลเซสชัน' },
+          { icon: 'sliders', badge: 'ชั้น 3', title: 'Transport Layer', desc: 'ตรงกับ OSI L4 — แบ่งข้อมูลเป็น Segment ระบุหมายเลขพอร์ต และคุมความถูกต้อง' },
+          { icon: 'compass', badge: 'ชั้น 2', title: 'Internet Layer', desc: 'ตรงกับ OSI L3 — กำหนด Logical IP Address และเลือกเส้นทางข้ามเครือข่าย' },
+          { icon: 'network', badge: 'ชั้น 1', title: 'Network Access Layer', desc: 'รวม OSI L2, L1 — จัดการ MAC Address สร้าง Frame เติม FCS และส่งบิตผ่านสาย/คลื่น' }
         ],
         table: {
           headers: ['TCP/IP (4 Layers)', 'เทียบเท่า OSI (7 Layers)', 'หน้าที่หลักในระบบเครือข่ายจริง', 'ตัวอย่างโพรโทคอล / อุปกรณ์'],
@@ -62,14 +73,15 @@
         num: 3,
         tag: '3.1.2 • Encapsulation & PDU',
         title: 'ข้อมูล 1 ข้อความถูกห่อหุ้มเป็น PDU กี่ชั้นกว่าจะวิ่งออกสายแลน?',
+        layout: 'split',
         diagram: 'tcpip-encapsulation',
         lead: 'เมื่อสั่งเปิดเว็บไซต์ https://www.lannapoly.ac.th ข้อมูลจะถูกเติมส่วนหัว (Header) กำกับทีละชั้นจากบนลงล่าง',
-        bullets: [
-          'Application → Data: ข้อมูลต้นฉบับจากผู้ใช้ เช่น คำขอหน้าเว็บ (HTTP GET) ที่เข้ารหัส TLS แล้ว',
-          'Transport → Segment / Datagram: เติม TCP/UDP Header ระบุ Source Port (สุ่มฝั่ง Client) + Dest Port (:443)',
-          'Internet → Packet: เติม IP Header ระบุ Source IP + Dest IP เพื่อหาเส้นทางข้าม Router',
-          'Network Access (L2) → Frame: เติม MAC Header (MAC ต้นทาง/ปลายทาง) + Trailer (FCS ตรวจบิตเพี้ยน)',
-          'Network Access (L1) → Bits: แปลงเป็นสัญญาณไฟฟ้า แสง หรือคลื่นวิทยุ (010110...) วิ่งออกสื่อกลาง'
+        steps: [
+          { label: 'L4 Application', title: 'Data (ข้อมูลต้นฉบับ)', desc: 'คำขอหน้าเว็บ (HTTP GET) ที่เข้ารหัส TLS พร้อมส่งออกจากเบราว์เซอร์' },
+          { label: 'L3 Transport', title: 'Segment / Datagram', desc: 'เติม TCP/UDP Header ระบุ Source Port (สุ่มฝั่ง Client) + Dest Port (:443)' },
+          { label: 'L2 Internet', title: 'Packet (แพ็กเก็ต IP)', desc: 'เติม IP Header ระบุ Source IP + Dest IP เพื่อหาเส้นทางข้าม Router' },
+          { label: 'L1 Link (L2)', title: 'Frame (เฟรม MAC + FCS)', desc: 'เติม MAC ต้นทาง/ปลายทาง และ Trailer (FCS) ตรวจบิตเพี้ยน' },
+          { label: 'L1 Physical', title: 'Bits (สัญญาณ 0/1)', desc: 'แปลงเป็นสัญญาณไฟฟ้า แสง หรือคลื่นวิทยุ (010110...) วิ่งออกสื่อกลาง' }
         ],
         table: {
           headers: ['ลำดับชั้น', 'ชื่อ PDU', 'ส่วนหัวที่แนบเพิ่ม (Header / Trailer)', 'ข้อมูลอ้างอิงสำคัญ'],
@@ -88,10 +100,31 @@
         tag: '3.1.2 • Encapsulation vs De-encapsulation',
         title: 'เหมือนส่งพัสดุไปรษณีย์: ฝั่งส่งแพ็กกล่อง — ฝั่งรับแกะทีละชั้น',
         lead: 'กระบวนการส่งและรับข้อมูลทำงานสมมาตรกันระหว่างฝั่งผู้ส่ง (บนลงล่าง) และฝั่งผู้รับ (ล่างขึ้นบน)',
-        bullets: [
-          'ฝั่งส่ง (Encapsulation — บนลงล่าง): สร้าง Data → แบ่ง Segment ติด Port → ห่อ Packet ติด IP → ห่อ Frame ติด MAC/FCS → ส่ง Bits',
-          'ฝั่งรับ (De-encapsulation — ล่างขึ้นบน): รับ Bits ประกอบเป็น Frame → ตรวจ MAC & FCS แล้วแกะออก → ตรวจ IP ปลายทาง → ดู Port ส่งต่อให้แอปที่ถูกต้อง',
-          'ตัวอย่างจริง: พอร์ตปลายทาง :443 ทำให้เซิร์ฟเวอร์รู้ทันทีว่าต้องส่งข้อมูลเข้า Web Server (HTTPS) ไม่ปะปนกับบริการอื่น'
+        compare: {
+          left: {
+            title: 'ฝั่งส่ง — Encapsulation',
+            badge: 'บนลงล่าง (L4 → L1)',
+            items: [
+              'สร้าง Data จากแอปพลิเคชันแล้วแบ่งเป็น Segment ติดหมายเลข Port',
+              'ห่อเป็น Packet ติด Source/Dest IP เพื่อเดินทางข้ามเราเตอร์',
+              'ห่อเป็น Frame ติด MAC + FCS แล้วส่งออกสื่อกลางเป็น Bits'
+            ]
+          },
+          right: {
+            title: 'ฝั่งรับ — De-encapsulation',
+            badge: 'ล่างขึ้นบน (L1 → L4)',
+            items: [
+              'รับ Bits ประกอบกลับเป็น Frame ตรวจ MAC ปลายทาง & FCS แล้วแกะออก',
+              'ตรวจ Dest IP ใน Packet ว่าตรงเครื่องตน แล้วแกะส่งต่อชั้น Transport',
+              'อ่าน Dest Port (เช่น :443) เพื่อส่ง Data เข้าโปรแกรม Web Server ถูกตัว'
+            ]
+          }
+        },
+        steps: [
+          { label: 'ผู้ส่ง (Client)', title: 'ห่อ Header 4 ชั้น', desc: 'เบราว์เซอร์แนบ Port 443, IP ปลายทาง และ MAC ของ Gateway' },
+          { label: 'สื่อกลาง / เราเตอร์', title: 'ส่งต่อข้ามเครือข่าย', desc: 'Switch ดู MAC ส่วน Router แกะ Frame ดู IP แล้วเปลี่ยน MAC ใหม่ทุก Hop' },
+          { label: 'ผู้รับ (Server)', title: 'แกะ Header ทีละชั้น', desc: 'NIC ตรวจ MAC & FCS → OS ตรวจ IP → ชั้น Transport ตรวจพอร์ต :443' },
+          { label: 'แอปปลายทาง', title: 'ส่งมอบ Data ถูกบริการ', desc: 'Web Server (HTTPS) รับคำขอและส่งหน้าเว็บกลับโดยไม่ปะปนกับบริการอื่น' }
         ],
         takeaway: 'Encapsulation = เติม Header จากชั้น 4 ลงชั้น 1 ส่วน De-encapsulation = ตรวจสอบและแกะ Header จากชั้น 1 ขึ้นชั้น 4'
       },
@@ -100,12 +133,30 @@
         tag: '3.2.1 • TCP vs UDP และโพรโทคอลโครงสร้าง',
         title: 'TCP vs UDP และ 3 โพรโทคอลพื้นฐาน (IP • ARP • ICMP)',
         lead: 'งานแต่ละประเภทต้องการสมดุลระหว่าง "ความถูกต้องครบถ้วน 100%" กับ "ความเร็วหน่วงต่ำ" แตกต่างกัน',
-        bullets: [
-          'TCP (Connection-oriented): จับมือ 3 ขั้นตอน (3-Way Handshake: SYN → SYN-ACK → ACK) ตรวจครบและส่งซ้ำเมื่อตกหล่น เหมาะกับเว็บ (HTTP/HTTPS), อีเมล, โอนไฟล์ (FTP)',
-          'UDP (Connectionless): ส่งทันทีไม่รอตอบรับและไม่ส่งซ้ำ ความหน่วงต่ำมาก เหมาะกับสตรีมสด วิดีโอคอล เกมออนไลน์ DNS และ DHCP',
-          'IP (Internet Layer): กำหนดที่อยู่เชิงตรรกะและหาเส้นทางส่ง Packet ข้าม Router',
-          'ARP (Address Resolution Protocol): แปลง IP Address เป็น MAC Address ภายในวง LAN เดียวกัน (ดูตารางด้วย arp -a)',
-          'ICMP (Internet Control Message Protocol): ส่งข้อความทดสอบการเข้าถึงและรายงาน error ผ่านคำสั่ง ping และ tracert'
+        compare: {
+          left: {
+            title: 'TCP (Connection-oriented)',
+            badge: 'ครบถ้วน 100%',
+            items: [
+              'จับมือ 3 ขั้นตอน (3-Way Handshake: SYN → SYN-ACK → ACK)',
+              'ตรวจสอบความครบถ้วน เรียงลำดับ และส่งซ้ำเมื่อแพ็กเก็ตตกหล่น',
+              'เหมาะกับเว็บ (HTTP/HTTPS), อีเมล (SMTP), โอนไฟล์ (FTP), SSH'
+            ]
+          },
+          right: {
+            title: 'UDP (Connectionless)',
+            badge: 'เร็ว หน่วงต่ำ',
+            items: [
+              'ส่งข้อมูลทันทีไม่ต้องจับมือ ไม่รอตอบรับ และไม่ส่งซ้ำ',
+              'ส่วนหัวขนาดเล็ก น้ำหนักเบา ค่าความหน่วง (Latency) ต่ำมาก',
+              'เหมาะกับสตรีมสด วิดีโอคอล เกมออนไลน์ รวมถึง DNS และ DHCP'
+            ]
+          }
+        },
+        visualCards: [
+          { icon: 'compass', badge: 'L2 Internet', title: 'IP (IPv4 / IPv6)', desc: 'กำหนดที่อยู่เชิงตรรกะ (Logical IP) และหาเส้นทางส่ง Packet ข้าม Router' },
+          { icon: 'shuffle', badge: 'LAN Mapping', title: 'ARP (Address Resolution)', desc: 'แปลง IP Address เป็น MAC Address ในวง LAN เดียวกัน (เช็กด้วย arp -a)' },
+          { icon: 'terminal', badge: 'Diagnostic', title: 'ICMP (Control Message)', desc: 'ส่งสัญญาณทดสอบการเข้าถึงและรายงาน Error ผ่านคำสั่ง ping และ tracert' }
         ],
         table: {
           headers: ['โพรโทคอล', 'ระดับชั้น', 'ลักษณะการทำงานเด่น', 'ตัวอย่างการใช้งานจริง'],
@@ -123,26 +174,56 @@
         num: 6,
         tag: '3.2.1 • โพรโทคอลระดับ Application',
         title: 'เบื้องหลังการเปิดเว็บ 1 ครั้ง: DHCP • DNS • HTTP/HTTPS • FTP',
+        layout: 'split',
         lead: 'ก่อนหน้าเว็บจะปรากฏบนเบราว์เซอร์ โพรโทคอลระดับ Application หลายตัวทำงานประสานกันโดยอัตโนมัติ',
-        bullets: [
-          'DHCP (Dynamic Host Configuration Protocol): แจก IP, Subnet Mask, Default Gateway และ DNS อัตโนมัติ (กระบวนการ DORA) ทันทีที่ต่อสายแลนหรือ Wi-Fi',
-          'DNS (Domain Name System): เปรียบเสมือนสมุดโทรศัพท์อินเทอร์เน็ต แปลงชื่อโดเมน (เช่น google.com) เป็นหมายเลข IP',
-          'HTTP / HTTPS: รับ-ส่งหน้าเว็บและข้อมูล API โดย HTTPS เพิ่มการเข้ารหัส TLS/SSL ป้องกันการดักขโมยรหัสผ่านกลางทาง',
-          'FTP (File Transfer Protocol): อัปโหลดและดาวน์โหลดไฟล์ขนาดใหญ่ แยกช่องคำสั่ง (Port 21) และช่องรับ-ส่งข้อมูล (Port 20)'
+        steps: [
+          { label: 'UDP 67/68', title: 'DHCP ขอรับค่า IP อัตโนมัติ', desc: 'แจก IP, Subnet Mask, Default Gateway และ DNS ทันทีที่ต่อสายแลน/Wi-Fi (กระบวนการ DORA)' },
+          { label: 'UDP/TCP 53', title: 'DNS แปลงชื่อโดเมนเป็น IP', desc: 'ทำหน้าที่เหมือนสมุดโทรศัพท์อินเทอร์เน็ต แปลง google.com เป็นหมายเลข IP ปลายทาง' },
+          { label: 'TCP 80/443', title: 'HTTP / HTTPS รับ-ส่งหน้าเว็บ', desc: 'เชื่อมต่อข้อมูลเว็บและ API โดย HTTPS (:443) เข้ารหัส TLS/SSL ป้องกันดักขโมยรหัสผ่าน' },
+          { label: 'TCP 20/21', title: 'FTP โอนถ่ายไฟล์ขนาดใหญ่', desc: 'อัปโหลด/ดาวน์โหลดไฟล์ โดยแยกช่องควบคุมคำสั่ง (Port 21) และช่องโอนข้อมูล (Port 20)' }
         ],
+        cliExample: {
+          title: 'Command Prompt — ตรวจ DHCP & DNS จริง',
+          lines: [
+            { kind: 'cmd', text: 'C:\\> ipconfig /all | findstr "DHCP IPv4 DNS"' },
+            { kind: 'ok', text: '   DHCP Enabled . . . . . : Yes' },
+            { kind: 'ok', text: '   IPv4 Address . . . . . : 192.168.10.25' },
+            { kind: 'normal', text: '   DNS Servers  . . . . . : 8.8.8.8' },
+            { kind: 'cmd', text: 'C:\\> nslookup www.lannapoly.ac.th' },
+            { kind: 'ok', text: '   Name:    www.lannapoly.ac.th' },
+            { kind: 'ok', text: '   Address: 202.29.52.10  -> พร้อมเชื่อม HTTPS :443' }
+          ]
+        },
         takeaway: 'ลำดับจริงเมื่อต่อเน็ตเปิดเว็บ: DHCP ขอเลข IP → DNS แปลชื่อเว็บเป็น IP → TCP จับมือ 3 ขั้น → HTTPS รับหน้าเว็บแบบเข้ารหัส'
       },
       {
         num: 7,
         tag: '3.2.2 • หมายเลขพอร์ตสื่อสาร 0–65535',
         title: 'IP Address คือเลขที่บ้าน — Port Number คือเลขห้องบริการ',
+        layout: 'split',
         lead: 'หมายเลขพอร์ตขนาด 16 บิต (0–65535) ช่วยให้คอมพิวเตอร์ 1 เครื่องเปิดเว็บ แชต และโอนไฟล์พร้อมกันได้โดยข้อมูลไม่ปะปนกัน',
-        bullets: [
-          '0 – 1023 (Well-Known Ports): พอร์ตมาตรฐานสากลจองให้บริการหลัก เช่น FTP (20/21), SSH (22), Telnet (23), SMTP (25), DNS (53), DHCP (67/68), HTTP (80), HTTPS (443)',
-          '1024 – 49151 (Registered Ports): พอร์ตลงทะเบียนสำหรับแอปพลิเคชันและฐานข้อมูล เช่น SQL Server (1433), MySQL (3306), RDP (3389)',
-          '49152 – 65535 (Dynamic / Private Ports): พอร์ตชั่วคราวที่ OS สุ่มเปิดฝั่ง Client ทุกครั้งที่เปิดแท็บเบราว์เซอร์เชื่อมต่อเซิร์ฟเวอร์',
-          'คำสั่งตรวจสอบจริงบน Windows: netstat -an แสดงสถานะ LISTENING (เปิดพอร์ตรอรับ) และ ESTABLISHED (กำลังเชื่อมต่ออยู่)'
+        keyStats: [
+          { value: '0 – 1023', label: 'Well-Known Ports', note: 'บริการมาตรฐานสากล' },
+          { value: '1024 – 49151', label: 'Registered Ports', note: 'แอปพลิเคชัน / ฐานข้อมูล' },
+          { value: '49152 – 65535', label: 'Dynamic / Private', note: 'พอร์ตสุ่มชั่วคราวฝั่ง Client' }
         ],
+        bullets: [
+          'Well-Known (0–1023): จองให้บริการหลัก เช่น FTP (20/21), SSH (22), Telnet (23), SMTP (25), DNS (53), DHCP (67/68), HTTP (80), HTTPS (443)',
+          'Registered (1024–49151): ลงทะเบียนให้แอปและฐานข้อมูล เช่น SQL Server (1433), MySQL (3306), RDP (3389)',
+          'Dynamic (49152–65535): OS สุ่มเปิดชั่วคราวฝั่ง Client ทุกครั้งที่เปิดแท็บเบราว์เซอร์เชื่อมต่อเซิร์ฟเวอร์',
+          'คำสั่งตรวจสอบจริงบน Windows: netstat -an แสดงสถานะ LISTENING (รอรับบริการ) และ ESTABLISHED (กำลังเชื่อมต่ออยู่)'
+        ],
+        cliExample: {
+          title: 'Command Prompt — ตรวจพอร์ตเปิดใช้งานจริง',
+          lines: [
+            { kind: 'cmd', text: 'C:\\> netstat -an' },
+            { kind: 'normal', text: 'Proto  Local Address        Foreign Address       State' },
+            { kind: 'ok', text: 'TCP    0.0.0.0:80           0.0.0.0:0             LISTENING' },
+            { kind: 'ok', text: 'TCP    0.0.0.0:3389         0.0.0.0:0             LISTENING' },
+            { kind: 'ok', text: 'TCP    192.168.10.25:51420  142.250.190.46:443    ESTABLISHED' },
+            { kind: 'warn', text: '# Client สุ่มพอร์ต :51420 -> เข้า HTTPS :443 ปลายทาง' }
+          ]
+        },
         table: {
           headers: ['บริการ / โพรโทคอล', 'Transport', 'Port มาตรฐาน', 'หน้าที่การใช้งานจริง'],
           rows: [
@@ -294,25 +375,57 @@
         num: 1,
         tag: '3.2.7 • สถานการณ์หน้างาน',
         title: 'เครื่อง #26 ออกเน็ตไม่ได้ ทั้งที่เครื่อง #16 ข้าง ๆ ใช้งานปกติ!',
+        layout: 'split',
         lead: 'ก่อนรีสตาร์ตเครื่องหรือเดินถอดสายมั่ว ช่างเครือข่ายมืออาชีพต้องวินิจฉัยด้วยหลักฐานจริงอย่างเป็นระบบ',
-        bullets: [
-          'สังเกตอาการหน้างาน: เครื่อง #26 ขึ้นไอคอนลูกโลก เมื่อรัน ipconfig /all พบ IP 169.254.44.19 (APIPA)',
-          'ความหมายของ 169.254.x.x: เสียบสายแล้วแต่ติดต่อขอรับ IP จาก DHCP Server ไม่สำเร็จ',
-          'เครื่อง #16 ต่อ Switch ตัวเดียวกันแต่ออกเน็ตได้ แปลว่าอินเทอร์เน็ตหลักและเราเตอร์กลางไม่ได้ล่มทั้งหมด',
-          'หลักช่างมืออาชีพ: แยกขอบเขตปัญหาทีละชั้น OSI และยืนยันด้วยคำสั่ง CLI ไม่เดาสุ่ม'
+        keyStats: [
+          { value: '169.254.x.x', label: 'IP แบบ APIPA', note: 'ขอ IP จาก DHCP ไม่สำเร็จ' },
+          { value: 'PC #16 ปกติ', label: 'ตัดขอบเขตปัญหา', note: 'WAN/Router กลางไม่ได้ล่ม' },
+          { value: 'OSI + CLI', label: 'หลักช่างมืออาชีพ', note: 'ยืนยันด้วยหลักฐานไม่เดาสุ่ม' }
         ],
+        visualCards: [
+          { icon: 'alert', badge: 'เครื่อง #26', title: 'ขึ้นไอคอนลูกโลก + APIPA', desc: 'เสียบสายแลนแล้วแต่ติดต่อขอ IP จาก DHCP ไม่ได้ จึงได้เลขชั่วคราว 169.254.44.19' },
+          { icon: 'check-circle', badge: 'เครื่อง #16', title: 'ต่อ Switch เดียวกันแต่ออกเน็ตได้', desc: 'ชี้ว่าสายหลัก WAN และเราเตอร์กลางทำงานปกติ ปัญหาจำกัดอยู่เฉพาะจุดเชื่อมต่อของ #26' },
+          { icon: 'search', badge: 'แนวทาง', title: 'แยกขอบเขตทีละชั้น OSI', desc: 'เช็กสาย/พอร์ต Switch/VLAN และบริการ DHCP แล้วยืนยันผลด้วยคำสั่ง CLI' }
+        ],
+        cliExample: {
+          title: 'Command Prompt — ผลตรวจบนเครื่อง #26',
+          lines: [
+            { kind: 'cmd', text: 'C:\\> ipconfig /all' },
+            { kind: 'normal', text: 'Ethernet adapter Ethernet0:' },
+            { kind: 'normal', text: '   DHCP Enabled . . . . . . : Yes' },
+            { kind: 'warn', text: '   Autoconfiguration IPv4 . : 169.254.44.19 (APIPA)' },
+            { kind: 'warn', text: '   Default Gateway  . . . . : (ว่างเปล่า)' },
+            { kind: 'cmd', text: 'C:\\> ipconfig /release && ipconfig /renew' }
+          ]
+        },
         takeaway: 'เลข 169.254.x.x (APIPA) คือสัญญาณเตือนชัดเจนว่าเครื่องขอ IP จาก DHCP ไม่สำเร็จ ต้องตรวจสาย/พอร์ต Switch/VLAN และบริการ DHCP'
       },
       {
         num: 2,
         tag: '3.2.7 • แนวคิดการตรวจซ่อม',
         title: 'ตรวจซ่อมเป็นระบบ: Bottom-Up (L1→L7) และ Divide & Conquer',
+        diagram: 'subnet-troubleshoot-flow',
         lead: 'เลือกกลยุทธ์ไล่ตรวจจากพื้นฐานกายภาพขึ้นบน หรือตัดครึ่งจากชั้น L3 เพื่อลดเวลาหาจุดเสียให้เหลือไม่กี่นาที',
-        bullets: [
-          'Bottom-Up (L1 → L7): เริ่มตรวจ L1 สาย UTP & ไฟ Link LED → L2 Switch/MAC/VLAN → L3 IP/Mask/Gateway → L4–L7 Port/Firewall/DNS',
-          'Divide & Conquer (แบ่งครึ่งจาก L3): สั่ง ping Gateway และ ping 8.8.8.8 ทันที เพื่อตัดครึ่งว่าปัญหาเกิดใน LAN หรือฝั่ง WAN/DNS',
-          'หาก ping Gateway ผ่าน แสดงว่า L1–L3 ภายในวง LAN ปกติ ให้ขยับไปเช็กฝั่ง WAN (tracert) หรือ DNS (nslookup) ทันที'
-        ],
+        compare: {
+          left: {
+            title: 'Bottom-Up (L1 → L7)',
+            badge: 'ไล่จากกายภาพขึ้นบน',
+            items: [
+              'เริ่มตรวจ L1 สาย UTP, หัว RJ-45 และไฟ Link LED',
+              'ขยับตรวจ L2 Switch/MAC/VLAN/ARP แล้วต่อ L3 IP/Mask/GW',
+              'ปิดท้าย L4–L7 ตรวจพอร์ต Firewall, DNS และแอปปลายทาง'
+            ]
+          },
+          right: {
+            title: 'Divide & Conquer (เริ่มที่ L3)',
+            badge: 'ตัดครึ่งปัญหาเร็ว',
+            items: [
+              'สั่ง ping Gateway และ ping 8.8.8.8 ทันทีเพื่อแยกฝั่ง LAN กับ WAN',
+              'หาก ping Gateway ผ่าน แปลว่า L1–L3 ในวง LAN สมบูรณ์',
+              'ข้ามไปตรวจฝั่ง WAN ด้วย tracert หรือเช็ก DNS ด้วย nslookup ได้เลย'
+            ]
+          }
+        },
         table: {
           headers: ['ระดับชั้น OSI', 'สิ่งที่ต้องตรวจสอบ', 'อุปกรณ์ / โพรโทคอลที่เกี่ยวข้อง'],
           rows: [
@@ -330,11 +443,15 @@
         tag: '3.2.7 • สูตรคำนวณ Subnetting',
         title: 'ทำไมต้องแบ่ง Subnet? และ 3 สูตรคำนวณ /25–/28 ที่ใช้จริง',
         lead: 'แบ่งเครือข่ายหลัก /24 หนึ่งวงออกเป็นหลายแผนกย่อย เพื่อลดทราฟฟิก Broadcast และแยกสิทธิ์ความปลอดภัยระหว่างแผนก',
-        bullets: [
-          'สูตรที่ 1 — จำนวนวงย่อย = 2^n (n = จำนวนบิตที่ยืมจาก /24 เช่น /26 ยืม n = 2 ได้ 2² = 4 วงย่อย)',
-          'สูตรที่ 2 — เครื่องใช้งานจริงต่อวง = (2^h) - 2 (h = 32 - CIDR; หักเลข Network ID และ Broadcast ID)',
-          'สูตรที่ 3 — ระยะก้าวบล็อก (Block Size) = 256 - Mask ชุดที่ 4 (เช่น Mask .192 → 256 - 192 = ก้าวทีละ 64)',
-          '3 กับดักซับเน็ตที่พบบ่อย: ห้ามตั้งเลข Network/Broadcast ให้ PC, ห้ามตั้ง Mask ต่างกัน (/24 vs /25), และกันช่วง Static ออกจาก DHCP เพื่อเลี่ยง IP Conflict'
+        keyStats: [
+          { value: '2^n', label: 'สูตร 1: จำนวนวงย่อย', note: 'n = บิตที่ยืมจาก /24 (เช่น /26 → 2² = 4 วง)' },
+          { value: '2^h - 2', label: 'สูตร 2: โฮสต์ใช้งานจริง', note: 'h = 32 - CIDR (หัก Network & Broadcast)' },
+          { value: '256 - Mask₄', label: 'สูตร 3: Block Size', note: 'ระยะก้าว (เช่น 256 - 192 = ก้าวทีละ 64)' }
+        ],
+        visualCards: [
+          { icon: 'alert', badge: 'กับดักที่ 1', title: 'ห้ามตั้ง Network / Broadcast ให้ PC', desc: 'เลขแรก (.0, .64) และเลขท้าย (.63, .127) ของบล็อกเป็นเลขสงวน ไม่สามารถกำหนดให้โฮสต์ได้' },
+          { icon: 'sliders', badge: 'กับดักที่ 2', title: 'ห้ามตั้ง Subnet Mask ไม่ตรงกัน', desc: 'หากตั้ง /24 ชนกับ /25 ฝั่งหนึ่งส่ง ARP ตรง แต่อีกฝั่งส่งออก Gateway ทำให้สื่อสารล้มเหลว' },
+          { icon: 'shield', badge: 'กับดักที่ 3', title: 'กันช่วง Static ออกจาก DHCP', desc: 'กำหนด DHCP Exclusion สำหรับเครื่องพิมพ์และ Server เสมอ เพื่อป้องกันอาการ IP Conflict' }
         ],
         takeaway: 'จำ 3 สูตรนี้ให้แม่น: วงย่อย = 2^n | โฮสต์ใช้จริง = 2^h - 2 | ก้าวทีละ Block Size = 256 - Mask_4'
       },
@@ -343,11 +460,17 @@
         tag: '3.2.7 • กรณีศึกษา 4 แผนก (/26)',
         title: 'จัดสรร 192.168.50.0/24 เป็น 4 แผนกด้วย /26 (Block Size = 64)',
         lead: 'องค์กรมี 4 แผนก แผนกละไม่เกิน 60 เครื่อง จึงยืม 2 บิต (n=2, h=6) ได้ Subnet Mask 255.255.255.192 รองรับวงละ 62 เครื่อง',
-        bullets: [
-          'วงที่ 1 ฝ่ายบริหาร: Network .0 | ใช้งานจริง .1 – .62 | Gateway .1 | Broadcast .63',
-          'วงที่ 2 ฝ่ายบัญชี: Network .64 | ใช้งานจริง .65 – .126 | Gateway .65 | Broadcast .127',
-          'วงที่ 3 ห้องปฏิบัติการ/ฝ่ายขาย: Network .128 | ใช้งานจริง .129 – .190 | Gateway .129 | Broadcast .191',
-          'วงที่ 4 Server/Wi-Fi: Network .192 | ใช้งานจริง .193 – .254 | Gateway .193 | Broadcast .255'
+        keyStats: [
+          { value: '/26 (.192)', label: 'ยืม 2 บิต (n=2, h=6)', note: 'Subnet Mask 255.255.255.192' },
+          { value: '4 วงย่อย', label: 'แยกอิสระ 4 แผนก', note: 'ลด Broadcast ข้ามแผนก' },
+          { value: '64', label: 'Block Size', note: 'ก้าวที่ .0, .64, .128, .192' },
+          { value: '62 เครื่อง', label: 'Usable Host / วง', note: 'รองรับแผนกละ ≤ 60 เครื่อง' }
+        ],
+        steps: [
+          { label: 'วงที่ 1 (.0–.63)', title: 'ฝ่ายบริหาร', desc: 'Network .0 | ใช้งาน .1–.62 | GW .1 | Broadcast .63' },
+          { label: 'วงที่ 2 (.64–.127)', title: 'ฝ่ายบัญชี', desc: 'Network .64 | ใช้งาน .65–.126 | GW .65 | Broadcast .127' },
+          { label: 'วงที่ 3 (.128–.191)', title: 'ห้องแล็บ / ฝ่ายขาย', desc: 'Network .128 | ใช้งาน .129–.190 | GW .129 | Broadcast .191' },
+          { label: 'วงที่ 4 (.192–.255)', title: 'Server / Wi-Fi', desc: 'Network .192 | ใช้งาน .193–.254 | GW .193 | Broadcast .255' }
         ],
         table: {
           headers: ['วงที่ / แผนก', 'Network ID', 'ช่วง IP ใช้งานจริง (62 เครื่อง)', 'Gateway แนะนำ', 'Broadcast ID'],
@@ -365,11 +488,11 @@
         tag: '3.2.7 • ตารางอ้างอิง CIDR /25–/28',
         title: 'เลือกค่า CIDR /25 ถึง /28 ให้พอดีจำนวนเครื่องในแต่ละแผนก',
         lead: 'ทุกครั้งที่ขยับ CIDR เพิ่มขึ้น +1 บิต จำนวนวงย่อยจะเพิ่มขึ้น 2 เท่า แต่จำนวนเครื่องต่อวงจะลดลงครึ่งหนึ่ง',
-        bullets: [
-          '/25 (Mask .128): ยืม 1 บิต → 2 วง | Block Size 128 | ใช้งานจริง 126 เครื่อง/วง (แบ่ง 2 อาคารใหญ่)',
-          '/26 (Mask .192): ยืม 2 บิต → 4 วง | Block Size 64 | ใช้งานจริง 62 เครื่อง/วง (แบ่ง 4 แผนก)',
-          '/27 (Mask .224): ยืม 3 บิต → 8 วง | Block Size 32 | ใช้งานจริง 30 เครื่อง/วง (ห้องเรียน 25 เครื่อง)',
-          '/28 (Mask .240): ยืม 4 บิต → 16 วง | Block Size 16 | ใช้งานจริง 14 เครื่อง/วง (กลุ่ม Server หรือกล้องวงจรปิด)'
+        visualCards: [
+          { icon: 'network', badge: '/25 • .128', title: '2 วง • 126 เครื่อง/วง', desc: 'ยืม 1 บิต (Block Size 128) — เหมาะสำหรับแบ่งเครือข่ายออกเป็น 2 อาคารใหญ่' },
+          { icon: 'layers', badge: '/26 • .192', title: '4 วง • 62 เครื่อง/วง', desc: 'ยืม 2 บิต (Block Size 64) — เหมาะสำหรับแบ่ง 4 แผนกมาตรฐานในองค์กร' },
+          { icon: 'monitor', badge: '/27 • .224', title: '8 วง • 30 เครื่อง/วง', desc: 'ยืม 3 บิต (Block Size 32) — พอดีสำหรับห้องปฏิบัติการหรือห้องเรียน 25 เครื่อง' },
+          { icon: 'server', badge: '/28 • .240', title: '16 วง • 14 เครื่อง/วง', desc: 'ยืม 4 บิต (Block Size 16) — เหมาะกับวงขนาดเล็ก เช่น กลุ่ม Server หรือกล้อง CCTV' }
         ],
         table: {
           headers: ['CIDR', 'Subnet Mask (ชุดที่ 4)', 'บิตยืม / วงย่อย', 'Block Size', 'Usable Host', 'งานที่เหมาะสม'],
@@ -386,13 +509,27 @@
         num: 6,
         tag: '3.2.8 • อ่านผลคำสั่ง CLI วินิจฉัยจริง',
         title: '4 กรณี Log คำสั่ง CLI ยอดฮิต: อ่านผลแล้วชี้จุดเสียทันที!',
+        layout: 'split',
         lead: 'คำสั่ง ipconfig, ping, tracert, arp และ nslookup ให้หลักฐานเชิงประจักษ์ที่ชี้ชั้น OSI และแนวทางแก้ไขได้แม่นยำ',
-        bullets: [
-          'เคส 1 — ipconfig /all ได้ 169.254.44.19: ขอ IP จาก DHCP ไม่ได้ → ตรวจสาย/พอร์ต Switch/DHCP แล้วรัน ipconfig /release และ /renew',
-          'เคส 2 — ping Gateway ผ่าน แต่ tracert -d 8.8.8.8 ค้างที่ Hop 2+: LAN ปกติ แต่สัญญาณขาดฝั่ง WAN/ISP → เช็กสาย WAN บน Router และติดต่อ ISP',
-          'เคส 3 — arp -a พบ 192.168.50.1 incomplete หรือ MAC ซ้ำ: ปัญหา L2/ARP → ตรวจ Switch ล้างแคชด้วย arp -d และหาเครื่องปล่อย MAC ชน',
-          'เคส 4 — ping 8.8.8.8 ผ่าน 100% แต่ nslookup timed out: ออกเน็ตได้แต่ DNS ล่ม → เปลี่ยน DNS เป็น 8.8.8.8 / 1.1.1.1 แล้วรัน ipconfig /flushdns'
+        visualCards: [
+          { icon: 'alert', badge: 'เคส 1 • DHCP', title: 'ได้ IP 169.254.44.19 (APIPA)', desc: 'ขอ IP จาก DHCP ไม่ได้ → ตรวจสาย/Switch/DHCP แล้วรัน ipconfig /release และ /renew' },
+          { icon: 'globe', badge: 'เคส 2 • WAN', title: 'ping GW ผ่านแต่ tracert ค้าง Hop 2+', desc: 'LAN ปกติแต่ขาดฝั่ง WAN/ISP → ตรวจสาย WAN บนเราเตอร์และติดต่อผู้ให้บริการ ISP' },
+          { icon: 'network', badge: 'เคส 3 • L2/ARP', title: 'arp -a พบ incomplete หรือ MAC ซ้ำ', desc: 'ปัญหา L2/ARP → ตรวจ Switch ล้างแคชด้วย arp -d และหาเครื่องปล่อย MAC ชน' },
+          { icon: 'search', badge: 'เคส 4 • DNS L7', title: 'ping 8.8.8.8 ผ่านแต่ nslookup ล่ม', desc: 'ออกเน็ตได้แต่ DNS ล่ม → เปลี่ยน DNS เป็น 8.8.8.8 / 1.1.1.1 แล้วรัน ipconfig /flushdns' }
         ],
+        cliExample: {
+          title: 'CLI Diagnostic Log — เคส WAN & DNS',
+          lines: [
+            { kind: 'cmd', text: 'C:\\> tracert -d 8.8.8.8' },
+            { kind: 'ok', text: '  1    1 ms    1 ms    1 ms  192.168.50.1' },
+            { kind: 'warn', text: '  2     *       *       *    Request timed out.' },
+            { kind: 'normal', text: '# -> LAN ถึง GW ปกติ จุดขาดอยู่ฝั่ง WAN/ISP' },
+            { kind: 'cmd', text: 'C:\\> ping 8.8.8.8 -n 2' },
+            { kind: 'ok', text: 'Reply from 8.8.8.8: bytes=32 time=14ms TTL=117' },
+            { kind: 'cmd', text: 'C:\\> nslookup www.lannapoly.ac.th' },
+            { kind: 'warn', text: 'DNS request timed out. -> แก้ DNS + /flushdns' }
+          ]
+        },
         takeaway: 'สลับไปที่แท็บ "กิจกรรมโต้ตอบ" เพื่อฝึกคำนวณซับเน็ต ตรวจสอบ Same-Subnet และปิดใบงานแจ้งซ่อม Helpdesk ทั้ง 4 เคสได้เลย'
       }
     ],
@@ -415,6 +552,7 @@
         },
         {
           heading: '2. การเชื่อมโยงอาการเสียกับระดับชั้น OSI (L1–L7)',
+          diagram: 'subnet-troubleshoot-flow',
           body: 'แนวทางตรวจซ่อมแบบ Bottom-Up เริ่มตรวจสอบจาก Layer 1 ขึ้นสู่ Layer 7 เพื่อไม่ให้ข้ามจุดเสียพื้นฐาน ขณะที่แนวทาง Divide & Conquer เริ่มทดสอบที่ Layer 3 ด้วยคำสั่ง ping เพื่อตัดขอบเขตปัญหาอย่างรวดเร็ว',
           table: {
             headers: ['อาการเสียที่พบ', 'ระดับชั้น OSI', 'อุปกรณ์ / โพรโทคอลต้นเหตุ', 'แนวทางตรวจแก้เบื้องต้น'],
@@ -811,12 +949,31 @@
         tag: '4.2 • สถานการณ์หน้างาน',
         title: 'คุมสิทธิ์อย่างไรไม่ให้นักเรียนแก้คะแนนสอบในโฟลเดอร์กลาง?',
         lead: 'โฟลเดอร์กลางเก็บทั้งใบงานและคะแนนสอบ — การปกป้องข้อมูลต้องอาศัยการยืนยันตัวตน (Auth) และหลักสิทธิ์น้อยที่สุด (Least Privilege)',
-        bullets: [
-          'Authentication ("คุณคือใคร?"): ยืนยันตัวตนด้วย Username/Password ส่วนตัว เพื่อตรวจสอบประวัติการใช้งาน (Audit Log) ย้อนหลังได้',
-          'Authorization ("คุณทำอะไรได้บ้าง?"): ตรวจสอบสิทธิ์หลังล็อกอินผ่านว่าอ่าน แก้ไข หรือลบไฟล์ได้หรือไม่',
-          'Least Privilege: ให้สิทธิ์น้อยที่สุดเท่าที่จำเป็น เช่น กลุ่ม Students ได้เพียง Read ส่วนกลุ่ม Teachers ได้สิทธิ์ Modify',
-          'MFA (Multi-Factor Authentication): ยืนยันตัวตนหลายปัจจัย (สิ่งที่รู้ + สิ่งที่มี OTP / สิ่งที่เป็นลายนิ้วมือ) ป้องกันการแอบอ้างแม้รหัสหลุด'
+        keyStats: [
+          { value: 'AuthN', label: 'Authentication', note: 'ยืนยันตัวตน "คุณคือใคร?"' },
+          { value: 'AuthZ', label: 'Authorization', note: 'ตรวจสิทธิ์ "ทำอะไรได้บ้าง?"' },
+          { value: 'Least Privilege', label: 'หลักสิทธิ์น้อยสุด', note: 'ให้เท่าที่จำเป็นต่องาน' }
         ],
+        compare: {
+          left: {
+            title: 'Authentication (ยืนยันตัวตน)',
+            badge: 'ขั้นที่ 1 • คุณคือใคร?',
+            items: [
+              'ใช้ Username/Password ส่วนตัวเพื่อเก็บ Audit Log ตรวจสอบย้อนหลังได้',
+              'เสริม MFA (Multi-Factor Authentication): สิ่งที่รู้ + สิ่งที่มี (OTP) / ลายนิ้วมือ',
+              'ป้องกันการแอบอ้างเข้าสู่ระบบแม้รหัสผ่านจะหลุดรั่ว'
+            ]
+          },
+          right: {
+            title: 'Authorization & Least Privilege',
+            badge: 'ขั้นที่ 2 • ทำอะไรได้บ้าง?',
+            items: [
+              'ตรวจสอบสิทธิ์หลังล็อกอินผ่านว่าอ่าน แก้ไข หรือลบไฟล์ได้หรือไม่',
+              'กลุ่ม Students ได้เพียง Read (เปิดดูใบงานได้ แต่แก้/ลบคะแนนไม่ได้)',
+              'กลุ่ม Teachers ได้สิทธิ์ Modify สำหรับอัปโหลดและตรวจคะแนน'
+            ]
+          }
+        },
         takeaway: 'Authentication = ยืนยันตัวตน | Authorization = กำหนดสิทธิ์ | Least Privilege = ให้สิทธิ์น้อยสุดเท่าที่จำเป็น'
       },
       {
@@ -824,12 +981,15 @@
         tag: '4.2.1 • บัญชีผู้ใช้และนโยบายรหัสผ่าน',
         title: '3 ระดับบัญชีผู้ใช้ และนโยบายป้องกัน Brute-Force Attack',
         lead: 'แยกบัญชีผู้ดูแลออกจากผู้ใช้ทั่วไป และบังคับใช้นโยบายความปลอดภัยมาตรฐานองค์กร',
-        bullets: [
-          'Administrator / root: สิทธิ์สูงสุด ใช้เฉพาะงานตั้งค่าระบบ ห้ามใช้ท่องเว็บหรือเปิดเมลทั่วไปเพื่อลดความเสี่ยงมัลแวร์',
-          'Standard User: บัญชีพนักงาน/นักศึกษา ปฏิบัติงานประจำวันภายใต้สิทธิ์กลุ่มแผนกที่ได้รับมอบหมาย',
-          'Guest Account: บัญชีชั่วคราวที่มีความเสี่ยงสูง มาตรฐานความปลอดภัยต้องปิดใช้งาน (Disabled)',
-          'Password Policy: ยาวอย่างน้อย 8–12 ตัวอักษร ผสมใหญ่-เล็ก-เลข-สัญลักษณ์ และห้ามซ้ำรหัสเดิม',
-          'Account Lockout Policy: หากเดารหัสผิดติดต่อกัน 5 ครั้ง ระบบล็อกบัญชีอัตโนมัติ 15 นาที เพื่อหยุด Brute-Force Attack'
+        visualCards: [
+          { icon: 'shield', badge: 'สิทธิ์สูงสุด', title: 'Administrator / root', desc: 'ใช้เฉพาะงานตั้งค่าและดูแลระบบ ห้ามใช้ท่องเว็บหรือเปิดอีเมลทั่วไปเพื่อลดความเสี่ยงมัลแวร์' },
+          { icon: 'users', badge: 'ใช้งานประจำวัน', title: 'Standard User', desc: 'บัญชีพนักงานและนักศึกษา ทำงานประจำวันภายใต้สิทธิ์กลุ่มแผนกที่ได้รับมอบหมาย' },
+          { icon: 'lock', badge: 'ต้องปิด (Disabled)', title: 'Guest Account', desc: 'บัญชีชั่วคราวที่ไม่มีรหัสผ่าน มีความเสี่ยงสูง มาตรฐานความปลอดภัยต้องปิดใช้งานทันที' }
+        ],
+        keyStats: [
+          { value: '8–12+ ตัว', label: 'Password Policy', note: 'ใหญ่-เล็ก-เลข-สัญลักษณ์ ไม่ซ้ำเดิม' },
+          { value: '5 ครั้ง / 15 นาที', label: 'Account Lockout', note: 'เดาผิด 5 ครั้งล็อกอัตโนมัติกัน Brute-Force' },
+          { value: 'MFA 2+ ปัจจัย', label: 'ยืนยันหลายชั้น', note: 'รหัสผ่าน + OTP / Biometric' }
         ],
         takeaway: 'ใช้ Standard User ทำงานประจำวัน ปิดบัญชี Guest และตั้ง Password Policy + Account Lockout + MFA เสมอ'
       },
@@ -838,25 +998,49 @@
         tag: '4.2.1 • หลักการ AGDLP (RBAC)',
         title: 'อย่าผูกสิทธิ์รายบุคคล 200 คน! ใช้หลัก AGDLP ย้ายกลุ่มเดียวจบ',
         lead: 'Role-Based Access Control (RBAC) ด้วยขั้นตอน AGDLP ช่วยลดความผิดพลาดและไม่ทิ้งสิทธิ์ค้างเมื่อพนักงานย้ายแผนก',
-        bullets: [
-          'A — Accounts: บัญชีผู้ใช้รายบุคคล (เช่น u_account01, u_sales01)',
-          'G — Global Groups: กลุ่มตามแผนก/บทบาทหน้าที่ (เช่น GRP_Accounting, GRP_Sales)',
-          'DL — Domain Local Groups: กลุ่มที่แทนสิทธิ์บนทรัพยากรเฉพาะจุด (เช่น DL_AccountData_Modify)',
-          'P — Permissions: ผูกสิทธิ์จริง (Read / Modify) บนโฟลเดอร์หรือเครื่องพิมพ์เข้ากับกลุ่ม DL',
-          'ข้อดี: พนักงานย้ายแผนกเพียงถอดออกจาก Group เก่าและใส่ Group ใหม่ สิทธิ์เก่าถูกตัด 100% ทันที'
+        steps: [
+          { label: 'A', title: 'Accounts (บัญชีผู้ใช้)', desc: 'สร้างบัญชีรายบุคคล เช่น u_account01, u_sales01' },
+          { label: 'G', title: 'Global Groups (กลุ่มแผนก)', desc: 'จัดคนเข้ากลุ่มตามหน้าที่ เช่น GRP_Accounting, GRP_Sales' },
+          { label: 'DL', title: 'Domain Local Groups (กลุ่มสิทธิ์)', desc: 'สร้างกลุ่มแทนสิทธิ์ทรัพยากร เช่น DL_AccountData_Modify' },
+          { label: 'P', title: 'Permissions (ผูกสิทธิ์จริง)', desc: 'กำหนดสิทธิ์ Read / Modify บนโฟลเดอร์หรือเครื่องพิมพ์เข้ากับกลุ่ม DL' }
         ],
+        compare: {
+          left: {
+            title: 'ผูกสิทธิ์รายบุคคล (ไม่แนะนำ)',
+            badge: 'เสี่ยงสิทธิ์ตกค้าง',
+            items: [
+              'ต้องไล่แก้ ACL ทีละโฟลเดอร์เมื่อมีผู้ใช้ 200+ คน',
+              'พนักงานย้ายแผนกมักลืมถอดสิทธิ์เก่า เสี่ยงข้อมูลรั่วไหล'
+            ]
+          },
+          right: {
+            title: 'หลักการ AGDLP (RBAC)',
+            badge: 'มาตรฐานองค์กร',
+            items: [
+              'ย้ายแผนกเพียงถอดออกจาก Global Group เก่าแล้วใส่ Group ใหม่',
+              'สิทธิ์เก่าถูกตัด 100% และรับสิทธิ์แผนกใหม่ทุกโฟลเดอร์ทันที'
+            ]
+          }
+        },
         takeaway: 'จำสายโซ่ AGDLP: Accounts → Global Groups → Domain Local Groups → Permissions (ห้ามผูกสิทธิ์ตรงรายคน!)'
       },
       {
         num: 4,
         tag: '4.2.2 • สิทธิ์ Windows NTFS และกฎเหล็ก 3 ข้อ',
         title: 'ระดับสิทธิ์ NTFS และกฎเหล็ก: Cumulative Allow vs Explicit Deny Wins',
+        diagram: 'linux-chmod-ntfs',
         lead: 'ระบบไฟล์ NTFS ควบคุมสิทธิ์ได้ละเอียดทั้งการเข้าจากหน้าเครื่องและผ่านเครือข่าย โดยมีลำดับขั้นชัดเจน',
-        bullets: [
-          'ระดับสิทธิ์จากน้อย → มาก: Read (อ่านอย่างเดียว) → Read & Execute (อ่าน+รันโปรแกรม) → Write (สร้าง/เขียนเพิ่ม) → Modify (อ่าน+เขียน+แก้ไข+ลบไฟล์) → Full Control (ทำได้ทุกอย่างรวมแก้สิทธิ์และยึดเจ้าของ)',
-          'กฎข้อ 1 — Permission Inheritance: โฟลเดอร์ย่อยและไฟล์ใหม่รับสิทธิ์สืบทอดจากโฟลเดอร์แม่อัตโนมัติ (Explicit ชนะ Inherited)',
-          'กฎข้อ 2 — Cumulative Allow: หากอยู่หลายกลุ่ม สิทธิ์ Allow จะรวมกัน (เช่น Staff_All: Read + Project_Team: Modify → สุทธิได้ Modify)',
-          'กฎข้อ 3 — Explicit Deny Always Wins: คำสั่ง Deny เพียงจุดเดียว ชนะสิทธิ์ Allow จากทุกกลุ่มรวมกันทันที!'
+        steps: [
+          { label: 'ระดับ 1', title: 'Read', desc: 'เปิดอ่านและดูรายการไฟล์ได้อย่างเดียว' },
+          { label: 'ระดับ 2', title: 'Read & Execute', desc: 'อ่านและสั่งรันโปรแกรม/สคริปต์ได้' },
+          { label: 'ระดับ 3', title: 'Write', desc: 'สร้างไฟล์ใหม่หรือเขียนเพิ่มข้อมูลได้' },
+          { label: 'ระดับ 4', title: 'Modify', desc: 'อ่าน + เขียน + แก้ไขชื่อ + ลบไฟล์ได้' },
+          { label: 'ระดับ 5', title: 'Full Control', desc: 'ทำได้ทุกอย่างรวมแก้สิทธิ์ (ACL) และยึดเจ้าของ' }
+        ],
+        visualCards: [
+          { icon: 'layers', badge: 'กฎข้อ 1', title: 'Permission Inheritance', desc: 'โฟลเดอร์ย่อยและไฟล์ใหม่รับสิทธิ์สืบทอดจากโฟลเดอร์แม่อัตโนมัติ (Explicit ชนะ Inherited)' },
+          { icon: 'check-circle', badge: 'กฎข้อ 2', title: 'Cumulative Allow', desc: 'หากอยู่หลายกลุ่ม สิทธิ์ Allow จะรวมกัน (เช่น Staff_All: Read + Project_Team: Modify → สุทธิ Modify)' },
+          { icon: 'alert', badge: 'กฎข้อ 3', title: 'Explicit Deny Always Wins', desc: 'คำสั่ง Deny เพียงจุดเดียว ชนะสิทธิ์ Allow จากทุกกลุ่มรวมกันทันที!' }
         ],
         takeaway: 'กฎเหล็ก NTFS: Allow รวมกันให้มากที่สุด แต่หากมี Explicit Deny แม้เพียงกลุ่มเดียว สิทธิ์นั้นจะถูกปฏิเสธทันที!'
       },
@@ -864,14 +1048,31 @@
         num: 5,
         tag: '4.2.2 • สิทธิ์ไฟล์บน Linux (chmod)',
         title: 'รหัสสิทธิ์ฐานแปด Linux chmod: r = 4, w = 2, x = 1',
+        layout: 'split',
         lead: 'Linux แบ่งสิทธิ์ไฟล์ออกเป็น 3 กลุ่ม (Owner, Group, Others) แทนด้วยตัวเลข 3 หลักฐานแปดหรือสัญลักษณ์ 9 ช่อง',
-        bullets: [
-          '3 กลุ่มผู้ถือสิทธิ์: Owner (u) เจ้าของไฟล์ | Group (g) กลุ่มเจ้าของ | Others (o) ผู้ใช้อื่นทั้งหมด',
-          'น้ำหนักค่าสิทธิ์: Read (r) = 4 | Write (w) = 2 | Execute (x) = 1 | ไม่มีสิทธิ์ (-) = 0',
-          'chmod 755 script.sh → -rwxr-xr-x (Owner: 4+2+1=7 ทำได้ครบ, Group: 4+1=5 อ่าน+รัน, Others: 5 อ่าน+รัน)',
-          'chmod 644 index.html → -rw-r--r-- (Owner อ่าน+เขียน, Group และ Others อ่านได้อย่างเดียว)',
-          'chmod 640 secret.txt → -rw-r----- (Owner อ่าน+เขียน, Group อ่านได้, Others 0 เข้าถึงไม่ได้เลย)'
+        keyStats: [
+          { value: 'r = 4', label: 'Read (อ่าน)', note: 'เปิดดูเนื้อหาไฟล์' },
+          { value: 'w = 2', label: 'Write (เขียน)', note: 'แก้ไข / บันทึกไฟล์' },
+          { value: 'x = 1', label: 'Execute (รัน)', note: 'รันสคริปต์ / เข้าโฟลเดอร์' },
+          { value: 'u • g • o', label: '3 กลุ่มผู้ถือสิทธิ์', note: 'Owner | Group | Others' }
         ],
+        visualCards: [
+          { icon: 'terminal', badge: '755', title: '-rwxr-xr-x (สคริปต์/โปรแกรม)', desc: 'Owner ทำได้ครบ (7), Group และ Others อ่าน+สั่งรันได้ (5) แต่แก้ไขไม่ได้' },
+          { icon: 'book', badge: '644', title: '-rw-r--r-- (หน้าเว็บ/เอกสาร)', desc: 'Owner อ่าน+เขียนได้ (6), Group และ Others อ่านได้อย่างเดียว (4)' },
+          { icon: 'lock', badge: '640', title: '-rw-r----- (ไฟล์ความลับ)', desc: 'Owner อ่าน+เขียน (6), Group อ่านได้ (4), Others ไม่มีสิทธิ์เลย (0)' }
+        ],
+        cliExample: {
+          title: 'Linux Terminal — คำสั่ง chmod และผล ls -l',
+          lines: [
+            { kind: 'cmd', text: '$ chmod 755 script.sh' },
+            { kind: 'cmd', text: '$ chmod 644 index.html' },
+            { kind: 'cmd', text: '$ chmod 640 secret.txt' },
+            { kind: 'cmd', text: '$ ls -l' },
+            { kind: 'ok', text: '-rwxr-xr-x 1 admin staff  1240 script.sh' },
+            { kind: 'ok', text: '-rw-r--r-- 1 admin staff  2048 index.html' },
+            { kind: 'warn', text: '-rw-r----- 1 admin staff   512 secret.txt' }
+          ]
+        },
         table: {
           headers: ['เลขฐานแปด', 'สัญลักษณ์ 3 บิต', 'ผลบวก (r=4, w=2, x=1)', 'ความหมายของสิทธิ์'],
           rows: [
@@ -889,13 +1090,34 @@
         tag: '4.2.3 • Share vs NTFS & Effective Permissions',
         title: 'แชร์โฟลเดอร์ SMB (TCP 445): กฎ Most Restrictive ระหว่าง Share กับ NTFS',
         lead: 'เมื่อเข้าถึงโฟลเดอร์แชร์ผ่านเครือข่าย (\\\\Server01\\Share) ระบบจะคำนวณสิทธิ์รวมจากทั้ง Share และ NTFS แล้วยึดฝั่งที่เข้มงวดกว่าเสมอ',
-        bullets: [
-          'Share Permissions (ใช้เฉพาะเมื่อเข้าผ่านเครือข่าย SMB TCP 445): มี 3 ระดับคือ Read, Change, Full Control',
-          'NTFS Permissions (ใช้ทั้งหน้าเครื่อง Local และผ่านเครือข่าย): มี Read, Write, Read & Execute, Modify, Full Control',
-          'กฎ Most Restrictive: นำผลรวม Share มาเทียบกับผลรวม NTFS แล้วเลือกฝั่งที่ "เข้มงวดกว่า" เป็น Effective Permission',
-          'แนวปฏิบัติมาตรฐาน: ตั้ง Share เป็น Everyone/Authenticated Users: Change หรือ Full Control แล้วไปคุมละเอียดด้วย NTFS Permissions',
-          'คำสั่งแมปไดรฟ์เครือข่าย: net use Z: \\\\192.168.10.100\\Shared_Data /p:yes'
-        ],
+        compare: {
+          left: {
+            title: 'Share Permissions (SMB TCP 445)',
+            badge: 'เฉพาะผ่านเครือข่าย',
+            items: [
+              'มี 3 ระดับ: Read, Change, Full Control (ใช้เฉพาะเมื่อเข้าผ่าน UNC/LAN)',
+              'แนวปฏิบัติมาตรฐาน: ตั้ง Everyone / Authenticated Users เป็น Change หรือ Full Control',
+              'แล้วค่อยไปคุมสิทธิ์ละเอียดรายกลุ่มที่ชั้น NTFS แทน'
+            ]
+          },
+          right: {
+            title: 'NTFS Permissions (แท็บ Security)',
+            badge: 'ทั้ง Local + เครือข่าย',
+            items: [
+              'มี 5 ระดับละเอียด: Read, Read & Execute, Write, Modify, Full Control',
+              'มีผลทั้งการเปิดไฟล์ตรงหน้าเครื่องและการเข้าผ่านโฟลเดอร์แชร์',
+              'กฎ Most Restrictive: เทียบผลรวม Share กับ NTFS แล้วยึดฝั่งที่เข้มงวดกว่า'
+            ]
+          }
+        },
+        cliExample: {
+          title: 'Command Prompt — แมปไดรฟ์เครือข่าย SMB (TCP 445)',
+          lines: [
+            { kind: 'cmd', text: 'C:\\> net use Z: \\\\192.168.10.100\\Shared_Data /p:yes' },
+            { kind: 'ok', text: 'The command completed successfully.' },
+            { kind: 'normal', text: '# Effective Permission = ฝั่งที่เข้มงวดกว่า (Most Restrictive) ระหว่าง Share vs NTFS' }
+          ]
+        },
         table: {
           headers: ['โฟลเดอร์เป้าหมาย', 'Share Permissions', 'NTFS Permissions', 'Effective Permission สุทธิ'],
           rows: [
@@ -917,6 +1139,7 @@
         },
         {
           heading: '2. สิทธิ์ไฟล์บน Windows NTFS และ Linux chmod',
+          diagram: 'linux-chmod-ntfs',
           body: 'บนระบบไฟล์ Windows NTFS มีระดับสิทธิ์ตั้งแต่ Read, Write, Read & Execute, Modify จนถึง Full Control โดยยึดหลัก Least Privilege และกฎเหล็ก 3 ประการคือ (1) Permission Inheritance (สืบทอดจากโฟลเดอร์แม่) (2) Cumulative Allow (รวมสิทธิ์ Allow จากทุกกลุ่มที่เป็นสมาชิก) และ (3) Explicit Deny Always Wins (คำสั่งปฏิเสธชนะสิทธิ์อนุญาตทั้งหมดทันที) ส่วนบน Linux Server ใช้โครงสร้าง 3 กลุ่มคือ Owner (u), Group (g) และ Others (o) ด้วยค่าน้ำหนักฐานแปด Read (r=4), Write (w=2) และ Execute (x=1) ผ่านคำสั่ง chmod เช่น chmod 755 script.sh (-rwxr-xr-x) หรือ chmod 640 secret.txt (-rw-r-----)',
           table: {
             headers: ['ระดับการเข้าถึง', 'Windows NTFS', 'Linux chmod (ฐานแปด / สัญลักษณ์)', 'ขอบเขตการกระทำ'],

@@ -29,11 +29,33 @@
         tag: '5.1 • สถานการณ์จริงหน้างาน',
         title: 'เปิดออฟฟิศใหม่ ทำไมเน็ตล่มตั้งแต่วันแรก?',
         lead: 'การซื้ออุปกรณ์มาติดตั้งทันทีโดยไม่ออกแบบและจำลองล่วงหน้า มักเกิดปัญหาพอร์ตเต็ม อับสัญญาณ และสายยาวเกินมาตรฐาน',
+        keyStats: [
+          { value: '15 คน', label: 'พนักงานในออฟฟิศใหม่', note: 'ใช้ PC โน้ตบุ๊ก กล้อง IP และมือถือพร้อมกัน' },
+          { value: '125 ม.', label: 'ระยะสาย UTP ที่เกินมาตรฐาน', note: 'เกิน 100 ม. จนสัญญาณลดทอนและหลุดบ่อย' },
+          { value: '100%', label: 'จำลองก่อนซื้อจริง', note: 'ตรวจผัง IP และลิงก์ใน Packet Tracer' }
+        ],
+        visualCards: [
+          {
+            icon: 'users',
+            badge: 'Situation',
+            title: 'ออฟฟิศใหม่ 15 คน + อุปกรณ์หลายชนิด',
+            desc: 'ต้องเชื่อมทั้งพีซีตั้งโต๊ะ โน้ตบุ๊ก เครื่องพิมพ์ กล้อง IP และสมาร์ตโฟนผ่าน LAN และ Wi-Fi พร้อมกัน'
+          },
+          {
+            icon: 'alert',
+            badge: 'Complication',
+            title: 'พอร์ตเต็ม & สายยาวเกินมาตรฐาน',
+            desc: 'ซื้อ Switch 16 พอร์ตพอดีเป๊ะจนเพิ่มเครื่องไม่ได้ และลากสาย UTP ยาว 125 ม. จนสัญญาณตกหลุดบ่อย'
+          },
+          {
+            icon: 'network',
+            badge: 'Engineering Solution',
+            title: 'วิเคราะห์ 5 ด้าน + จำลองก่อนเดินสาย',
+            desc: 'วางผัง Physical/Logical ครบชุด Gateway Router + Switch + AP แล้วจำลองใน Cisco Packet Tracer 100%'
+          }
+        ],
         bullets: [
-          'Situation: ออฟฟิศใหม่มีพนักงาน 15 คน ใช้พีซี โน้ตบุ๊ก กล้อง IP และสมาร์ตโฟนพร้อมกัน',
-          'Complication: ซื้อ Switch 16 พอร์ตพอดีเป๊ะจนเพิ่มเครื่องไม่ได้ และลากสาย UTP ยาว 125 ม. จนสัญญาณหลุดบ่อย',
-          'Engineering Solution: วิเคราะห์ความต้องการ 5 ด้านก่อนซื้อ วาดผัง Physical/Logical และจำลองใน Cisco Packet Tracer 100%',
-          'องค์ประกอบหลัก SOHO: SOHO Gateway Router + Switch + Access Point + End Devices (PC, Printer, กล้อง IP)'
+          'องค์ประกอบหลักเครือข่าย SOHO: SOHO Gateway Router + Switch + Access Point + End Devices (PC, Printer, กล้อง IP)'
         ],
         takeaway: 'ออกแบบบนกระดาษและจำลองใน Packet Tracer ก่อนเดินสายจริง ช่วยลดงบแก้หน้างานและกันพอร์ตเต็มตั้งแต่เริ่มต้น'
       },
@@ -41,7 +63,13 @@
         num: 2,
         tag: '5.1.1 • 2 กฎเหล็กงานวางระบบ',
         title: '2 กฎเหล็ก SOHO: สาย UTP ≤ 100 ม. & เผื่อพอร์ต ≥ 30%',
+        diagram: 'soho-rack-topology',
         lead: 'ตัวเลขมาตรฐานเชิงวิศวกรรมที่ช่างเครือข่ายต้องยึดถือทุกครั้งเมื่อวางแปลนสายสัญญาณและเลือกขนาด Switch',
+        keyStats: [
+          { value: '≤ 100 ม.', label: 'ระยะสายทองแดง UTP', note: 'เกิน 100 ม. ใช้ Fiber หรือ Switch กลางทาง' },
+          { value: '≥ 30%', label: 'กฎเผื่อขยายตัว (Spare)', note: 'เผื่อพอร์ตว่างบน Switch และช่วงหมายเลข IP' },
+          { value: '24 พอร์ต', label: 'รุ่น Switch ที่เหมาะสม', note: '15 จุด × 1.3 = 19.5 → ปัดขึ้นเป็น 24 พอร์ต' }
+        ],
         bullets: [
           'กฎระยะสายทองแดง ≤ 100 เมตร: สาย UTP Cat5e/Cat6 จะเกิดสัญญาณลดทอน (Attenuation) เมื่อยาวเกิน 100 ม. ต่อช่วง',
           'ทางแก้เมื่อเกิน 100 เมตร: เปลี่ยนไปใช้สายใยแก้วนำแสง (Fiber Optic) หรือวาง Switch กระจายสัญญาณจุดกลางทาง',
@@ -55,12 +83,17 @@
         tag: '5.1.1 • Needs Analysis 5 ด้าน',
         title: 'วิเคราะห์ความต้องการ 5 ด้านก่อนวางระบบเครือข่าย',
         lead: 'กรอบการสำรวจหน้างานอย่างเป็นระบบ เพื่อให้เครือข่ายเสถียร คุ้มค่า และขยายต่อได้ใน 2–3 ปีข้างหน้า',
-        bullets: [
-          '01 จำนวนผู้ใช้และพอร์ต: นับ PC, โน้ตบุ๊ก, Printer, กล้อง IP, Access Point และจุดสำรองให้ครบ',
-          '02 โครงสร้างอาคารและระยะสาย: ตรวจผนังปูนบังสัญญาณ Wi-Fi วัดระยะ UTP ≤ 100 ม. และตำแหน่งตู้ Rack 19"',
-          '03 ปริมาณ Traffic & ความเร็ว: แยกงานทั่วไป (เว็บ/อีเมล) กับงานหนัก (ประชุมวิดีโอ, NAS) ยึด LAN 1 Gbps เป็นมาตรฐาน',
-          '04 งบประมาณ (Budget): เลือกอุปกรณ์คุ้มค่าตรงสเปก ไม่ลดเกรดสาย (ควรใช้ Cat6 แท้ลดค่าซ่อมระยะยาว)',
-          '05 การขยายตัว (Scalability): เผื่อพอร์ต ≥ 30% และเลือกรุ่นที่รองรับ VLAN หรือ PoE สำหรับอนาคต'
+        keyStats: [
+          { value: '5 ด้าน', label: 'กรอบสำรวจหน้างาน', note: 'ตรวจครบทั้งคน อาคาร ทราฟฟิก งบ และการขยายตัว' },
+          { value: '1 Gbps', label: 'ความเร็ว LAN มาตรฐาน', note: 'รองรับทั้งงานทั่วไป ประชุมวิดีโอ และ NAS' },
+          { value: '2–3 ปี', label: 'ระยะเผื่อการขยายตัว', note: 'เลือก Switch รองรับ VLAN / PoE เผื่อโต' }
+        ],
+        steps: [
+          { label: 'ด้านที่ 1', title: 'จำนวนผู้ใช้และพอร์ต', desc: 'นับ PC, โน้ตบุ๊ก, Printer, กล้อง IP, Access Point และจุดสำรองให้ครบทุกจุด' },
+          { label: 'ด้านที่ 2', title: 'โครงสร้างอาคารและระยะสาย', desc: 'ตรวจผนังปูนบัง Wi-Fi วัดระยะสาย UTP ≤ 100 ม. และตำแหน่งตู้ Rack 19"' },
+          { label: 'ด้านที่ 3', title: 'ปริมาณ Traffic & ความเร็ว', desc: 'แยกงานทั่วไป (เว็บ/อีเมล) กับงานหนัก (ประชุมวิดีโอ, NAS) ยึด LAN 1 Gbps' },
+          { label: 'ด้านที่ 4', title: 'งบประมาณ (Budget)', desc: 'เลือกอุปกรณ์คุ้มค่าตรงสเปก ไม่ลดเกรดสายฝังผนัง (ควรใช้ Cat6 แท้)' },
+          { label: 'ด้านที่ 5', title: 'การขยายตัว (Scalability)', desc: 'เผื่อพอร์ตว่าง ≥ 30% และเลือกรุ่นที่รองรับ VLAN หรือ PoE สำหรับอนาคต' }
         ],
         takeaway: 'ห้ามประหยัดงบด้วยการลดสเปกสายสัญญาณฝังผนัง เพราะค่ารื้อเดินสายใหม่แพงกว่าค่าอุปกรณ์หลายเท่า'
       },
@@ -69,10 +102,26 @@
         tag: '5.1.1 • สถาปัตยกรรม LAN',
         title: 'เปรียบเทียบสถาปัตยกรรม: SOHO LAN vs Enterprise LAN',
         lead: 'เลือกโครงสร้างเครือข่ายให้เหมาะกับจำนวนเครื่อง ระดับความเสถียร และทีมผู้ดูแลระบบขององค์กร',
-        bullets: [
-          'SOHO LAN เหมาะกับคลินิก ร้านกาแฟ โฮมออฟฟิศ 5–25 เครื่อง ใช้อุปกรณ์ All-in-One ดูแลง่ายและประหยัดงบ',
-          'Enterprise LAN เหมาะกับวิทยาลัย โรงพยาบาล โรงงาน 50–1,000+ เครื่อง แยกอุปกรณ์เฉพาะทางพร้อม VLAN และสายสำรอง'
-        ],
+        compare: {
+          left: {
+            title: 'SOHO LAN (สำนักงานเล็ก / บ้าน)',
+            badge: '5–25 เครื่อง',
+            items: [
+              'ใช้ All-in-One Router รวม Router + Switch + AP ในตัวเดียว',
+              'โครงสร้าง Flat LAN 1–2 วง IP ตั้งค่าผ่านหน้าเว็บได้ง่าย',
+              'ประหยัดงบประมาณ เหมาะกับคลินิก ร้านกาแฟ และโฮมออฟฟิศ'
+            ]
+          },
+          right: {
+            title: 'Enterprise LAN (องค์กรขนาดกลาง–ใหญ่)',
+            badge: '50–1,000+ เครื่อง',
+            items: [
+              'แยกอุปกรณ์เฉพาะทาง: Firewall/Router + Core/Access Switch + PoE AP',
+              'แบ่ง Multi-VLAN แยกแผนกและสิทธิ์ความปลอดภัยอย่างชัดเจน',
+              'มี Redundancy ลิงก์สำรอง + UPS ตู้ Rack บริหารผ่าน CLI/Controller'
+            ]
+          }
+        },
         table: {
           headers: ['มิติเปรียบเทียบ', 'SOHO LAN (สำนักงานเล็ก/บ้าน)', 'Enterprise LAN (องค์กรขนาดกลาง–ใหญ่)'],
           rows: [
@@ -90,11 +139,26 @@
         tag: '5.1.2 • แบบแปลนมาตรฐาน 2 ชนิด',
         title: 'ผัง Physical Diagram vs ผัง Logical Diagram',
         lead: 'เอกสารคู่บุญของวิศวกรเครือข่าย: ผังกายภาพใช้คุมทีมช่างเดินสาย ส่วนผังตรรกะใช้คุมการตั้งค่า IP และความปลอดภัย',
-        bullets: [
-          'Physical Diagram: แสดงแปลนห้อง ตำแหน่งตู้ Rack 19", Patch Panel (IDC Punch-Down), Wall Outlet, ระยะสาย (ม.) และจุดติดเพดาน PoE AP',
-          'Logical Diagram: แสดงสัญลักษณ์อุปกรณ์สากล หมายเลข IP, Subnet Mask (/24), Default Gateway, VLAN ID และชื่อพอร์ต (G0/0, Fa0/1)',
-          'ตัวอย่าง 2 แผนก: VLAN 10 บัญชี (192.168.10.0/24, GW .1 ที่ G0/0) และ VLAN 20 ไอที (192.168.20.0/24, GW .1 ที่ G0/1)'
-        ],
+        compare: {
+          left: {
+            title: 'Physical Diagram (ผังทางกายภาพ)',
+            badge: 'ทีมช่างเดินสาย & อาคาร',
+            items: [
+              'แสดงแปลนห้อง ตำแหน่งตู้ Rack 19", Patch Panel (IDC Punch-Down) และ Wall Outlet',
+              'ระบุชนิดสาย ระยะสายจริง (เมตร) เพื่อคุมไม่ให้ UTP เกิน 100 ม.',
+              'กำหนดจุดติดเพดาน PoE Access Point และป้ายสาย (Labeling) ตรงกันทุกจุด'
+            ]
+          },
+          right: {
+            title: 'Logical Diagram (ผังเชิงตรรกะ)',
+            badge: 'Network Admin & Security',
+            items: [
+              'แสดงสัญลักษณ์อุปกรณ์สากล หมายเลข IP, Subnet Mask (/24) และ Default Gateway',
+              'ระบุ VLAN ID และชื่อพอร์ตชัดเจน เช่น G0/0, G0/1, Fa0/1',
+              'ตัวอย่าง: VLAN 10 บัญชี (192.168.10.0/24, GW .1 ที่ G0/0) และ VLAN 20 ไอที (.20.0/24 ที่ G0/1)'
+            ]
+          }
+        },
         table: {
           headers: ['รายการเปรียบเทียบ', 'Physical Diagram (ทางกายภาพ)', 'Logical Diagram (เชิงตรรกะ)'],
           rows: [
@@ -110,11 +174,35 @@
         tag: '5.1.3 • Cisco Packet Tracer',
         title: 'อุปกรณ์ สายสัญญาณ และไฟสถานะลิงก์ใน Packet Tracer',
         lead: 'ซอฟต์แวร์จำลองเครือข่ายจาก Cisco ใช้สร้างผัง ต่อสาย และสังเกตไฟสถานะลิงก์ (Link-LED) เพื่อตรวจจุดบกพร่อง',
+        visualCards: [
+          {
+            icon: 'network',
+            badge: 'Straight-Through',
+            title: 'สายตรง (เส้นทึบดำ)',
+            desc: 'ใช้ต่ออุปกรณ์ต่างชนิดกัน เช่น PC ↔ Switch, Router ↔ Switch และ AP ↔ Switch'
+          },
+          {
+            icon: 'shuffle',
+            badge: 'Crossover',
+            title: 'สายไขว้ (เส้นประดำ)',
+            desc: 'ใช้ต่ออุปกรณ์ชนิดเดียวกัน เช่น Switch ↔ Switch, Router ↔ PC (เมื่อไม่มี Auto-MDIX)'
+          },
+          {
+            icon: 'check-circle',
+            badge: 'Green / Amber',
+            title: 'ไฟเขียว & ไฟส้มกะพริบ',
+            desc: 'สามเหลี่ยมเขียว = ลิงก์ Up พร้อมรับส่ง | วงกลมส้มกะพริบ = Switch กำลังตรวจ STP (~30 วินาที)'
+          },
+          {
+            icon: 'x-circle',
+            badge: 'Red Link-LED',
+            title: 'ไฟสามเหลี่ยมสีแดง (Down)',
+            desc: 'พอร์ต Router ปิดค่าเริ่มต้นต้องสั่ง no shutdown หรือต่อสายผิดชนิด / สาย Serial ขาด Clock Rate'
+          }
+        ],
         bullets: [
-          'สาย Copper Straight-Through (เส้นทึบดำ): ต่ออุปกรณ์ต่างชนิดกัน เช่น PC ↔ Switch, Router ↔ Switch, AP ↔ Switch',
-          'สาย Copper Crossover (เส้นประดำ): ต่ออุปกรณ์ชนิดเดียวกัน เช่น Switch ↔ Switch, Router ↔ PC (เมื่อไม่มี Auto-MDIX)',
-          'ไฟสามเหลี่ยมสีเขียว (Green): ลิงก์ Up พร้อมรับส่งข้อมูล | ไฟวงกลมสีส้มกะพริบ (Blinking Amber): พอร์ต Switch กำลังตรวจ STP ~30 วินาที',
-          'ไฟสามเหลี่ยมสีแดง (Red): ลิงก์ Down (พอร์ต Router ปิดค่าเริ่มต้นต้องสั่ง no shutdown หรือต่อสายผิดชนิด / Serial ขาด Clock Rate)'
+          'กดปุ่ม Fast Forward Time ใน Packet Tracer เพื่อข้ามช่วงรอ STP (~30 วินาที) ให้ไฟส้มเปลี่ยนเป็นเขียวได้ทันที',
+          'หากใช้สาย Serial DCE (มีรูปนาฬิกา) ต้องกำหนดคำสั่ง clock rate 64000 และสั่ง no shutdown ทั้งสองฝั่ง'
         ],
         takeaway: 'พอร์ตของ Cisco Router จะอยู่ในสถานะ Administratively Down (ไฟแดง) เสมอจนกว่าผู้ดูแลจะพิมพ์คำสั่ง no shutdown'
       },
@@ -122,13 +210,27 @@
         num: 7,
         tag: '5.1.3 • Cisco IOS CLI & PDU',
         title: 'ชุดคำสั่ง Cisco IOS CLI พื้นฐาน และการส่ง Simple PDU',
+        layout: 'split',
         lead: 'ลำดับโหมดคำสั่งสำหรับเปิดใช้งานพอร์ต Router และเข้าใจสาเหตุที่ Ping/PDU ครั้งแรกขึ้น Failed',
-        bullets: [
-          'ลำดับเข้าโหมดตั้งค่า: enable (User→Privileged) → configure terminal (Global Config) → interface GigabitEthernet 0/0',
-          'คำสั่งตั้ง IP และเปิดพอร์ต: ip address 192.168.1.1 255.255.255.0 ตามด้วย no shutdown (ไฟแดงเปลี่ยนเป็นเขียวทันที)',
-          'การตั้งชื่ออุปกรณ์: hostname R1_PoliChiangMai เพื่อระบุตัวตนในผังองค์กรให้ตรงกับ Logical Diagram',
-          'Simulation Mode (ICMP PDU): การส่งครั้งแรกมักขึ้น Failed เพราะ Router ยังไม่มีตาราง ARP ของปลายทาง แต่ครั้งที่สองจะขึ้น Successful 100%'
+        steps: [
+          { label: 'User → Priv', title: 'พิมพ์ enable', desc: 'เปลี่ยนจากโหมด User EXEC (>) เข้าสู่ Privileged EXEC (#)' },
+          { label: 'Global Config', title: 'configure terminal + hostname', desc: 'ตั้งชื่ออุปกรณ์ เช่น hostname R1_PoliChiangMai ให้ตรงกับ Logical Diagram' },
+          { label: 'Interface Config', title: 'ตั้ง IP + สั่ง no shutdown', desc: 'กำหนด IP/Mask ให้ G0/0 แล้วเปิดพอร์ตจนไฟแดงเปลี่ยนเป็นเขียวทันที' },
+          { label: 'Simulation PDU', title: 'ส่ง Simple PDU 2 ครั้ง', desc: 'ครั้งแรกมักขึ้น Failed เพราะรอ ARP หา MAC ปลายทาง ครั้งที่สองขึ้น Successful 100%' }
         ],
+        cliExample: {
+          title: 'Cisco IOS CLI — Router R1 (GigabitEthernet 0/0)',
+          lines: [
+            { kind: 'cmd', text: 'Router> enable' },
+            { kind: 'cmd', text: 'Router# configure terminal' },
+            { kind: 'cmd', text: 'Router(config)# hostname R1_PoliChiangMai' },
+            { kind: 'cmd', text: 'R1_PoliChiangMai(config)# interface GigabitEthernet 0/0' },
+            { kind: 'cmd', text: 'R1_PoliChiangMai(config-if)# ip address 192.168.1.1 255.255.255.0' },
+            { kind: 'cmd', text: 'R1_PoliChiangMai(config-if)# no shutdown' },
+            { kind: 'ok', text: '%LINK-5-CHANGED: Interface GigabitEthernet0/0, changed state to up' },
+            { kind: 'warn', text: 'Simple PDU ครั้งที่ 1: Failed (รอ ARP) → ครั้งที่ 2: Successful 100%' }
+          ]
+        },
         takeaway: 'พร้อมฝึกคำนวณพอร์ต SOHO กฎ 30% + กฎ 100 ม. และวิเคราะห์ไฟสถานะลิงก์ Packet Tracer 4 กรณีในแท็บ "กิจกรรมโต้ตอบ" ได้เลย'
       }
     ],
@@ -151,6 +253,7 @@
         },
         {
           heading: '2. ผัง Physical Diagram, ตู้ Rack Patch Panel และผัง Logical Diagram',
+          diagram: 'soho-rack-topology',
           body: 'ก่อนติดตั้งจริงต้องจัดทำแผนผัง 2 ชุดคู่กัน: (1) Physical Network Diagram แสดงแปลนห้อง ตำแหน่งตู้ Rack 19 นิ้ว ระยะสายเคเบิลจริงเป็นเมตร จุดติดเพดาน Access Point (PoE) และแผง Patch Panel ซึ่งรับสายฝังผนังจาก Wall Outlet มาเข้าสายด้านหลังด้วยเทคนิค IDC Punch-Down แล้วต่อสาย Patch Cord ด้านหน้าเข้า Switch เพื่อให้ติดป้าย (Labeling) และซ่อมบำรุงง่าย และ (2) Logical Network Diagram แสดงสัญลักษณ์มาตรฐานสากล หมายเลข IP, Subnet Mask (/24), Default Gateway, VLAN ID และชื่ออินเทอร์เฟซ (G0/0, G0/1, Fa0/1)',
           table: {
             headers: ['องค์ประกอบ', 'Physical Diagram', 'Logical Diagram'],
@@ -282,10 +385,30 @@
         tag: '6.1 • สถานการณ์จริงหน้างาน',
         title: 'ค้นหาเจอช้า & ไฟล์หายเมื่อคอมพ์พัง',
         lead: 'งานเครือข่ายยุคใหม่ต้องสืบค้นคู่มือทางการได้ในไม่กี่วินาที และจัดเก็บ/สำรองข้อมูลบน Cloud อย่างปลอดภัย',
-        bullets: [
-          'Situation: ช่างเทคนิคต้องเปิดคู่มือสเปกเราเตอร์/Switch ด่วน และสลับทำงานข้าม Laptop, Tablet, มือถือ',
-          'Complication: พิมพ์ค้นกว้างๆ เจอแต่เว็บโฆษณา หรือแชร์ลิงก์ผิดสิทธิ์จนข้อมูลถูกแก้ รวมถึงพึ่ง Auto-Sync จน Ransomware ซิงค์ล็อกไฟล์ขึ้น Cloud',
-          'Solution: ใช้ 6 Search Operators + เกณฑ์ CRAAP กรองเอกสารทางการ ร่วมกับ Cloud Storage ที่คุมสิทธิ์และสำรองตามกฎ 3-2-1'
+        keyStats: [
+          { value: '6 คำสั่ง', label: 'Search Operators หลัก', note: 'กรองผลนับล้านให้เหลือเฉพาะคู่มือทางการ' },
+          { value: '5 เกณฑ์', label: 'CRAAP Checklist', note: 'ตรวจความน่าเชื่อถือก่อนนำไปตั้งค่าจริง' },
+          { value: '3-2-1', label: 'กฎสำรองข้อมูลสากล', note: 'ป้องกันไฟล์หายจากเครื่องพังและ Ransomware' }
+        ],
+        visualCards: [
+          {
+            icon: 'search',
+            badge: 'Situation',
+            title: 'เปิดสเปกอุปกรณ์ด่วนข้ามหลายเครื่อง',
+            desc: 'ช่างเทคนิคต้องค้นคู่มือเราเตอร์/Switch อย่างรวดเร็ว และสลับทำงานข้าม Laptop, Tablet และมือถือ'
+          },
+          {
+            icon: 'alert',
+            badge: 'Complication',
+            title: 'เจอเว็บโฆษณา & แชร์ผิดสิทธิ์ / Ransomware',
+            desc: 'ค้นกว้างเจอแต่ร้านค้า แชร์ลิงก์ผิดสิทธิ์จนไฟล์ถูกแก้ และพึ่ง Auto-Sync จนมัลแวร์ซิงค์ล็อกไฟล์ขึ้น Cloud'
+          },
+          {
+            icon: 'shield',
+            badge: 'Solution',
+            title: 'Search Operators + CRAAP + Cloud 3-2-1',
+            desc: 'ใช้ 6 Operators กรองเอกสารทางการ ประเมินด้วย CRAAP คุมสิทธิ์ Cloud Storage และสำรองตามกฎ 3-2-1'
+          }
         ],
         takeaway: 'ความเร็วในการหาคู่มือที่ถูกต้อง + วินัยการตั้งสิทธิ์และสำรองข้อมูล 3-2-1 คือเกราะป้องกันสำคัญของช่างไอที'
       },
@@ -294,10 +417,15 @@
         tag: '6.1.1 • กลไก Search Engine',
         title: 'เบื้องหลัง 3 ขั้นของ Search Engine: Crawling → Indexing → Ranking',
         lead: 'Search Engine ไม่ได้วิ่งไปค้นหน้าเว็บทั่วโลกสดๆ ตอนเรากด Enter แต่ค้นจากฐานข้อมูลดัชนีที่จัดเตรียมไว้แล้ว',
-        bullets: [
-          '01 Crawling (ไต่เก็บข้อมูล): ส่งบอทอัตโนมัติ (Web Crawler / Spider) วิ่งตามลิงก์เก็บข้อความ หัวเรื่อง และแท็กทั่วอินเทอร์เน็ต',
-          '02 Indexing (จัดทำดัชนี): วิเคราะห์แยกคำสำคัญ (Keywords) นามสกุลไฟล์ และจัดเรียงลงฐานข้อมูลดัชนีขนาดมหึมา',
-          '03 Ranking (จัดอันดับ SERP): อัลกอริทึมเทียบความตรงประเด็น ความทันสมัย ความน่าเชื่อถือ และ HTTPS เพื่อจัดลำดับแสดงผล'
+        keyStats: [
+          { value: 'Crawler', label: 'บอทไต่เก็บหน้าเว็บ', note: 'เก็บข้อความ หัวเรื่อง และลิงก์ล่วงหน้าตลอดเวลา' },
+          { value: 'Index DB', label: 'ฐานข้อมูลดัชนีกลาง', note: 'ค้นจากดัชนีที่จัดหมวดแล้ว จึงตอบกลับในเสี้ยววินาที' },
+          { value: 'SERP', label: 'ผลลัพธ์จัดอันดับ', note: 'เรียงตามความตรงประเด็น ความน่าเชื่อถือ และ HTTPS' }
+        ],
+        steps: [
+          { label: 'ขั้นที่ 1', title: 'Crawling (ไต่เก็บข้อมูล)', desc: 'ส่งบอทอัตโนมัติ (Web Crawler / Spider) วิ่งตามลิงก์เก็บข้อความ หัวเรื่อง และแท็กทั่วอินเทอร์เน็ต' },
+          { label: 'ขั้นที่ 2', title: 'Indexing (จัดทำดัชนี)', desc: 'วิเคราะห์แยกคำสำคัญ (Keywords) นามสกุลไฟล์ และจัดเรียงลงฐานข้อมูลดัชนีขนาดมหึมา' },
+          { label: 'ขั้นที่ 3', title: 'Ranking (จัดอันดับ SERP)', desc: 'อัลกอริทึมเทียบความตรงประเด็น ความทันสมัย ความน่าเชื่อถือ และ HTTPS เพื่อจัดลำดับแสดงผล' }
         ],
         takeaway: 'เพราะ Search Engine ค้นจากดัชนี (Index) การใส่ Search Operators จึงสั่งกรองฐานข้อมูลได้แม่นยำและตัดโฆษณาออกได้ทันที'
       },
@@ -305,10 +433,22 @@
         num: 3,
         tag: '6.1.1 • 6 Search Operators',
         title: 'กรวยกรองผลลัพธ์ (Search Funnel) ด้วย 6 Search Operators',
+        layout: 'split',
         lead: 'ลดผลลัพธ์นับสิบล้านหน้าที่ปนเว็บขายของ ให้เหลือเฉพาะคู่มือ PDF ทางการจากผู้ผลิตโดยตรง',
-        bullets: [
-          'Search Funnel: คำกว้าง "SOHO design" (10,000,000+ หน้า) → ใส่ site:cisco.com + "SOHO design" (~12,000) → ใส่ filetype:pdf -gaming เหลือ 3 Official PDFs!'
+        steps: [
+          { label: 'กว้างมาก', title: '"SOHO design" → 10,000,000+ หน้า', desc: 'ปนเว็บขายของ รีวิว และบทความทั่วไปที่ไม่ได้มาตรฐาน' },
+          { label: 'กรองโดเมน', title: 'ใส่ site:cisco.com → ~12,000 หน้า', desc: 'จำกัดเฉพาะเอกสารจากเว็บไซต์ผู้ผลิต Cisco โดยตรง' },
+          { label: 'เจาะไฟล์', title: 'ใส่ filetype:pdf -gaming → 3 Official PDFs!', desc: 'ได้คู่มือ PDF ทางการพร้อมใช้งานทันที ตัดโฆษณาเกมมิ่งออก 100%' }
         ],
+        cliExample: {
+          title: 'Search Query Funnel — กรองผลจาก 10M+ เหลือ 3 Official PDFs',
+          lines: [
+            { kind: 'warn', text: 'Query 1: SOHO design                    -> ~10,000,000+ results' },
+            { kind: 'normal', text: 'Query 2: site:cisco.com "SOHO design"   -> ~12,000 results' },
+            { kind: 'cmd', text: 'Query 3: site:cisco.com filetype:pdf "Catalyst 2960" datasheet -gaming' },
+            { kind: 'ok', text: 'Result : 3 Official Cisco PDF Datasheets (ตรงสเปก 100%)' }
+          ]
+        },
         table: {
           headers: ['Operator', 'หน้าที่และการทำงาน', 'ตัวอย่างคำสั่งใช้งานจริง'],
           rows: [
@@ -326,13 +466,43 @@
         num: 4,
         tag: '6.1.1 • Syntax Traps',
         title: 'กฎไวยากรณ์ 3 ข้อที่ห้ามพลาด (Exam Alert!)',
+        layout: 'split',
         lead: 'จุดผิดพลาดเล็กน้อยด้านการเว้นวรรคและตัวพิมพ์ใหญ่ ทำให้ตัวกรอง Search Operators ไม่ทำงาน',
         bullets: [
-          '1. ห้ามเว้นวรรคหลังโคลอน (:) — ต้องพิมพ์ site:cisco.com หรือ filetype:pdf (ห้ามพิมพ์ site: cisco.com)',
-          '2. ห้ามเว้นวรรคหลังเครื่องหมายลบ (-) — ต้องพิมพ์ -gaming ติดกันทันที (ห้ามพิมพ์ - gaming)',
-          '3. คำว่า OR ต้องพิมพ์ตัวพิมพ์ใหญ่ทั้งหมด — หากพิมพ์ or ตัวเล็ก ระบบจะมองเป็นคำเชื่อมทั่วไป',
-          'ตัวอย่างหน้างานจากใบงานที่ 16: "Event ID 4013" "DNS Server" site:learn.microsoft.com และ "T568B" diagram filetype:png OR filetype:jpg'
+          '1. ห้ามเว้นวรรคหลังโคลอน (:) — ต้องพิมพ์ site:cisco.com หรือ filetype:pdf ติดกันทันที',
+          '2. ห้ามเว้นวรรคหลังเครื่องหมายลบ (-) — ต้องพิมพ์ -gaming ติดกันทันทีเพื่อตัดคำนั้นออก',
+          '3. คำว่า OR ต้องพิมพ์ตัวพิมพ์ใหญ่ทั้งหมด — หากพิมพ์ or ตัวเล็ก ระบบจะมองเป็นคำเชื่อมทั่วไป'
         ],
+        cliExample: {
+          title: 'ตัวอย่างคำสั่งค้นหาจริงจากใบงานที่ 16',
+          lines: [
+            { kind: 'cmd', text: '"Event ID 4013" "DNS Server" site:learn.microsoft.com' },
+            { kind: 'ok', text: '✓ ค้น Error 4013 ตรงตัวจากเอกสารทางการของ Microsoft' },
+            { kind: 'cmd', text: '"T568B" diagram filetype:png OR filetype:jpg' },
+            { kind: 'ok', text: '✓ ได้ผังสีสายแลน T568B ทั้งไฟล์ PNG และ JPG' },
+            { kind: 'warn', text: '✗ ผิด: site: cisco.com filetype: pdf - gaming or datasheet' }
+          ]
+        },
+        compare: {
+          left: {
+            title: 'รูปแบบที่ถูกต้อง ✓',
+            badge: 'ตัวกรองทำงาน 100%',
+            items: [
+              'site:cisco.com filetype:pdf (ไม่มีช่องว่างหลังโคลอน)',
+              'datasheet -gaming (ไม่มีช่องว่างหลังเครื่องหมายลบ)',
+              'filetype:png OR filetype:jpg (OR ตัวพิมพ์ใหญ่ทั้งหมด)'
+            ]
+          },
+          right: {
+            title: 'รูปแบบที่ผิด ✗ (กับดักข้อสอบ)',
+            badge: 'ตัวกรองไม่ทำงาน',
+            items: [
+              'site: cisco.com หรือ filetype: pdf (เผลอเคาะเว้นวรรค)',
+              'datasheet - gaming (เว้นวรรคหลังลบ ระบบไม่ตัดคำ)',
+              'WPA2 or WPA3 (พิมพ์ or ตัวเล็กไม่ถือเป็นตัวดำเนินการ)'
+            ]
+          }
+        },
         takeaway: 'ตรวจ 3 จุดก่อนกดค้นหาทุกครั้ง: หลัง : ติดกัน, หลัง - ติดกัน, และ OR ตัวพิมพ์ใหญ่เสมอ'
       },
       {
@@ -340,8 +510,31 @@
         tag: '6.1.1 • เกณฑ์ CRAAP 5 ข้อ',
         title: 'ประเมินความน่าเชื่อถือสารสนเทศด้วย CRAAP Checklist',
         lead: 'ก่อนนำค่าสเปก คำสั่งตั้งค่า หรือไดรเวอร์ไปใช้บนระบบจริง ต้องประเมินแหล่งที่มาด้วยหลัก CRAAP 5 ข้อ',
-        bullets: [
-          'ให้ความเชื่อถือสูงสุดกับโดเมนผู้ผลิต (cisco.com, intel.com), สถาบันการศึกษา (.ac.th, .edu), รัฐ (.go.th) และองค์กรมาตรฐาน (ietf.org, ieee.org)'
+        visualCards: [
+          {
+            icon: 'clock',
+            badge: 'C — Currency',
+            title: 'เช็กความทันสมัย',
+            desc: 'ดูปีที่เผยแพร่และเวอร์ชันเฟิร์มแวร์ล่าสุด ไม่นำคู่มือตกรุ่นมาตั้งค่าอุปกรณ์ใหม่'
+          },
+          {
+            icon: 'award',
+            badge: 'A — Authority',
+            title: 'โดเมนทางการเชื่อถือสูงสุด',
+            desc: 'ผู้ผลิต (cisco.com, intel.com), สถาบันการศึกษา (.ac.th, .edu), รัฐ (.go.th), ietf.org, ieee.org'
+          },
+          {
+            icon: 'check-circle',
+            badge: 'R & A',
+            title: 'ตรงรุ่น & แม่นยำตรวจสอบได้',
+            desc: 'ตรงรุ่นอุปกรณ์ที่กำลังซ่อม มีแหล่งอ้างอิงชัดเจน และตัวเลขสเปกตรงกันหลายแหล่ง'
+          },
+          {
+            icon: 'shield',
+            badge: 'P — Purpose',
+            title: 'แยกความรู้จากโฆษณาแฝง',
+            desc: 'ระวังเว็บโฆษณาแฝงหรือลิงก์โหลดไดรเวอร์ปลอมที่อาจแถมมัลแวร์ทำระบบล่ม'
+          }
         ],
         table: {
           headers: ['เกณฑ์ CRAAP', 'คำถามหลัก', 'จุดตรวจสอบสำคัญ'],
@@ -360,10 +553,30 @@
         tag: '6.1.2 • Cloud Services 3 ชั้น',
         title: 'Cloud Computing: เปรียบเทียบ IaaS, PaaS และ SaaS',
         lead: 'เปลี่ยนจากการซื้อเซิร์ฟเวอร์ตั้งเอง (On-Premises) มาใช้บริการคลาวด์แบบ On-Demand, Pay-as-you-go และ Elastic Scale',
-        bullets: [
-          'IaaS (Infrastructure): เช่าฮาร์ดแวร์เสมือน (VM, Network, Storage) ผู้ใช้ลงและดูแล OS/App เอง เช่น AWS EC2, Google Compute Engine',
-          'PaaS (Platform): ผู้ให้บริการดูแล OS และ Runtime ให้พร้อม นักพัฒนาแค่เขียนโค้ดและจัดการข้อมูล เช่น Firebase, Google App Engine',
-          'SaaS (Software): ซอฟต์แวร์พร้อมใช้งานทันทีผ่านเบราว์เซอร์ ผู้ให้บริการดูแลครบ 100% เช่น Google Workspace, Microsoft 365, Google Drive'
+        keyStats: [
+          { value: 'On-Demand', label: 'เปิดใช้ได้ทันที', note: 'ไม่ต้องรอสั่งซื้อและติดตั้งเซิร์ฟเวอร์เอง' },
+          { value: 'Pay-as-you-go', label: 'จ่ายตามการใช้งานจริง', note: 'ลดต้นทุนฮาร์ดแวร์และค่าไฟห้องเซิร์ฟเวอร์' },
+          { value: 'Elastic Scale', label: 'ขยาย–ลดขนาดยืดหยุ่น', note: 'เพิ่มทรัพยากรรองรับผู้ใช้จำนวนมากได้ทันที' }
+        ],
+        visualCards: [
+          {
+            icon: 'server',
+            badge: 'IaaS',
+            title: 'Infrastructure as a Service',
+            desc: 'เช่าฮาร์ดแวร์เสมือน (VM, Network, Storage) ผู้ใช้ลงและดูแล OS/App เอง เช่น AWS EC2, Google Compute Engine'
+          },
+          {
+            icon: 'cpu',
+            badge: 'PaaS',
+            title: 'Platform as a Service',
+            desc: 'ผู้ให้บริการดูแล OS และ Runtime ให้พร้อม นักพัฒนาแค่เขียนโค้ดและจัดการข้อมูล เช่น Firebase, Google App Engine'
+          },
+          {
+            icon: 'globe',
+            badge: 'SaaS',
+            title: 'Software as a Service',
+            desc: 'ซอฟต์แวร์พร้อมใช้งานทันทีผ่านเบราว์เซอร์ ผู้ให้บริการดูแลครบ 100% เช่น Google Workspace, Microsoft 365, Google Drive'
+          }
         ],
         table: {
           headers: ['รูปแบบบริการ', 'ผู้ให้บริการดูแล', 'ผู้ใช้งานดูแล', 'ตัวอย่างบริการจริง'],
@@ -380,10 +593,34 @@
         num: 7,
         tag: '6.1.2 • Access Control & 3-2-1',
         title: 'สิทธิ์แชร์ Cloud Storage และกฎสำรองข้อมูลสากล 3-2-1',
+        diagram: 'cloud-321-backup',
         lead: 'ป้องกันข้อมูลรั่วไหลด้วยการกำหนดสิทธิ์แบบน้อยที่สุด (Least Privilege) และป้องกันไฟล์หาย/Ransomware ด้วยกฎ 3-2-1',
+        keyStats: [
+          { value: '3 ชุด', label: '3 Copies (สำเนาข้อมูล)', note: '1 ชุดต้นฉบับใช้งาน + 2 ชุดสำรอง' },
+          { value: '2 สื่อ', label: '2 Different Media', note: 'กระจายสื่อต่างชนิด เช่น SSD + NAS HDD' },
+          { value: '1 Off-site', label: '1 ชุดนอกสถานที่', note: 'Cloud เข้ารหัส AES-256 + Version History' }
+        ],
+        visualCards: [
+          {
+            icon: 'lock',
+            badge: 'Viewer',
+            title: 'ผู้ดู (อ่านอย่างเดียว)',
+            desc: 'เปิดอ่านเอกสารได้อย่างเดียว สามารถปิดสิทธิ์ดาวน์โหลด/พิมพ์สำหรับไฟล์สำคัญได้'
+          },
+          {
+            icon: 'clipboard',
+            badge: 'Commenter',
+            title: 'ผู้แสดงความคิดเห็น',
+            desc: 'ตรวจทานและพิมพ์ข้อเสนอแนะได้ แต่ไม่สามารถแก้ไขเนื้อหาต้นฉบับโดยตรง'
+          },
+          {
+            icon: 'users',
+            badge: 'Editor',
+            title: 'ผู้แก้ไขร่วมกัน',
+            desc: 'แก้ไขไฟล์ร่วมกันแบบ Real-time ควรจำกัดสิทธิ์เฉพาะอีเมลสมาชิกในทีมเท่านั้น'
+          }
+        ],
         bullets: [
-          'สิทธิ์ 3 ระดับบน Cloud Storage: Viewer (เปิดดูอย่างเดียว/ปิดดาวน์โหลดได้), Commenter (แสดงความเห็นแต่แก้ต้นฉบับไม่ได้), Editor (แก้ไขร่วมกันแบบ Real-time)',
-          'กฎสำรองข้อมูล 3-2-1: เก็บข้อมูลอย่างน้อย 3 ชุด (1 ต้นฉบับ + 2 สำรอง) | บนสื่อบันทึกต่างชนิด ≥ 2 ชนิด (เช่น SSD + NAS HDD) | และ 1 ชุดอยู่นอกสถานที่ (Off-site Cloud / เข้ารหัส AES-256)',
           'กู้คืนจาก Ransomware: ห้ามจ่ายค่าไถ่เด็ดขาด! ให้ตัดเน็ตเครื่องที่ติดทันที → ล้างเครื่อง Clean Install → กู้ไฟล์จาก Cloud Version History หรือ Air-gapped Backup'
         ],
         takeaway: 'Auto-Sync อย่างเดียวไม่ใช่การสำรองข้อมูลที่สมบูรณ์ เพราะหากติด Ransomware ไฟล์ที่ถูกเข้ารหัสจะซิงค์ทับบน Cloud ด้วย จึงต้องมี Version History หรือ Air-gap เสมอ'
@@ -436,6 +673,7 @@
         },
         {
           heading: '4. การกำหนดสิทธิ์ Cloud Storage และกฎสำรองข้อมูล 3-2-1 Backup Rule',
+          diagram: 'cloud-321-backup',
           body: 'การใช้งาน Cloud Storage (Google Drive / OneDrive) ในทีมต้องกำหนดสิทธิ์การแชร์ให้เหมาะกับบทบาท ได้แก่ Viewer (ดูอย่างเดียว ปิดการดาวน์โหลดได้สำหรับเอกสารสำคัญ), Commenter (แสดงความคิดเห็นตรวจงานได้แต่แก้ต้นฉบับไม่ได้) และ Editor (แก้ไขร่วมกันแบบ Real-time โดยจำกัดเฉพาะอีเมลสมาชิก) ส่วนการสำรองข้อมูลเพื่อรับมือฮาร์ดดิสก์เสีย ภัยพิบัติ หรือ Ransomware ต้องยึดกฎ 3-2-1 เสมอ',
           table: {
             headers: ['องค์ประกอบกฎ 3-2-1', 'ความหมายและวิธีปฏิบัติจริง', 'ตัวอย่างสื่อและมาตรการป้องกัน'],
@@ -539,11 +777,32 @@
         num: 1,
         tag: '6.2 • ภาพรวมและสถานการณ์',
         title: 'ทำไมเครือข่ายยุคใหม่ต้องทั้ง "เร็ว (< 5 ms)" และ "ถูกกฎหมาย"?',
+        diagram: 'cyberlaw-papa-trends',
         lead: 'เมื่อเซ็นเซอร์ IoT นับพันเชื่อมต่อพร้อมกัน ความหน่วงต่ำ การควบคุมอัตโนมัติ และการปฏิบัติตาม พ.ร.บ.คอมพิวเตอร์ฯ คือหัวใจหลัก',
-        bullets: [
-          'Situation: อาคารอัจฉริยะและโรงงานติดตั้งกล้องและเซ็นเซอร์ IoT จำนวนมากผ่านเครือข่ายความเร็วสูง',
-          'Complication: ส่งข้อมูลดิบขึ้น Cloud ทั้งหมดทำให้คอขวดและดีเลย์สูง (~48 ms) และหากไม่เก็บ Log หรือใช้สิทธิ์ผิดจะผิด พ.ร.บ.คอมพิวเตอร์ฯ',
-          'Solution: ประมวลผลหน้างานด้วย Edge Computing (< 5 ms) + คุมเครือข่ายด้วย SDN ควบคู่การเก็บ Traffic Log ≥ 90 วันและยึดจรรยาบรรณไอที'
+        keyStats: [
+          { value: '< 5 ms', label: 'ความหน่วง Edge Computing', note: 'ตัดสินใจฉุกเฉินหน้างานทันท่วงที' },
+          { value: '≥ 90 วัน', label: 'เก็บ Traffic Log (ม.26)', note: 'หน้าที่ตามกฎหมายของสถานศึกษา/องค์กร' },
+          { value: '4 หลัก', label: 'จรรยาบรรณไอที PAPA', note: 'Privacy • Accuracy • Property • Accessibility' }
+        ],
+        visualCards: [
+          {
+            icon: 'cpu',
+            badge: 'Situation',
+            title: 'อาคารและโรงงานติด IoT นับพันจุด',
+            desc: 'กล้องอัจฉริยะและเซ็นเซอร์อุตสาหกรรมส่งข้อมูลผ่านเครือข่ายความเร็วสูงตลอด 24 ชั่วโมง'
+          },
+          {
+            icon: 'alert',
+            badge: 'Complication',
+            title: 'ดีเลย์สูง (~48 ms) & เสี่ยงผิดกฎหมาย',
+            desc: 'ส่งข้อมูลดิบขึ้น Cloud ทั้งหมดทำให้คอขวด และหากไม่เก็บ Log หรือใช้สิทธิ์ผิดจะผิด พ.ร.บ.คอมพิวเตอร์ฯ'
+          },
+          {
+            icon: 'shield',
+            badge: 'Solution',
+            title: 'Edge + SDN ควบคู่ พ.ร.บ.ฯ & PAPA',
+            desc: 'ประมวลผลหน้างานด้วย Edge (< 5 ms) + คุมศูนย์กลางด้วย SDN พร้อมเก็บ Log ≥ 90 วันและยึดจรรยาบรรณ'
+          }
         ],
         takeaway: 'ความเก่งด้านเทคนิคเครือข่ายต้องเดินคู่กับความรับผิดชอบทางกฎหมายและจรรยาบรรณวิชาชีพเสมอ'
       },
@@ -552,12 +811,31 @@
         tag: '6.2.1 • IoT & Edge Computing',
         title: 'IoT ส่งขึ้น Cloud ล้วน (~48 ms) vs Edge Computing (< 5 ms)',
         lead: 'วาง Edge Gateway ประมวลผลใกล้เซ็นเซอร์หน้างาน ช่วยลดความหน่วง ประหยัดแบนด์วิดท์ และทำงานต่อได้แม้เน็ตหลุด',
-        bullets: [
-          'ข้อจำกัดแบบ Cloud ล้วน: ความหน่วงสูง (~30–80 ms), เปลือง Bandwidth WAN เพราะส่งข้อมูลดิบซ้ำซ้อน และหยุดชะงักเมื่อเน็ตหลุด',
-          'ประโยชน์ 1 — ลด Latency < 5 ms (เช่น 3.2 ms): ตอบสนองเหตุฉุกเฉินทันท่วงที เหมาะกับรถไร้คนขับและหุ่นยนต์โรงงาน',
-          'ประโยชน์ 2 — ลด Bandwidth WAN: กรองข้อมูลซ้ำซ้อนหน้างาน ส่งเฉพาะค่าผิดปกติหรือสรุปรายชั่วโมงขึ้น Cloud',
-          'ประโยชน์ 3 — ทำงานต่อได้แม้เน็ตหลุด: มี Offline Buffer บันทึกชั่วคราวและสั่งงานอุปกรณ์ภายในต่อได้อัตโนมัติ'
+        keyStats: [
+          { value: '~48 ms', label: 'Remote Cloud ล้วน', note: 'ความหน่วงสูง (~30–80 ms) และเปลือง WAN' },
+          { value: '3.2 ms', label: 'Edge Computing หน้างาน', note: 'ต่ำกว่า 5 ms เหมาะกับรถไร้คนขับและหุ่นยนต์' },
+          { value: 'Offline Buffer', label: 'ทำงานต่อได้แม้เน็ตหลุด', note: 'บันทึกชั่วคราวและสั่งงานภายในต่ออัตโนมัติ' }
         ],
+        compare: {
+          left: {
+            title: 'ส่งขึ้น Remote Cloud ล้วน',
+            badge: 'Latency ~30–80 ms',
+            items: [
+              'ต้องส่งข้อมูลดิบจากเซ็นเซอร์ทั้งหมดข้าม WAN ทำให้เกิดคอขวดและดีเลย์สูง',
+              'เปลืองแบนด์วิดท์อินเทอร์เน็ตและค่าส่งข้อมูลซ้ำซ้อนจำนวนมาก',
+              'เมื่ออินเทอร์เน็ต WAN หลุด อุปกรณ์หน้างานอาจหยุดชะงักทันที'
+            ]
+          },
+          right: {
+            title: 'ประมวลผลที่ Edge Computing',
+            badge: 'Latency < 5 ms',
+            items: [
+              'ลดความหน่วงเหลือระดับ 3.2 ms ตอบสนองเหตุฉุกเฉินและควบคุมเครื่องจักรได้ทันเวลา',
+              'คัดกรองข้อมูลซ้ำซ้อนหน้างาน ส่งเฉพาะค่าผิดปกติหรือสรุปรายชั่วโมงขึ้น Cloud',
+              'มี Offline Buffer ทำงานและสั่งงานอุปกรณ์ภายในต่อได้แม้เน็ตภายนอกหลุด'
+            ]
+          }
+        },
         takeaway: 'Edge Computing ไม่ได้มาแทน Cloud แต่ทำงานร่วมกัน: Edge ตัดสินใจด่วนหน้างาน (< 5 ms), Cloud วิเคราะห์สถิติและ AI ภาพรวม'
       },
       {
@@ -565,6 +843,12 @@
         tag: '6.2.1 • 5G/6G, Wi-Fi 7 & IPv6',
         title: 'มาตรฐานการเชื่อมต่อแห่งอนาคต: 5G/6G, Wi-Fi 7 และ IPv6',
         lead: 'โครงสร้างไร้สายความเร็วสูงพิเศษควบคู่พื้นที่แอดเดรส 128 บิต เพื่อรองรับอุปกรณ์ IoT นับหมื่นล้านชิ้นทั่วโลก',
+        keyStats: [
+          { value: '10–20 Gbps', label: 'เครือข่าย 5G', note: 'Latency ~1 ms • 1M อุปกรณ์/ตร.กม.' },
+          { value: '100+ Gbps', label: 'เครือข่าย 6G', note: 'Latency < 0.1 ms • Sub-THz + AI-Native' },
+          { value: '~46 Gbps', label: 'Wi-Fi 7 (802.11be)', note: 'Multi-Link Operation (MLO) รวมหลายย่าน' },
+          { value: '128 บิต', label: 'แอดเดรส IPv6', note: '3.4×10^38 IP แก้ปัญหา IPv4 หมดโลก' }
+        ],
         bullets: [
           'IoT หนาแน่นระดับ 1 ล้านอุปกรณ์/ตร.กม. ต้องการทั้งแบนด์วิดท์สูงจาก 5G/Wi-Fi 7 และพื้นที่แอดเดรสจาก IPv6 แทน IPv4 ที่หมดโลกแล้ว'
         ],
@@ -584,11 +868,31 @@
         tag: '6.2.1 • SDN & AI-Ops',
         title: 'SDN (Software-Defined Networking) และเครือข่ายอัจฉริยะ AI-Ops',
         lead: 'เปลี่ยนจากการล็อกอินตั้งค่า CLI ทีละสวิตช์ มาเป็นการแยก Control Plane ไว้ที่ศูนย์กลางและสั่งงานอัตโนมัติ',
-        bullets: [
-          'เครือข่ายแบบเดิม: Switch ทุกตัวมี Control Plane แยกกัน หากมี 24–200 ตัวต้องตั้งค่าทีละเครื่อง เสี่ยงตั้งค่าผิดพลาดสูง',
-          'สถาปัตยกรรม SDN: แยกสมองควบคุม (Control Plane) ออกจากตัวส่งต่อแพ็กเก็ต (Data Plane) มารวมที่ SDN Controller กลาง',
-          'การสั่งการ: SDN Controller ส่งนโยบายลงทุกสวิตช์ผ่าน OpenFlow / Southbound API (Zero-Touch Provisioning)',
-          'AI-Ops / AI Self-Healing: ใช้ AI วิเคราะห์ Telemetry ตรวจจับสายหลุด คอขวด หรือภัยคุกคาม แล้วสลับเส้นทางสำรอง/บล็อกได้เองอัตโนมัติ'
+        compare: {
+          left: {
+            title: 'เครือข่ายแบบดั้งเดิม (Traditional)',
+            badge: 'ตั้งค่าทีละสวิตช์',
+            items: [
+              'Switch ทุกตัวผูก Control Plane และ Data Plane ไว้ด้วยกัน',
+              'มีอุปกรณ์ 24–200 ตัวต้องล็อกอิน CLI ตั้งค่าทีละเครื่อง',
+              'ใช้เวลานาน เสี่ยงพิมพ์ผิด (Human Error) และสลับเส้นทางช้า'
+            ]
+          },
+          right: {
+            title: 'SDN + AI-Ops ยุคใหม่',
+            badge: 'ควบคุมศูนย์กลางอัตโนมัติ',
+            items: [
+              'แยก Control Plane มารวมที่ SDN Controller และปล่อย Switch ทำ Data Plane',
+              'ส่งนโยบายลงทุกสวิตช์ครั้งเดียวผ่าน OpenFlow / Southbound API (Zero-Touch)',
+              'AI Self-Healing วิเคราะห์ Telemetry สลับเส้นทางสำรองและบล็อกภัยคุกคามอัตโนมัติ'
+            ]
+          }
+        },
+        steps: [
+          { label: 'ชั้นแอป', title: 'Application & AI-Ops', desc: 'วิเคราะห์ Telemetry ตรวจจับสายหลุด คอขวด หรือภัยคุกคามแล้วทำ Self-Healing อัตโนมัติ' },
+          { label: 'สมองกลาง', title: 'SDN Controller (Control Plane)', desc: 'รวมศูนย์การตัดสินใจเส้นทางและนโยบายความปลอดภัยไว้จุดเดียว' },
+          { label: 'ช่องสั่งการ', title: 'OpenFlow / Southbound API', desc: 'ผลักค่า Config ลงอุปกรณ์เครือข่ายทั้งหมดพร้อมกัน (Zero-Touch Provisioning)' },
+          { label: 'ชั้นส่งข้อมูล', title: 'Switches (Data Plane)', desc: 'โฟกัสการส่งต่อแพ็กเก็ตความเร็วสูงตามตารางเส้นทางที่ Controller กำหนด' }
         ],
         takeaway: 'หัวใจของ SDN คือ "แยก Control Plane ออกจาก Data Plane" แก้นโยบายครั้งเดียวที่ Controller มีผลครบทุก Switch ทันที'
       },
@@ -597,6 +901,12 @@
         tag: '6.2.2 • พ.ร.บ. คอมพิวเตอร์ฯ (1)',
         title: 'ฐานความผิดต่อระบบและข้อมูลคอมพิวเตอร์ (มาตรา 5, 6, 7, 9, 10)',
         lead: 'พระราชบัญญัติว่าด้วยการกระทำความผิดเกี่ยวกับคอมพิวเตอร์ พ.ศ. 2550 และ (ฉบับที่ 2) พ.ศ. 2560 ที่นักศึกษาไอทีต้องรู้',
+        keyStats: [
+          { value: '6 ด. / 1 หมื่น', label: 'มาตรา 5', note: 'เข้าถึงระบบคอมพิวเตอร์โดยมิชอบ' },
+          { value: '1 ปี / 2 หมื่น', label: 'มาตรา 6', note: 'เปิดเผยรหัส/มาตรการป้องกันโดยมิชอบ' },
+          { value: '2 ปี / 4 หมื่น', label: 'มาตรา 7', note: 'เข้าถึงข้อมูลคอมพิวเตอร์โดยมิชอบ' },
+          { value: '5 ปี / 1 แสน', label: 'มาตรา 9–10', note: 'ทำลาย/แก้ข้อมูล หรือยิง DoS/DDoS' }
+        ],
         bullets: [
           'ความผิดกลุ่มนี้คุ้มครองทั้ง "ตัวระบบคอมพิวเตอร์" และ "ข้อมูลคอมพิวเตอร์" จากการแอบเข้าถึง แก้ไข ทำลาย หรือโจมตีระบบ'
         ],
@@ -617,12 +927,31 @@
         tag: '6.2.2 • พ.ร.บ. คอมพิวเตอร์ฯ (2)',
         title: 'สแปม ข้อมูลเท็จ ตัดต่อภาพ และหน้าที่เก็บ Log (มาตรา 11, 14, 16, 26)',
         lead: 'มาตราที่ปรับปรุงชัดเจนใน พ.ร.บ. คอมพิวเตอร์ฯ ฉบับที่ 2 พ.ศ. 2560 เกี่ยวข้องโดยตรงกับการใช้โซเชียลและงานผู้ดูแลระบบ',
-        bullets: [
-          'มาตรา 11 วรรค 1: ปลอม/ปกปิดแหล่งที่มาส่งข้อความรบกวนระบบ (ปรับไม่เกิน 100,000 บาท)',
-          'มาตรา 11 วรรค 2: ส่งสแปม/อีเมลโฆษณาโดยไม่มีปุ่มยกเลิก (Unsubscribe) ให้บอกเลิกได้ง่าย (ปรับไม่เกิน 200,000 บาท)',
-          'มาตรา 14: นำเข้าข้อมูลปลอม/เท็จที่กระทบประชาชนหรือความมั่นคง หรือข้อมูลลามกสาธารณะ (คุก ≤ 5 ปี หรือปรับ ≤ 100,000 บาท)',
-          'มาตรา 16: นำเข้าภาพสร้าง/ตัดต่อ/ดัดแปลงทำให้ผู้อื่นเสียชื่อเสียง ถูกดูหมิ่น หรืออับอาย (คุก ≤ 3 ปี และปรับ ≤ 200,000 บาท)',
-          'มาตรา 26 (หน้าที่ผู้ให้บริการ/สถานศึกษา/องค์กร): ต้องเก็บรักษาข้อมูลจราจรทางคอมพิวเตอร์ (Traffic Log) ไว้ไม่น้อยกว่า 90 วัน'
+        visualCards: [
+          {
+            icon: 'alert',
+            badge: 'มาตรา 11',
+            title: 'ปลอมแหล่งที่มา & ส่งสแปม',
+            desc: 'วรรค 1 ปลอม/ปกปิดแหล่งที่มารบกวน (ปรับ ≤ 1 แสน) | วรรค 2 สแปมไร้ปุ่ม Unsubscribe (ปรับ ≤ 2 แสน)'
+          },
+          {
+            icon: 'shield',
+            badge: 'มาตรา 14',
+            title: 'ข้อมูลปลอม/เท็จ & ลามกสาธารณะ',
+            desc: 'นำเข้าข้อมูลปลอม/เท็จที่กระทบประชาชนหรือความมั่นคง หรือข้อมูลลามกสาธารณะ (คุก ≤ 5 ปี หรือปรับ ≤ 1 แสน)'
+          },
+          {
+            icon: 'x-circle',
+            badge: 'มาตรา 16',
+            title: 'ตัดต่อภาพทำให้เสียชื่อเสียง',
+            desc: 'นำเข้าภาพสร้าง/ตัดต่อ/ดัดแปลงทำให้ผู้อื่นเสียชื่อเสียง ถูกดูหมิ่น หรืออับอาย (คุก ≤ 3 ปี และปรับ ≤ 2 แสน)'
+          },
+          {
+            icon: 'clock',
+            badge: 'มาตรา 26',
+            title: 'หน้าที่เก็บ Traffic Log ≥ 90 วัน',
+            desc: 'ผู้ให้บริการ สถานศึกษา และองค์กรต้องเก็บรักษาข้อมูลจราจรทางคอมพิวเตอร์ไว้ไม่น้อยกว่า 90 วัน (ฝ่าฝืนปรับ ≤ 5 แสน)'
+          }
         ],
         takeaway: 'ผู้ดูแลเครือข่ายโรงเรียน/องค์กรต้องตั้งค่า Syslog เก็บ Traffic Log อย่างน้อย 90 วันตามมาตรา 26 เพื่อเป็นหลักฐานเมื่อเกิดเหตุไซเบอร์'
       },
@@ -631,13 +960,52 @@
         tag: '6.2.2 • จรรยาบรรณไอที PAPA',
         title: 'จรรยาบรรณวิชาชีพไอที 4 หลัก (PAPA) และกรณีศึกษา Admin',
         lead: 'หลักจริยธรรมสารสนเทศ 4 ประการที่ช่างเทคนิคเครือข่ายและผู้ดูแลระบบต้องยึดถือตลอดการทำงาน',
-        bullets: [
-          'P — Privacy (ความเป็นส่วนตัว): เคารพข้อมูลส่วนบุคคล ไม่แอบเปิดอ่านหรือคัดลอกข้อมูลผู้อื่นแม้ตนจะมีสิทธิ์ Admin',
-          'A — Accuracy (ความถูกต้องแม่นยำ): ตรวจสอบความถูกต้องของข้อมูลและรายงาน ไม่บิดเบือนหรือปลอมแปลงบันทึก Log',
-          'P — Property (ทรัพย์สินทางปัญญา): ไม่ละเมิดลิขสิทธิ์ซอฟต์แวร์ ใช้โปรแกรมถูกกฎหมาย และให้เครดิตแหล่งที่มา',
-          'A — Accessibility (การเข้าถึงอย่างเหมาะสม): ออกแบบระบบให้ผู้มีสิทธิ์เข้าถึงได้เท่าเทียม และป้องกันการเข้าถึงโดยมิชอบ',
-          'กรณีศึกษานายสมชาย: ช่างไอทีใช้สิทธิ์ Admin คัดลอกไฟล์เงินเดือนผู้บริหารกลับบ้าน → ผิดจรรยาบรรณ Privacy ร้ายแรง และเข้าข่ายผิด พ.ร.บ.ฯ มาตรา 7'
+        visualCards: [
+          {
+            icon: 'lock',
+            badge: 'P — Privacy',
+            title: 'ความเป็นส่วนตัว',
+            desc: 'เคารพข้อมูลส่วนบุคคล ไม่แอบเปิดอ่านหรือคัดลอกข้อมูลผู้อื่นแม้ตนจะมีสิทธิ์ Administrator'
+          },
+          {
+            icon: 'check-circle',
+            badge: 'A — Accuracy',
+            title: 'ความถูกต้องแม่นยำ',
+            desc: 'ตรวจสอบความถูกต้องของข้อมูลและรายงาน ไม่บิดเบือนหรือปลอมแปลงบันทึก Log'
+          },
+          {
+            icon: 'award',
+            badge: 'P — Property',
+            title: 'ทรัพย์สินทางปัญญา',
+            desc: 'ไม่ละเมิดลิขสิทธิ์ซอฟต์แวร์ ใช้โปรแกรมถูกกฎหมาย และให้เครดิตแหล่งที่มาเสมอ'
+          },
+          {
+            icon: 'users',
+            badge: 'A — Accessibility',
+            title: 'การเข้าถึงอย่างเหมาะสม',
+            desc: 'ออกแบบระบบให้ผู้มีสิทธิ์เข้าถึงได้เท่าเทียม และป้องกันการเข้าถึงข้อมูลโดยมิชอบ'
+          }
         ],
+        compare: {
+          left: {
+            title: 'แนวปฏิบัติ Admin ที่ยึดหลัก PAPA ✓',
+            badge: 'มืออาชีพ',
+            items: [
+              'ใช้สิทธิ์ Administrator เฉพาะงานบำรุงรักษาและป้องกันระบบตามขอบเขตหน้าที่',
+              'ไม่เปิดอ่านหรือคัดลอกไฟล์ส่วนบุคคล/ไฟล์เงินเดือนของผู้บริหาร',
+              'เก็บรักษาบันทึก Log ให้ถูกต้องครบ ≥ 90 วันโดยไม่แก้ไขปลอมแปลง'
+            ]
+          },
+          right: {
+            title: 'กรณีศึกษานายสมชาย (ละเมิดจรรยาบรรณ ✗)',
+            badge: 'ผิด Privacy + ม.7',
+            items: [
+              'ใช้สิทธิ์ Admin แอบคัดลอกไฟล์เงินเดือนผู้บริหารลงแฟลชไดรฟ์กลับบ้าน',
+              'ผิดจรรยาบรรณข้อ Privacy อย่างร้ายแรง ทำลายความไว้วางใจขององค์กร',
+              'เข้าข่ายผิด พ.ร.บ. คอมพิวเตอร์ฯ มาตรา 7 (คุก ≤ 2 ปี หรือปรับ ≤ 40,000 บาท)'
+            ]
+          }
+        },
         takeaway: 'สิทธิ์ Administrator มีไว้เพื่อ "ดูแลและปกป้องระบบ" ไม่ใช่เพื่อแอบดูข้อมูลส่วนตัวของผู้อื่น — ลองฝึกตัดสินคดีในแท็บ "กิจกรรมโต้ตอบ" ได้เลย'
       }
     ],
@@ -681,6 +1049,7 @@
         },
         {
           heading: '4. จรรยาบรรณวิชาชีพเทคโนโลยีสารสนเทศ 4 หลัก (PAPA) และกรณีศึกษา',
+          diagram: 'cyberlaw-papa-trends',
           body: 'หลักจรรยาบรรณสากล PAPA ประกอบด้วย (1) Privacy การเคารพความเป็นส่วนตัวและไม่แอบดูข้อมูลลูกค้า/องค์กร (2) Accuracy การรับรองความถูกต้องแม่นยำของข้อมูลไม่ปลอมแปลง (3) Property การเคารพทรัพย์สินทางปัญญาไม่ใช้ซอฟต์แวร์เถื่อน และ (4) Accessibility การจัดสิทธิ์เข้าถึงข้อมูลอย่างเป็นธรรมและปลอดภัย',
           callout: 'กรณีศึกษานายสมชาย (ใบงานที่ 17): ช่างเทคนิคใช้สิทธิ์ Administrator แอบคัดลอกไฟล์บัญชีเงินเดือนผู้บริหารลงแฟลชไดรฟ์กลับบ้าน ถือว่าผิดจรรยาบรรณ Privacy อย่างร้ายแรง ละเมิดความไว้วางใจองค์กร และเข้าข่ายความผิดตาม พ.ร.บ. คอมพิวเตอร์ฯ มาตรา 7'
         }

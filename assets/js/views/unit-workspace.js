@@ -12,6 +12,7 @@
   /* Strictly in-memory session state for quiz answers and scores per R3 */
   var worksheetStateByUnit = {};
   var cachedLab = null;
+  var activeLightbox = null;
 
   function esc(str) {
     return NetLab.escapeHtml ? NetLab.escapeHtml(str) : String(str || '');
@@ -19,6 +20,81 @@
 
   function icon(name, cls) {
     return NetLab.icons && NetLab.icons.svg ? NetLab.icons.svg(name, cls) : '';
+  }
+
+  function closeDiagramLightbox(restoreFocus) {
+    if (!activeLightbox) return;
+    var lb = activeLightbox;
+    activeLightbox = null;
+    if (global.document) {
+      global.document.removeEventListener('keydown', lb.onKeydown, true);
+      if (global.document.body) {
+        global.document.body.classList.remove('has-diagram-lightbox');
+      }
+    }
+    if (lb.el && lb.el.parentNode) {
+      lb.el.parentNode.removeChild(lb.el);
+    }
+    if (restoreFocus && lb.triggerEl && typeof lb.triggerEl.focus === 'function' && lb.triggerEl.isConnected) {
+      lb.triggerEl.focus();
+    }
+  }
+
+  function openDiagramLightbox(diagramId, triggerEl) {
+    var entry = NetLab.DIAGRAMS && NetLab.DIAGRAMS[diagramId];
+    if (!entry || typeof entry.renderSvg !== 'function' || !global.document || !global.document.body) {
+      return;
+    }
+    closeDiagramLightbox(false);
+
+    var overlay = global.document.createElement('div');
+    overlay.className = 'diagram-lightbox';
+    overlay.setAttribute('data-testid', 'diagram-lightbox');
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-label', 'ขยายดูแผนภาพ');
+    overlay.innerHTML =
+      '<div class="diagram-lightbox-card">' +
+      '  <div class="diagram-lightbox-head">' +
+      '    <h2 class="diagram-lightbox-title">' + esc(entry.title || 'แผนภาพประกอบบทเรียน') + '</h2>' +
+      '    <button type="button" class="btn btn-secondary btn-sm diagram-lightbox-close" data-testid="diagram-lightbox-close" aria-label="ปิดหน้าต่างขยายแผนภาพ">' +
+      icon('close', 'nl-icon-sm') + '<span>ปิด</span>' +
+      '    </button>' +
+      '  </div>' +
+      '  <div class="diagram-lightbox-canvas">' + entry.renderSvg() + '</div>' +
+      (entry.caption ? '  <p class="diagram-lightbox-caption">' + esc(entry.caption) + '</p>' : '') +
+      '</div>';
+
+    function onBackdropOrCloseClick(evt) {
+      if (evt.target === overlay || (evt.target && evt.target.closest && evt.target.closest('[data-testid="diagram-lightbox-close"]'))) {
+        evt.preventDefault();
+        closeDiagramLightbox(true);
+      }
+    }
+
+    function onKeydown(evt) {
+      if (evt.key === 'Escape') {
+        evt.preventDefault();
+        evt.stopImmediatePropagation();
+        closeDiagramLightbox(true);
+      }
+    }
+
+    overlay.addEventListener('click', onBackdropOrCloseClick);
+    global.document.addEventListener('keydown', onKeydown, true);
+    global.document.body.classList.add('has-diagram-lightbox');
+    global.document.body.appendChild(overlay);
+
+    activeLightbox = {
+      el: overlay,
+      triggerEl: triggerEl || null,
+      onKeydown: onKeydown
+    };
+
+    var closeBtn = overlay.querySelector('[data-testid="diagram-lightbox-close"]');
+    if (closeBtn && typeof closeBtn.focus === 'function') {
+      closeBtn.focus();
+    }
   }
 
   function normalizeAnswer(str) {
@@ -427,11 +503,34 @@
       '  </div>' +
       '</div>';
 
+    var viewerEl = bodyEl.querySelector('[data-testid="slide-viewer"]');
     var outlineEl = bodyEl.querySelector('#slide-outline-list');
     var stageEl = bodyEl.querySelector('#slide-stage-panel');
     var disclosureEl = bodyEl.querySelector('.slide-outline-disclosure');
     var summaryEl = bodyEl.querySelector('.slide-outline-summary');
     var mobileOutline = global.matchMedia('(max-width: 640px)');
+    var isFocusMode = false;
+
+    function setFocusMode(enabled, restoreFocus) {
+      isFocusMode = Boolean(enabled);
+      if (viewerEl) {
+        viewerEl.classList.toggle('is-slide-focus', isFocusMode);
+      }
+      if (global.document && global.document.body) {
+        global.document.body.classList.toggle('has-slide-focus', isFocusMode);
+      }
+      var toggleBtn = stageEl && stageEl.querySelector('[data-testid="slide-focus-toggle"]');
+      if (toggleBtn) {
+        toggleBtn.classList.toggle('is-active', isFocusMode);
+        toggleBtn.setAttribute('aria-pressed', isFocusMode ? 'true' : 'false');
+        toggleBtn.innerHTML =
+          icon(isFocusMode ? 'close' : 'monitor', 'nl-icon-sm') +
+          '<span>' + (isFocusMode ? 'ออกจากโหมดเต็มจอ' : 'โหมดอ่านเต็มจอ') + '</span>';
+        if (restoreFocus && typeof toggleBtn.focus === 'function') {
+          toggleBtn.focus();
+        }
+      }
+    }
 
     function jumpToSlide() {
       stageEl.focus({ preventScroll: true });
@@ -528,8 +627,14 @@
           '  <div class="slide-progress-fill" data-testid="slide-progress-fill" style="width: ' + pct + '%;"></div>' +
           '</div>' +
           '<div class="slide-stage-meta">' +
-          '  <span class="badge badge-primary">' + esc(s.tag || unit.weekLabel) + '</span>' +
-          '  <span class="badge">สไลด์ที่ ' + (idx + 1) + ' จาก ' + slides.length + ' (ใช้ปุ่มลูกศรซ้าย/ขวาได้)</span>' +
+          '  <div class="slide-stage-meta-badges">' +
+          '    <span class="badge badge-primary">' + esc(s.tag || unit.weekLabel) + '</span>' +
+          '    <span class="badge">สไลด์ที่ ' + (idx + 1) + ' จาก ' + slides.length + ' (ใช้ปุ่มลูกศรซ้าย/ขวาได้)</span>' +
+          '  </div>' +
+          '  <button type="button" class="btn btn-sm slide-focus-toggle-btn' + (isFocusMode ? ' is-active' : '') + '" data-testid="slide-focus-toggle" aria-pressed="' + (isFocusMode ? 'true' : 'false') + '">' +
+          icon(isFocusMode ? 'close' : 'monitor', 'nl-icon-sm') +
+          '    <span>' + (isFocusMode ? 'ออกจากโหมดเต็มจอ' : 'โหมดอ่านเต็มจอ') + '</span>' +
+          '  </button>' +
           '</div>' +
           '<h2 class="slide-stage-title">' + esc(s.title) + '</h2>' +
           (s.lead ? '<p class="slide-stage-lead">' + esc(s.lead) + '</p>' : '') +
@@ -553,6 +658,15 @@
     }
 
     function focusSlideControl(control) {
+      if (control === 'focus-toggle') {
+        var toggle = stageEl.querySelector('[data-testid="slide-focus-toggle"]');
+        if (toggle) toggle.focus();
+        return;
+      }
+      if (control === 'focus-stage') {
+        if (stageEl) stageEl.focus({ preventScroll: true });
+        return;
+      }
       var next = stageEl.querySelector('[data-testid="slide-next"]');
       var prev = stageEl.querySelector('[data-testid="slide-prev"]');
       var focusEl = control === 'outline'
@@ -565,6 +679,11 @@
     function handleClick(evt) {
       var target = evt.target;
       if (!target || !target.closest) return;
+
+      if (target.closest('[data-testid="slide-focus-toggle"]')) {
+        setFocusMode(!isFocusMode, true);
+        return;
+      }
 
       var outlineBtn = target.closest('[data-slide-index]');
       if (outlineBtn) {
@@ -602,13 +721,23 @@
 
     function handleKeydown(evt) {
       if (evt.defaultPrevented || evt.isComposing || evt.altKey || evt.ctrlKey || evt.metaKey || evt.shiftKey) return;
+      if (activeLightbox) return;
+      if (evt.key === 'Escape' && isFocusMode) {
+        evt.preventDefault();
+        setFocusMode(false, true);
+        return;
+      }
       if (evt.key !== 'ArrowLeft' && evt.key !== 'ArrowRight') return;
       var active = global.document && global.document.activeElement;
-      if (!active || !bodyEl.contains(active) || active.isContentEditable) return;
-      var control = active.matches('.slide-outline-btn') ? 'outline'
-        : active.matches('[data-testid="slide-prev"]') ? 'prev'
-        : active.matches('[data-testid="slide-next"]') ? 'next'
-        : active === stageEl ? 'stage' : null;
+      if (active && (active.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName))) return;
+      var inBody = active && bodyEl.contains(active);
+      if (!inBody && !isFocusMode) return;
+      var control = active && active.matches && active.matches('.slide-outline-btn') ? 'outline'
+        : active && active.matches && active.matches('[data-testid="slide-prev"]') ? 'prev'
+        : active && active.matches && active.matches('[data-testid="slide-next"]') ? 'next'
+        : active && active.matches && active.matches('[data-testid="slide-focus-toggle"]') ? 'focus-toggle'
+        : active === stageEl ? 'stage'
+        : isFocusMode ? 'focus-stage' : null;
       if (!control) return;
       var nextIdx = idx + (evt.key === 'ArrowLeft' ? -1 : 1);
       if (nextIdx < 0 || nextIdx >= slides.length) return;
@@ -623,6 +752,10 @@
     renderSlide();
 
     return function () {
+      isFocusMode = false;
+      if (global.document && global.document.body) {
+        global.document.body.classList.remove('has-slide-focus');
+      }
       bodyEl.removeEventListener('click', handleClick);
       global.document.removeEventListener('keydown', handleKeydown);
       mobileOutline.removeEventListener('change', syncOutlineLayout);
@@ -1176,6 +1309,27 @@
       switcherSelect.addEventListener('change', onSwitchSelectChange);
     }
 
+    function onDiagramZoomClick(evt) {
+      var target = evt.target;
+      if (!target || !target.closest) return;
+      var zoomBtn = target.closest('[data-diagram-zoom]');
+      var canvasEl = !zoomBtn ? target.closest('[data-diagram-canvas-id]') : null;
+      if (!zoomBtn && !canvasEl) return;
+      var diagId = zoomBtn
+        ? zoomBtn.getAttribute('data-diagram-zoom')
+        : canvasEl.getAttribute('data-diagram-canvas-id');
+      var triggerEl = zoomBtn;
+      if (!triggerEl && canvasEl) {
+        var fig = canvasEl.closest('.nl-diagram-figure');
+        triggerEl = (fig && fig.querySelector('[data-diagram-zoom]')) || canvasEl;
+      }
+      if (diagId) {
+        evt.preventDefault();
+        openDiagramLightbox(diagId, triggerEl);
+      }
+    }
+    container.addEventListener('click', onDiagramZoomClick);
+
     var modeUnmount = null;
 
     if (safeMode === 'slides') {
@@ -1192,6 +1346,8 @@
     function unmount() {
       if (cleaned) return;
       cleaned = true;
+      closeDiagramLightbox(false);
+      container.removeEventListener('click', onDiagramZoomClick);
       if (switcherSelect) {
         switcherSelect.removeEventListener('change', onSwitchSelectChange);
       }

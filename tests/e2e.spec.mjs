@@ -1062,10 +1062,10 @@ test.describe('21900-1005 E-Learning Demo v2.0 Acceptance Suite', () => {
     assertCleanGuards(errors, 'R2 Lab Practice & Rubric');
   });
 
-  test('15. R3 SVG Diagrams: all 9 curriculum diagrams render visible <svg> in Light & Dark modes across Study & Slides', async ({
+  test('15. R3 SVG Diagrams: all 20 curriculum diagrams (17/17 weeks) render visible <svg> in Light & Dark modes across Study & Slides', async ({
     page,
   }) => {
-    test.setTimeout(60_000);
+    test.setTimeout(90_000);
     const errors = attachGuards(page);
     await page.setViewportSize({ width: 1440, height: 900 });
 
@@ -1078,10 +1078,18 @@ test.describe('21900-1005 E-Learning Demo v2.0 Acceptance Suite', () => {
       { id: 't568ab-pinout', unitId: 'w05', slideIndex: 1 },
       { id: 'network-devices-wifi', unitId: 'w06', slideIndex: 1 },
       { id: 'tcpip-encapsulation', unitId: 'w07', slideIndex: 2 },
+      { id: 'binary-8bit-weights', unitId: 'w08', slideIndex: 2 },
       { id: 'subnet-cidr', unitId: 'w08', slideIndex: 8 },
+      { id: 'ipv6-compression', unitId: 'w09', slideIndex: 1 },
+      { id: 'subnet-troubleshoot-flow', unitId: 'w10', slideIndex: 1 },
       { id: 'vm-network-modes', unitId: 'w11', slideIndex: 5 },
+      { id: 'linux-chmod-ntfs', unitId: 'w12', slideIndex: 3 },
       { id: 'dhcp-dora', unitId: 'w13', slideIndex: 1 },
+      { id: 'dns-resolution-flow', unitId: 'w13', slideIndex: 6 },
+      { id: 'soho-rack-topology', unitId: 'w14', slideIndex: 1 },
       { id: 'firewall-dmz', unitId: 'w15', slideIndex: 4 },
+      { id: 'cloud-321-backup', unitId: 'w16', slideIndex: 6 },
+      { id: 'cyberlaw-papa-trends', unitId: 'w17', slideIndex: 0 },
     ];
 
     await gotoHash(page, '#/home');
@@ -1347,6 +1355,78 @@ test.describe('21900-1005 E-Learning Demo v2.0 Acceptance Suite', () => {
     }
 
     assertCleanGuards(errors, 'v2.7.0 Visual Slide Engine Pilot');
+  });
+
+  test('20. v2.7.2 Slide Focus Mode, Diagram Zoom Lightbox & 100% Visual Slide Coverage across all 17 weeks (Desktop & Mobile 390px)', async ({
+    page,
+  }) => {
+    const errors = attachGuards(page);
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await gotoHash(page, '#/unit/w14/slides');
+    await selectSlide(page, 1);
+
+    // Verify 100% rich visual coverage via runtime data check
+    const coverage = await page.evaluate(() => {
+      const units = window.NetLab.DEMO_UNITS || {};
+      let total = 0;
+      let rich = 0;
+      for (const id of Object.keys(units)) {
+        for (const s of units[id].slides || []) {
+          total++;
+          if (s.diagram || s.visualCards || s.compare || s.steps || s.cliExample || s.keyStats) rich++;
+        }
+      }
+      return { total, rich, diagrams: Object.keys(window.NetLab.DIAGRAMS || {}).length };
+    });
+    expect(coverage.total).toBe(128);
+    expect(coverage.rich).toBe(128);
+    expect(coverage.diagrams).toBe(20);
+
+    // 1. Test Diagram Zoom Lightbox (open -> visible SVG -> Escape closes -> focus restored)
+    const zoomBtn = page.locator('[data-diagram-zoom="soho-rack-topology"]').first();
+    await expect(zoomBtn).toBeVisible();
+    await zoomBtn.click();
+    const lightbox = page.getByTestId('diagram-lightbox');
+    await expect(lightbox).toBeVisible();
+    await expect(lightbox.locator('.diagram-lightbox-canvas svg[role="img"]')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(lightbox).toHaveCount(0);
+    await expect(zoomBtn).toBeFocused();
+
+    // 2. Test Slide Focus Mode (toggle on -> Escape closes Lightbox first without exiting Focus -> second Escape exits Focus)
+    const focusToggle = page.getByTestId('slide-focus-toggle');
+    await expect(focusToggle).toBeVisible();
+    await focusToggle.click();
+    await expect(page.locator('body')).toHaveClass(/has-slide-focus/);
+    await expect(page.getByTestId('slide-viewer')).toHaveClass(/is-slide-focus/);
+
+    await zoomBtn.click();
+    await expect(lightbox).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(lightbox).toHaveCount(0);
+    await expect(page.locator('body')).toHaveClass(/has-slide-focus/);
+
+    await page.keyboard.press('Escape');
+    await expect(page.locator('body')).not.toHaveClass(/has-slide-focus/);
+
+    // 3. Mobile 390x844 spot check on newly upgraded units (w09, w10, w12, w14, w16, w17)
+    await page.setViewportSize({ width: 390, height: 844 });
+    for (const check of [
+      { unitId: 'w09', slideIndex: 1, diag: 'ipv6-compression' },
+      { unitId: 'w10', slideIndex: 1, diag: 'subnet-troubleshoot-flow' },
+      { unitId: 'w12', slideIndex: 3, diag: 'linux-chmod-ntfs' },
+      { unitId: 'w14', slideIndex: 1, diag: 'soho-rack-topology' },
+      { unitId: 'w16', slideIndex: 6, diag: 'cloud-321-backup' },
+      { unitId: 'w17', slideIndex: 0, diag: 'cyberlaw-papa-trends' },
+    ]) {
+      await gotoHash(page, `#/unit/${check.unitId}/slides`);
+      await selectSlide(page, check.slideIndex);
+      await expect(page.getByTestId(`diagram-${check.diag}`)).toBeVisible();
+      await assertNoHorizontalOverflow(page, `Mobile 390x844 ${check.unitId} slide ${check.slideIndex + 1}`);
+    }
+
+    assertCleanGuards(errors, 'v2.7.2 Focus Mode, Lightbox & 100% Visual Slides');
   });
 });
 

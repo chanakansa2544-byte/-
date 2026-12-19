@@ -5,6 +5,26 @@
 
 ---
 
+## [Unreleased / Planned Roadmap]
+
+แผนพัฒนาต่อเนื่องตามเอกสาร [`DEVELOPMENT_PLAN.md`](./DEVELOPMENT_PLAN.md) (ยืนยันมติเจ้าของงาน 2026-12-19):
+- **`v3.0.0` (Phase 2 — Backend, Login & Assessment)** — ระบบล็อกอิน (Login/SSO), **ฐานข้อมูลจริงฝั่ง Backend** สำหรับเก็บคะแนน **Pre-test / Post-test**, และโหมดสอบปลายภาคสัปดาห์ที่ 18 (`w18`)
+- **`v3.0.0+` (เฟสหลัง — Teacher Panel & CAR Research)** — แผงควบคุมและคู่มือสำหรับครูผู้สอน การแยกสิทธิ์ การยินยอมเก็บข้อมูล (Consent) และ Teacher Analytics Dashboard สำหรับงานวิจัยในชั้นเรียน (CAR)
+
+---
+
+## [v2.7.2] — 2026-12-19
+- **Patch Note ฉบับเต็ม:** [`PATCH_NOTES/v2.7.2.md`](./PATCH_NOTES/v2.7.2.md)
+- **Tag / Branch:** `v2.7.2` / `v2.7.2-full-visual-slides` (และรวมเข้า `main`)
+
+### สรุปการเปลี่ยนแปลงสำคัญ (Full 17-Week Visual Slides 100% + 20 SVG Diagrams + Focus Mode & Diagram Lightbox)
+- **ขยายไดอะแกรม Vector SVG ครบทั้ง 17 สัปดาห์ (`12 → 20` ภาพ ใน `diagrams.js`):** เพิ่ม 8 ภาพใหม่ (`binary-8bit-weights`, `ipv6-compression`, `subnet-troubleshoot-flow`, `linux-chmod-ntfs`, `dns-resolution-flow`, `soho-rack-topology`, `cloud-321-backup`, `cyberlaw-papa-trends`) ฝังครบ 17/17 สัปดาห์ทั้งใน Slides และ Study รองรับ Light/Dark WCAG AA และ Offline 100%
+- **อัปเกรดสไลด์เชิงภาพครบ `128 / 128` หน้า (`100%`):** อัปเกรดอีก 14 สัปดาห์ที่เหลือ (`demo-content.js`, `content-u12.js`, `content-u34.js`, `content-u56.js`) ให้มีองค์ประกอบภาพ (`keyStats`, `visualCards`, `compare`, `steps`, `cliExample`, `diagram`, `split`) ครบทุกหน้าเกินเกณฑ์ `>= 90%`
+- **เพิ่ม Slide Focus Mode & Diagram Zoom Lightbox (`unit-workspace.js`, `app.css`):** โหมดอ่านสไลด์เต็มจอและหน้าต่างซูมดูแผนภาพ SVG รองรับคีย์บอร์ด `Escape` และคืน Focus ถูกต้อง
+- **Playwright Full Suite (`npm test`):** ผ่าน **`42 / 42 PASS`** (ตรวจครบ 20 ไดอะแกรม SVG ใน Light & Dark + Focus Mode + Lightbox + Mobile `390×844`)
+
+---
+
 ## [v2.7.1] — 2026-12-19
 
 - ปรับหน้าหลักและหัวบทเรียนให้เริ่มเรียนและสลับกิจกรรมได้ชัดเจนขึ้น
@@ -12,15 +32,6 @@
 - จำสไลด์และกิจกรรมล่าสุดบนเบราว์เซอร์ รักษาสถานะแล็บขณะสลับกิจกรรมในบทเดียวกัน
 - ปรับเกณฑ์เรียนแล้วตามผลใบงานหรือรายการฝึกปฏิบัติ พร้อมทดสอบการนำทางและการจัดวาง
 - อ่านรายละเอียดได้ที่ [แพตช์โน้ต v2.7.1](./PATCH_NOTES/v2.7.1.md)
-
----
-
-## [Unreleased / Planned Roadmap]
-
-แผนพัฒนาต่อเนื่องตามเอกสาร [`DEVELOPMENT_PLAN.md`](./DEVELOPMENT_PLAN.md) (ยืนยันมติเจ้าของงาน 2026-12-19):
-- **`v2.7.2` หรือรุ่นถัดไป** พิจารณาขยายไดอะแกรม SVG และสไลด์เชิงภาพให้ครอบคลุมทั้ง 17 สัปดาห์ รวมถึงโหมดอ่านแบบจดจ่อและการขยายแผนภาพ
-- **`v3.0.0` (Phase 2 — Backend, Login & Assessment)** — ระบบล็อกอิน (Login/SSO), **ฐานข้อมูลจริงฝั่ง Backend** สำหรับเก็บคะแนน **Pre-test / Post-test**, และโหมดสอบปลายภาคสัปดาห์ที่ 18 (`w18` — เริ่มเมื่อสไลด์และห้องแล็บเสร็จ > 89%)
-- **`v3.0.0+` (เฟสหลัง — Teacher Panel & CAR Research)** — แผงควบคุมและคู่มือสำหรับครูผู้สอน การแยกสิทธิ์ การยินยอมเก็บข้อมูล (Consent) และ Teacher Analytics Dashboard สำหรับงานวิจัยในชั้นเรียน (CAR)
 
 ---
 

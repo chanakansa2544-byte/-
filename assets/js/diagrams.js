@@ -1,5 +1,5 @@
 /* ==========================================================================
-   NetLab 21900-1005 — Educational SVG Diagrams Library (9 Core Diagrams)
+   NetLab 21900-1005 — Educational SVG Diagrams Library (20 Core Diagrams)
    Theme-aware (Light & Dark Mode via CSS Custom Properties), Responsive & XSS-safe
    Author & Owner: คุณ ชนกันต์ แสงขัติย์ (Chanakan)
    สาขาวิชาเทคโนโลยีสารสนเทศ วิทยาลัยเทคโนโลยีโปลิเทคนิคลานนา เชียงใหม่
@@ -843,6 +843,529 @@
     return svgOpen('0 0 720 370', 'แผนภาพเปรียบเทียบ 4 โหมดเครือข่ายของ Virtual Machine ได้แก่ Bridged NAT Host-Only และ Internal') + body + '</svg>';
   }
 
+  /* 13. binary-8bit-weights: น้ำหนักประจำหลักเลขฐานสอง 8 บิต & ตัวอย่าง 192 = 11000000 (w08) */
+  function renderBinary8bitWeights() {
+    var body = '';
+    body += '<rect x="8" y="8" width="704" height="344" rx="14" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.2"/>';
+
+    body += '<rect x="20" y="20" width="680" height="28" rx="8" fill="var(--primary-soft)"/>';
+    body += '<text x="360" y="39" text-anchor="middle" font-size="12" font-weight="700" fill="var(--primary-ink)">น้ำหนักประจำหลักเลขฐานสอง 8 บิต (1 Octet = 0–255) • ตัวอย่าง: 192 = 11000000₂</text>';
+
+    var bits = [
+      { exp: '2⁷', weight: '128', bit: '1', on: true },
+      { exp: '2⁶', weight: '64', bit: '1', on: true },
+      { exp: '2⁵', weight: '32', bit: '0', on: false },
+      { exp: '2⁴', weight: '16', bit: '0', on: false },
+      { exp: '2³', weight: '8', bit: '0', on: false },
+      { exp: '2²', weight: '4', bit: '0', on: false },
+      { exp: '2¹', weight: '2', bit: '0', on: false },
+      { exp: '2⁰', weight: '1', bit: '0', on: false }
+    ];
+
+    for (var i = 0; i < bits.length; i++) {
+      var b = bits[i];
+      var x = 20 + i * 86;
+      var cx = x + 39;
+      var cardFill = b.on ? 'var(--primary-soft)' : 'var(--surface-muted)';
+      var cardStroke = b.on ? 'var(--primary)' : 'var(--border-strong)';
+      var weightInk = b.on ? 'var(--primary-ink)' : 'var(--ink)';
+      body += '<rect x="' + x + '" y="60" width="78" height="136" rx="10" fill="' + cardFill + '" stroke="' + cardStroke + '" stroke-width="' + (b.on ? '1.8' : '1.1') + '"/>';
+      body += '<rect x="' + (x + 15) + '" y="68" width="48" height="20" rx="5" fill="var(--surface)" stroke="' + cardStroke + '" stroke-width="0.9"/>';
+      body += '<text x="' + cx + '" y="82" text-anchor="middle" font-size="10.5" font-weight="700" font-family="var(--font-mono)" fill="var(--ink-muted)">' + esc(b.exp) + '</text>';
+      body += '<text x="' + cx + '" y="114" text-anchor="middle" font-size="18" font-weight="700" font-family="var(--font-mono)" fill="' + weightInk + '">' + esc(b.weight) + '</text>';
+      body += '<line x1="' + (x + 12) + '" y1="125" x2="' + (x + 66) + '" y2="125" stroke="' + cardStroke + '" stroke-width="1"/>';
+      body += '<rect x="' + (x + 17) + '" y="133" width="44" height="30" rx="7" fill="' + (b.on ? 'var(--primary)' : 'var(--surface)') + '" stroke="' + cardStroke + '" stroke-width="1.2"/>';
+      body += '<text x="' + cx + '" y="153" text-anchor="middle" font-size="15" font-weight="700" font-family="var(--font-mono)" fill="' + (b.on ? 'var(--on-primary)' : 'var(--ink-muted)') + '">' + esc(b.bit) + '</text>';
+      body += '<text x="' + cx + '" y="184" text-anchor="middle" font-size="10" font-weight="700" fill="' + (b.on ? 'var(--primary-ink)' : 'var(--ink-muted)') + '">' + (b.on ? 'ON (+' + b.weight + ')' : 'OFF (0)') + '</text>';
+    }
+
+    /* Calculation Strip */
+    body += '<rect x="20" y="210" width="680" height="66" rx="10" fill="var(--surface-muted)" stroke="var(--primary)" stroke-width="1.4"/>';
+    body += '<text x="36" y="235" font-size="12" font-weight="700" fill="var(--ink)">วิธีคำนวณ 192₁₀ → เลขฐานสอง (เปิดบิตที่มีค่า 1 แล้วนำน้ำหนักมาบวกกัน):</text>';
+    body += '<text x="36" y="259" font-size="13" font-weight="700" font-family="var(--font-mono)" fill="var(--primary-ink)">128 (ON) + 64 (ON) + 0 + 0 + 0 + 0 + 0 + 0  =  192</text>';
+    body += '<rect x="524" y="222" width="162" height="42" rx="8" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.5"/>';
+    body += '<text x="605" y="248" text-anchor="middle" font-size="15" font-weight="700" font-family="var(--font-mono)" fill="var(--success-ink)">11000000₂</text>';
+
+    /* Common Octet Cheat Cards */
+    var presets = [
+      { dec: '128', bin: '10000000₂', cidr: '/25', fill: 'var(--accent-soft)', stroke: 'var(--accent)', ink: 'var(--accent-ink)' },
+      { dec: '192', bin: '11000000₂', cidr: '/26', fill: 'var(--primary-soft)', stroke: 'var(--primary)', ink: 'var(--primary-ink)' },
+      { dec: '224', bin: '11100000₂', cidr: '/27', fill: 'var(--amber-soft)', stroke: 'var(--amber)', ink: 'var(--amber-ink)' },
+      { dec: '240', bin: '11110000₂', cidr: '/28', fill: 'var(--success-soft)', stroke: 'var(--success)', ink: 'var(--success-ink)' }
+    ];
+    for (var p = 0; p < presets.length; p++) {
+      var pr = presets[p];
+      var px = 20 + p * 172;
+      body += '<rect x="' + px + '" y="290" width="164" height="48" rx="8" fill="' + pr.fill + '" stroke="' + pr.stroke + '" stroke-width="1.2"/>';
+      body += '<text x="' + (px + 82) + '" y="310" text-anchor="middle" font-size="11.5" font-weight="700" font-family="var(--font-mono)" fill="' + pr.ink + '">' + esc(pr.dec + '  (' + pr.cidr + ')') + '</text>';
+      body += '<text x="' + (px + 82) + '" y="328" text-anchor="middle" font-size="11" font-weight="600" font-family="var(--font-mono)" fill="var(--ink)">' + esc(pr.bin) + '</text>';
+    }
+
+    return svgOpen('0 0 720 360', 'แผนภาพน้ำหนักประจำหลักเลขฐานสอง 8 บิต 128 ถึง 1 และตัวอย่างการแปลง 192 เท่ากับ 11000000') + body + '</svg>';
+  }
+
+  /* 14. ipv6-compression: กฎย่อ IPv6 2 ขั้น & ลำดับทดสอบ Ping 4 ขั้น (w09) */
+  function renderIpv6Compression() {
+    var body = markerDefs('ipv6');
+    body += '<rect x="8" y="8" width="704" height="354" rx="14" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.2"/>';
+
+    /* Top: IPv6 Compression 2 Rules */
+    body += '<rect x="20" y="18" width="680" height="196" rx="11" fill="var(--surface-muted)" stroke="var(--border-strong)" stroke-width="1.2"/>';
+    body += '<rect x="32" y="28" width="656" height="24" rx="6" fill="var(--primary-soft)"/>';
+    body += '<text x="360" y="44" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--primary-ink)">1. กฎการย่อเลข IPv6 (128-bit • 8 กลุ่มฐานสิบหก) — ย่อได้ 2 ขั้นตอน</text>';
+
+    /* Row 1: Full */
+    body += '<rect x="32" y="60" width="122" height="32" rx="6" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1"/>';
+    body += '<text x="93" y="80" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">รูปเต็ม (Full)</text>';
+    body += '<rect x="162" y="60" width="526" height="32" rx="6" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1"/>';
+    body += '<text x="425" y="80" text-anchor="middle" font-size="12" font-weight="700" font-family="var(--font-mono)" fill="var(--ink)">2001:0db8:0000:0000:0000:0000:0000:0001</text>';
+
+    body += '<line x1="425" y1="92" x2="425" y2="107" stroke="var(--amber)" stroke-width="2" marker-end="url(#ipv6-arr-amber)"/>';
+
+    /* Row 2: Rule 1 */
+    body += '<rect x="32" y="110" width="122" height="32" rx="6" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.2"/>';
+    body += '<text x="93" y="130" text-anchor="middle" font-size="11" font-weight="700" fill="var(--amber-ink)">กฎ 1: ตัด 0 หน้า</text>';
+    body += '<rect x="162" y="110" width="526" height="32" rx="6" fill="var(--surface)" stroke="var(--amber)" stroke-width="1.2"/>';
+    body += '<text x="425" y="130" text-anchor="middle" font-size="12" font-weight="700" font-family="var(--font-mono)" fill="var(--amber-ink)">2001:db8:0:0:0:0:0:1  (ลบเลข 0 นำหน้าทุกกลุ่ม)</text>';
+
+    body += '<line x1="274" y1="142" x2="274" y2="157" stroke="var(--success)" stroke-width="2" marker-end="url(#ipv6-arr-success)"/>';
+
+    /* Row 3: Rule 2 */
+    body += '<rect x="32" y="160" width="122" height="42" rx="6" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.4"/>';
+    body += '<text x="93" y="185" text-anchor="middle" font-size="11" font-weight="700" fill="var(--success-ink)">กฎ 2: ยุบด้วย ::</text>';
+    body += '<rect x="162" y="160" width="224" height="42" rx="6" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.8"/>';
+    body += '<text x="274" y="186" text-anchor="middle" font-size="15.5" font-weight="700" font-family="var(--font-mono)" fill="var(--success-ink)">2001:db8::1</text>';
+    body += '<rect x="396" y="160" width="292" height="42" rx="6" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="1.2"/>';
+    body += '<text x="542" y="177" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--danger-ink)">กฎเหล็ก: ใช้ :: ได้เพียง 1 ครั้งต่อเลข IP</text>';
+    body += '<text x="542" y="194" text-anchor="middle" font-size="10" fill="var(--ink)">เลือกยุบช่วง :0000: ที่ต่อเนื่องยาวที่สุดเท่านั้น</text>';
+
+    /* Bottom: 4-Step Near-to-Far Ping Test */
+    body += '<rect x="20" y="224" width="680" height="126" rx="11" fill="var(--surface-muted)" stroke="var(--border-strong)" stroke-width="1.2"/>';
+    body += '<text x="36" y="246" font-size="12" font-weight="700" fill="var(--ink)">2. ลำดับทดสอบเครือข่าย CLI จากใกล้ไปไกล (Near-to-Far Ping 4 ขั้นตอน)</text>';
+
+    var steps = [
+      { x: 34, num: '1. Loopback', cmd: '127.0.0.1', sub: 'ตรวจ TCP/IP ในเครื่อง', fill: 'var(--primary-soft)', stroke: 'var(--primary)', ink: 'var(--primary-ink)' },
+      { x: 202, num: '2. Local IP', cmd: '192.168.10.x', sub: 'ตรวจการ์ดแลน (NIC)', fill: 'var(--accent-soft)', stroke: 'var(--accent)', ink: 'var(--accent-ink)' },
+      { x: 370, num: '3. Gateway', cmd: '192.168.10.1', sub: 'ตรวจสาย LAN/เราเตอร์', fill: 'var(--amber-soft)', stroke: 'var(--amber)', ink: 'var(--amber-ink)' },
+      { x: 538, num: '4. Internet', cmd: '8.8.8.8', sub: 'ตรวจออก WAN / DNS', fill: 'var(--success-soft)', stroke: 'var(--success)', ink: 'var(--success-ink)' }
+    ];
+
+    for (var i = 0; i < steps.length; i++) {
+      var st = steps[i];
+      body += '<rect x="' + st.x + '" y="258" width="148" height="80" rx="9" fill="var(--surface)" stroke="' + st.stroke + '" stroke-width="1.5"/>';
+      body += '<rect x="' + (st.x + 8) + '" y="266" width="132" height="20" rx="5" fill="' + st.fill + '"/>';
+      body += '<text x="' + (st.x + 74) + '" y="280" text-anchor="middle" font-size="10.5" font-weight="700" fill="' + st.ink + '">' + esc(st.num) + '</text>';
+      body += '<text x="' + (st.x + 74) + '" y="306" text-anchor="middle" font-size="12" font-weight="700" font-family="var(--font-mono)" fill="var(--ink)">' + esc(st.cmd) + '</text>';
+      body += '<text x="' + (st.x + 74) + '" y="326" text-anchor="middle" font-size="10" fill="var(--ink-muted)">' + esc(st.sub) + '</text>';
+      if (i < steps.length - 1) {
+        body += '<line x1="' + (st.x + 150) + '" y1="298" x2="' + (steps[i + 1].x - 4) + '" y2="298" stroke="var(--primary)" stroke-width="2" marker-end="url(#ipv6-arr-primary)"/>';
+      }
+    }
+
+    return svgOpen('0 0 720 370', 'แผนภาพกฎการย่อเลข IPv6 สองขั้นตอนและลำดับทดสอบคำสั่ง Ping จากใกล้ไปไกล 4 ขั้นตอน') + body + '</svg>';
+  }
+
+  /* 15. subnet-troubleshoot-flow: ตารางเร็ว CIDR (/24-/28) & บันไดแก้ปัญหา L1->L7 (w10) */
+  function renderSubnetTroubleshootFlow() {
+    var body = markerDefs('ts');
+    body += '<rect x="8" y="8" width="704" height="354" rx="14" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.2"/>';
+
+    /* Left Panel: CIDR Quick Reference */
+    body += '<rect x="20" y="20" width="332" height="290" rx="11" fill="var(--surface-muted)" stroke="var(--primary)" stroke-width="1.5"/>';
+    body += '<rect x="32" y="30" width="308" height="26" rx="6" fill="var(--primary-soft)"/>';
+    body += '<text x="186" y="47" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--primary-ink)">1. ตารางเร็ว CIDR (/24 – /28)</text>';
+
+    body += '<rect x="32" y="64" width="308" height="24" rx="5" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1"/>';
+    body += '<text x="64" y="80" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--ink-muted)">CIDR</text>';
+    body += '<text x="134" y="80" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--ink-muted)">Mask (.x)</text>';
+    body += '<text x="206" y="80" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--ink-muted)">Block</text>';
+    body += '<text x="288" y="80" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--ink-muted)">Usable</text>';
+
+    var cidrs = [
+      { p: '/24', m: '.0', b: '256', u: '254 เครื่อง' },
+      { p: '/25', m: '.128', b: '128', u: '126 เครื่อง' },
+      { p: '/26', m: '.192', b: '64', u: '62 เครื่อง' },
+      { p: '/27', m: '.224', b: '32', u: '30 เครื่อง' },
+      { p: '/28', m: '.240', b: '16', u: '14 เครื่อง' }
+    ];
+    for (var i = 0; i < cidrs.length; i++) {
+      var c = cidrs[i];
+      var ry = 94 + i * 33;
+      body += '<rect x="32" y="' + ry + '" width="308" height="27" rx="5" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="0.9"/>';
+      body += '<text x="64" y="' + (ry + 18) + '" text-anchor="middle" font-size="11.5" font-weight="700" font-family="var(--font-mono)" fill="var(--primary-ink)">' + esc(c.p) + '</text>';
+      body += '<text x="134" y="' + (ry + 18) + '" text-anchor="middle" font-size="11.5" font-weight="700" font-family="var(--font-mono)" fill="var(--ink)">' + esc(c.m) + '</text>';
+      body += '<text x="206" y="' + (ry + 18) + '" text-anchor="middle" font-size="11.5" font-weight="700" font-family="var(--font-mono)" fill="var(--accent-ink)">' + esc(c.b) + '</text>';
+      body += '<text x="288" y="' + (ry + 18) + '" text-anchor="middle" font-size="11" font-weight="700" fill="var(--success-ink)">' + esc(c.u) + '</text>';
+    }
+
+    body += '<rect x="32" y="266" width="308" height="32" rx="7" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.1"/>';
+    body += '<text x="186" y="286" text-anchor="middle" font-size="11" font-weight="700" fill="var(--amber-ink)">Block = 256 − Mask  |  Usable = 2ʰ − 2</text>';
+
+    /* Right Panel: L1 -> L7 Helpdesk Ladder */
+    body += '<rect x="366" y="20" width="334" height="290" rx="11" fill="var(--surface-muted)" stroke="var(--accent)" stroke-width="1.5"/>';
+    body += '<rect x="378" y="30" width="310" height="26" rx="6" fill="var(--accent-soft)"/>';
+    body += '<text x="533" y="47" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--accent-ink)">2. บันไดตรวจแก้ปัญหา Helpdesk (L1 → L7)</text>';
+
+    var ladder = [
+      { tag: 'ขั้น 1 • L1 Physical', desc: 'เช็กสาย UTP / ปลั๊กหลวม / ไฟ Link LED', fill: 'var(--danger-soft)', stroke: 'var(--danger)', ink: 'var(--danger-ink)' },
+      { tag: 'ขั้น 2 • L2 Data Link', desc: 'เช็ก Switch Port / MAC / VLAN / arp -a', fill: 'var(--amber-soft)', stroke: 'var(--amber)', ink: 'var(--amber-ink)' },
+      { tag: 'ขั้น 3 • L3 Network', desc: 'เช็ก IP, Mask, Gateway (ipconfig / ping GW)', fill: 'var(--primary-soft)', stroke: 'var(--primary)', ink: 'var(--primary-ink)' },
+      { tag: 'ขั้น 4 • L7 DNS / App', desc: 'เช็ก DNS (nslookup) / Firewall / เว็บปลายทาง', fill: 'var(--success-soft)', stroke: 'var(--success)', ink: 'var(--success-ink)' }
+    ];
+    for (var j = 0; j < ladder.length; j++) {
+      var ld = ladder[j];
+      var ly = 64 + j * 61;
+      body += '<rect x="378" y="' + ly + '" width="310" height="48" rx="8" fill="var(--surface)" stroke="' + ld.stroke + '" stroke-width="1.4"/>';
+      body += '<rect x="386" y="' + (ly + 5) + '" width="144" height="19" rx="5" fill="' + ld.fill + '"/>';
+      body += '<text x="458" y="' + (ly + 18) + '" text-anchor="middle" font-size="10" font-weight="700" fill="' + ld.ink + '">' + esc(ld.tag) + '</text>';
+      body += '<text x="388" y="' + (ly + 39) + '" font-size="10.5" font-weight="600" fill="var(--ink)">' + esc(ld.desc) + '</text>';
+      if (j < ladder.length - 1) {
+        body += '<line x1="533" y1="' + (ly + 48) + '" x2="533" y2="' + (ly + 59) + '" stroke="var(--accent)" stroke-width="2" marker-end="url(#ts-arr-accent)"/>';
+      }
+    }
+
+    body += '<rect x="20" y="320" width="680" height="30" rx="8" fill="var(--surface-muted)" stroke="var(--border-strong)" stroke-width="1"/>';
+    body += '<text x="360" y="339" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ink)">หลักปฏิบัติ Helpdesk: ตรวจไล่จากชั้น L1 (สาย/ไฟ) ขึ้น L7 เสมอ เพื่อแยกสาเหตุได้แม่นยำไม่เดาสุ่ม</text>';
+
+    return svgOpen('0 0 720 370', 'แผนภาพตารางอ้างอิง CIDR ตั้งแต่ /24 ถึง /28 และบันไดตรวจแก้ปัญหาเครือข่าย L1 ถึง L7') + body + '</svg>';
+  }
+
+  /* 16. linux-chmod-ntfs: Linux chmod 755 & Windows NTFS vs Share (w12) */
+  function renderLinuxChmodNtfs() {
+    var body = markerDefs('perm');
+    body += '<rect x="8" y="8" width="704" height="354" rx="14" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.2"/>';
+
+    /* Top: Linux chmod 755 */
+    body += '<rect x="20" y="18" width="680" height="190" rx="11" fill="var(--surface-muted)" stroke="var(--primary)" stroke-width="1.4"/>';
+    body += '<text x="34" y="40" font-size="12" font-weight="700" fill="var(--primary-ink)">1. Linux Permission: เลขฐานแปด (chmod 755 → rwxr-xr-x)</text>';
+
+    /* Weight legend pills */
+    var weights = [
+      { x: 430, txt: 'r = 4 (Read)', fill: 'var(--primary-soft)', ink: 'var(--primary-ink)' },
+      { x: 518, txt: 'w = 2 (Write)', fill: 'var(--accent-soft)', ink: 'var(--accent-ink)' },
+      { x: 608, txt: 'x = 1 (Exec)', fill: 'var(--amber-soft)', ink: 'var(--amber-ink)' }
+    ];
+    for (var w = 0; w < weights.length; w++) {
+      body += '<rect x="' + weights[w].x + '" y="24" width="82" height="22" rx="5" fill="' + weights[w].fill + '"/>';
+      body += '<text x="' + (weights[w].x + 41) + '" y="39" text-anchor="middle" font-size="10" font-weight="700" fill="' + weights[w].ink + '">' + esc(weights[w].txt) + '</text>';
+    }
+
+    var groups = [
+      { x: 34, title: 'Owner (เจ้าของไฟล์)', num: '7', sym: 'r w x', calc: '4 + 2 + 1 = 7', desc: 'อ่าน • เขียน • รัน', fill: 'var(--primary-soft)', stroke: 'var(--primary)', ink: 'var(--primary-ink)' },
+      { x: 257, title: 'Group (กลุ่มผู้ใช้)', num: '5', sym: 'r - x', calc: '4 + 0 + 1 = 5', desc: 'อ่าน • รัน (ห้ามแก้)', fill: 'var(--accent-soft)', stroke: 'var(--accent)', ink: 'var(--accent-ink)' },
+      { x: 480, title: 'Others (ผู้ใช้อื่น)', num: '5', sym: 'r - x', calc: '4 + 0 + 1 = 5', desc: 'อ่าน • รัน (ห้ามแก้)', fill: 'var(--amber-soft)', stroke: 'var(--amber)', ink: 'var(--amber-ink)' }
+    ];
+    for (var g = 0; g < groups.length; g++) {
+      var gr = groups[g];
+      body += '<rect x="' + gr.x + '" y="56" width="206" height="104" rx="9" fill="var(--surface)" stroke="' + gr.stroke + '" stroke-width="1.5"/>';
+      body += '<rect x="' + (gr.x + 10) + '" y="64" width="186" height="22" rx="5" fill="' + gr.fill + '"/>';
+      body += '<text x="' + (gr.x + 103) + '" y="79" text-anchor="middle" font-size="11" font-weight="700" fill="' + gr.ink + '">' + esc(gr.title) + '</text>';
+      body += '<text x="' + (gr.x + 44) + '" y="116" text-anchor="middle" font-size="24" font-weight="700" font-family="var(--font-mono)" fill="' + gr.ink + '">' + esc(gr.num) + '</text>';
+      body += '<text x="' + (gr.x + 132) + '" y="112" text-anchor="middle" font-size="14" font-weight="700" font-family="var(--font-mono)" fill="var(--ink)">' + esc(gr.sym) + '</text>';
+      body += '<text x="' + (gr.x + 132) + '" y="128" text-anchor="middle" font-size="10.5" font-weight="600" font-family="var(--font-mono)" fill="var(--ink-muted)">' + esc(gr.calc) + '</text>';
+      body += '<text x="' + (gr.x + 103) + '" y="150" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--ink-muted)">' + esc(gr.desc) + '</text>';
+    }
+
+    body += '<rect x="34" y="168" width="652" height="28" rx="6" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1"/>';
+    body += '<text x="360" y="186" text-anchor="middle" font-size="11.5" font-weight="700" font-family="var(--font-mono)" fill="var(--ink)">$ chmod 755 backup.sh   →   -rwxr-xr-x   (ตำแหน่งแรก "-" = ไฟล์, "d" = โฟลเดอร์)</text>';
+
+    /* Bottom: Windows NTFS vs Share */
+    body += '<rect x="20" y="218" width="680" height="132" rx="11" fill="var(--surface-muted)" stroke="var(--accent)" stroke-width="1.4"/>';
+    body += '<text x="34" y="240" font-size="12" font-weight="700" fill="var(--accent-ink)">2. Windows Server: กฎรวมสิทธิ์ Share + NTFS (Most Restrictive Wins — ฝั่งจำกัดกว่าชนะ)</text>';
+
+    /* Share Box */
+    body += '<rect x="34" y="252" width="184" height="84" rx="9" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5"/>';
+    body += '<text x="126" y="274" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--accent-ink)">Share Permission</text>';
+    body += '<text x="126" y="292" text-anchor="middle" font-size="10" fill="var(--ink-muted)">สิทธิ์เข้าถึงผ่านเครือข่าย</text>';
+    body += '<rect x="52" y="302" width="148" height="24" rx="5" fill="var(--accent-soft)"/>';
+    body += '<text x="126" y="318" text-anchor="middle" font-size="11" font-weight="700" fill="var(--accent-ink)">Change (แก้ไขได้)</text>';
+
+    body += '<text x="234" y="300" text-anchor="middle" font-size="20" font-weight="700" fill="var(--ink-muted)">+</text>';
+
+    /* NTFS Box */
+    body += '<rect x="250" y="252" width="184" height="84" rx="9" fill="var(--surface)" stroke="var(--primary)" stroke-width="1.5"/>';
+    body += '<text x="342" y="274" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--primary-ink)">NTFS Permission</text>';
+    body += '<text x="342" y="292" text-anchor="middle" font-size="10" fill="var(--ink-muted)">สิทธิ์ละเอียดระดับไฟล์/ดิสก์</text>';
+    body += '<rect x="268" y="302" width="148" height="24" rx="5" fill="var(--primary-soft)"/>';
+    body += '<text x="342" y="318" text-anchor="middle" font-size="11" font-weight="700" fill="var(--primary-ink)">Read (อ่านอย่างเดียว)</text>';
+
+    body += '<line x1="440" y1="294" x2="472" y2="294" stroke="var(--danger)" stroke-width="2.5" marker-end="url(#perm-arr-danger)"/>';
+
+    /* Effective Result Box */
+    body += '<rect x="478" y="252" width="208" height="84" rx="9" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="1.8"/>';
+    body += '<text x="582" y="274" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--danger-ink)">Effective Permission</text>';
+    body += '<text x="582" y="298" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">ผลลัพธ์จริง: Read เท่านั้น!</text>';
+    body += '<text x="582" y="320" text-anchor="middle" font-size="10" font-weight="700" fill="var(--danger-ink)">ฝั่งที่จำกัดสิทธิ์กว่าชนะ (Deny ชนะ Allow)</text>';
+
+    return svgOpen('0 0 720 370', 'แผนภาพสิทธิ์ไฟล์ Linux chmod 755 และกฎรวมสิทธิ์ Windows NTFS กับ Share Permission') + body + '</svg>';
+  }
+
+  /* 17. dns-resolution-flow: Recursive DNS Lookup & DNS Records (w13) */
+  function renderDnsResolutionFlow() {
+    var body = markerDefs('dns');
+    body += '<rect x="8" y="8" width="704" height="354" rx="14" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.2"/>';
+
+    /* Top: Recursive DNS Lookup Flow */
+    body += '<rect x="20" y="18" width="680" height="212" rx="11" fill="var(--surface-muted)" stroke="var(--border-strong)" stroke-width="1.2"/>';
+    body += '<text x="360" y="38" text-anchor="middle" font-size="12" font-weight="700" fill="var(--primary-ink)">1. ลำดับการค้นหาชื่อโดเมนแบบ Recursive DNS Lookup (แปลงชื่อ → IP Address)</text>';
+
+    /* Client */
+    body += '<rect x="34" y="102" width="124" height="72" rx="9" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.6"/>';
+    body += '<text x="96" y="124" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent-ink)">Client (PC)</text>';
+    body += '<text x="96" y="143" text-anchor="middle" font-size="10" font-family="var(--font-mono)" fill="var(--ink)">www.lanna.ac.th</text>';
+    body += '<text x="96" y="160" text-anchor="middle" font-size="10" fill="var(--ink-muted)">UDP Port 53</text>';
+
+    /* Resolver */
+    body += '<rect x="242" y="102" width="154" height="72" rx="9" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="1.8"/>';
+    body += '<text x="319" y="124" text-anchor="middle" font-size="12" font-weight="700" fill="var(--primary-ink)">DNS Resolver</text>';
+    body += '<text x="319" y="143" text-anchor="middle" font-size="10.5" fill="var(--ink)">ISP / Local Cache</text>';
+    body += '<text x="319" y="160" text-anchor="middle" font-size="10" fill="var(--ink-muted)">ไล่สอบถามแทน Client</text>';
+
+    /* Client <-> Resolver arrows */
+    body += '<line x1="158" y1="124" x2="236" y2="124" stroke="var(--accent)" stroke-width="2.2" marker-end="url(#dns-arr-accent)"/>';
+    body += '<text x="199" y="117" text-anchor="middle" font-size="10" font-weight="700" fill="var(--accent-ink)">① Query ชื่อ</text>';
+    body += '<line x1="242" y1="154" x2="164" y2="154" stroke="var(--success)" stroke-width="2.2" marker-end="url(#dns-arr-success)"/>';
+    body += '<text x="201" y="170" text-anchor="middle" font-size="10" font-weight="700" fill="var(--success-ink)">⑤ IP + Cache</text>';
+
+    /* 3 Hierarchy Servers */
+    var servers = [
+      { y: 50, title: '1. Root Server (.)', sub: 'ตอบพิกัด .th TLD Server', fill: 'var(--amber-soft)', stroke: 'var(--amber)', ink: 'var(--amber-ink)', step: '② ถาม Root', arr: 'dns-arr-amber', ly1: 112, ly2: 73 },
+      { y: 113, title: '2. TLD Server (.th)', sub: 'ตอบพิกัด Authoritative DNS', fill: 'var(--accent-soft)', stroke: 'var(--accent)', ink: 'var(--accent-ink)', step: '③ ถาม .th', arr: 'dns-arr-accent', ly1: 138, ly2: 138 },
+      { y: 176, title: '3. Authoritative DNS', sub: 'ตอบ IP จริง 203.154.x.x', fill: 'var(--success-soft)', stroke: 'var(--success)', ink: 'var(--success-ink)', step: '④ ได้ IP จริง', arr: 'dns-arr-success', ly1: 164, ly2: 199 }
+    ];
+    for (var i = 0; i < servers.length; i++) {
+      var sv = servers[i];
+      body += '<line x1="398" y1="' + sv.ly1 + '" x2="492" y2="' + sv.ly2 + '" stroke="' + sv.stroke + '" stroke-width="2" marker-end="url(#' + sv.arr + ')"/>';
+      body += '<text x="444" y="' + ((sv.ly1 + sv.ly2) / 2 - 4) + '" text-anchor="middle" font-size="10" font-weight="700" fill="' + sv.ink + '">' + esc(sv.step) + '</text>';
+      body += '<rect x="498" y="' + sv.y + '" width="188" height="46" rx="8" fill="var(--surface)" stroke="' + sv.stroke + '" stroke-width="1.5"/>';
+      body += '<rect x="506" y="' + (sv.y + 6) + '" width="172" height="18" rx="4" fill="' + sv.fill + '"/>';
+      body += '<text x="592" y="' + (sv.y + 19) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="' + sv.ink + '">' + esc(sv.title) + '</text>';
+      body += '<text x="592" y="' + (sv.y + 38) + '" text-anchor="middle" font-size="10" fill="var(--ink-muted)">' + esc(sv.sub) + '</text>';
+    }
+
+    /* Bottom: 5 DNS Record Badges */
+    body += '<rect x="20" y="240" width="680" height="110" rx="11" fill="var(--surface-muted)" stroke="var(--border-strong)" stroke-width="1.2"/>';
+    body += '<text x="34" y="261" font-size="12" font-weight="700" fill="var(--ink)">2. ประเภท DNS Resource Records ที่ต้องรู้จักในงานเครือข่าย</text>';
+
+    var recs = [
+      { code: 'A', role: 'ชี้ IPv4 (32-bit)', ex: 'web → 203.x.x.x', fill: 'var(--primary-soft)', stroke: 'var(--primary)', ink: 'var(--primary-ink)' },
+      { code: 'AAAA', role: 'ชี้ IPv6 (128-bit)', ex: 'web → 2001:db8::1', fill: 'var(--accent-soft)', stroke: 'var(--accent)', ink: 'var(--accent-ink)' },
+      { code: 'CNAME', role: 'ชื่อเล่น (Alias)', ex: 'www → โดเมนหลัก', fill: 'var(--amber-soft)', stroke: 'var(--amber)', ink: 'var(--amber-ink)' },
+      { code: 'MX', role: 'Mail Server', ex: 'ชี้เซิร์ฟเวอร์อีเมล', fill: 'var(--success-soft)', stroke: 'var(--success)', ink: 'var(--success-ink)' },
+      { code: 'PTR', role: 'Reverse DNS', ex: 'IP → ชื่อโดเมน', fill: 'var(--danger-soft)', stroke: 'var(--danger)', ink: 'var(--danger-ink)' }
+    ];
+    for (var r = 0; r < recs.length; r++) {
+      var rc = recs[r];
+      var rx = 34 + r * 132;
+      body += '<rect x="' + rx + '" y="272" width="124" height="68" rx="8" fill="var(--surface)" stroke="' + rc.stroke + '" stroke-width="1.4"/>';
+      body += '<rect x="' + (rx + 10) + '" y="280" width="104" height="20" rx="5" fill="' + rc.fill + '"/>';
+      body += '<text x="' + (rx + 62) + '" y="294" text-anchor="middle" font-size="11.5" font-weight="700" font-family="var(--font-mono)" fill="' + rc.ink + '">' + esc(rc.code) + '</text>';
+      body += '<text x="' + (rx + 62) + '" y="315" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--ink)">' + esc(rc.role) + '</text>';
+      body += '<text x="' + (rx + 62) + '" y="331" text-anchor="middle" font-size="9.5" fill="var(--ink-muted)">' + esc(rc.ex) + '</text>';
+    }
+
+    return svgOpen('0 0 720 370', 'แผนภาพกระบวนการค้นหาชื่อโดเมนแบบ Recursive DNS และประเภท DNS Record หลัก A AAAA CNAME MX PTR') + body + '</svg>';
+  }
+
+  /* 18. soho-rack-topology: โครงสร้าง SOHO, ตู้ Rack 19" 1U/2U & ไฟสถานะ Packet Tracer (w14) */
+  function renderSohoRackTopology() {
+    var body = markerDefs('soho');
+    body += '<rect x="8" y="8" width="704" height="360" rx="14" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.2"/>';
+
+    /* Top: SOHO Office Topology */
+    body += '<rect x="20" y="18" width="680" height="118" rx="11" fill="var(--surface-muted)" stroke="var(--primary)" stroke-width="1.4"/>';
+    body += '<text x="34" y="38" font-size="12" font-weight="700" fill="var(--primary-ink)">1. โครงสร้างเครือข่ายสำนักงานขนาดเล็ก (SOHO Office Topology)</text>';
+
+    var nodes = [
+      { x: 34, w: 102, title: 'ISP / Fiber', sub: 'WAN Internet', stroke: 'var(--ink-muted)', fill: 'var(--surface)' },
+      { x: 162, w: 116, title: 'Router / FW', sub: 'NAT • DHCP • ACL', stroke: 'var(--amber)', fill: 'var(--amber-soft)' },
+      { x: 304, w: 118, title: 'Core Switch', sub: 'VLAN 10 / 20 / 30', stroke: 'var(--primary)', fill: 'var(--primary-soft)' }
+    ];
+    for (var i = 0; i < nodes.length; i++) {
+      var n = nodes[i];
+      body += '<rect x="' + n.x + '" y="52" width="' + n.w + '" height="68" rx="9" fill="' + n.fill + '" stroke="' + n.stroke + '" stroke-width="1.6"/>';
+      body += '<text x="' + (n.x + n.w / 2) + '" y="82" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ink)">' + esc(n.title) + '</text>';
+      body += '<text x="' + (n.x + n.w / 2) + '" y="101" text-anchor="middle" font-size="9.5" fill="var(--ink-muted)">' + esc(n.sub) + '</text>';
+      if (i < nodes.length - 1) {
+        body += '<line x1="' + (n.x + n.w + 2) + '" y1="86" x2="' + (nodes[i + 1].x - 4) + '" y2="86" stroke="var(--primary)" stroke-width="2" marker-end="url(#soho-arr-primary)"/>';
+      }
+    }
+
+    /* 3 VLAN Branches */
+    var branches = [
+      { y: 45, lbl: 'VLAN 10: PC พนักงาน (สาย LAN)', stroke: 'var(--accent)', fill: 'var(--accent-soft)', ink: 'var(--accent-ink)', arr: 'soho-arr-accent' },
+      { y: 74, lbl: 'VLAN 20: Access Point (Wi-Fi)', stroke: 'var(--success)', fill: 'var(--success-soft)', ink: 'var(--success-ink)', arr: 'soho-arr-success' },
+      { y: 103, lbl: 'VLAN 30: Printer / NAS กลาง', stroke: 'var(--amber)', fill: 'var(--amber-soft)', ink: 'var(--amber-ink)', arr: 'soho-arr-amber' }
+    ];
+    for (var b = 0; b < branches.length; b++) {
+      var br = branches[b];
+      body += '<line x1="422" y1="86" x2="472" y2="' + (br.y + 12) + '" stroke="' + br.stroke + '" stroke-width="1.8" marker-end="url(#' + br.arr + ')"/>';
+      body += '<rect x="478" y="' + br.y + '" width="208" height="24" rx="6" fill="' + br.fill + '" stroke="' + br.stroke + '" stroke-width="1.1"/>';
+      body += '<text x="582" y="' + (br.y + 16) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="' + br.ink + '">' + esc(br.lbl) + '</text>';
+    }
+
+    /* Bottom Left: 19" Rack 1U/2U */
+    body += '<rect x="20" y="146" width="346" height="210" rx="11" fill="var(--surface-muted)" stroke="var(--border-strong)" stroke-width="1.2"/>';
+    body += '<text x="34" y="168" font-size="12" font-weight="700" fill="var(--ink)">2. การจัดตู้ Rack 19 นิ้ว (1U = 1.75 นิ้ว)</text>';
+    body += '<rect x="34" y="178" width="318" height="166" rx="8" fill="var(--surface)" stroke="var(--ink-muted)" stroke-width="1.6"/>';
+
+    var rackUnits = [
+      { y: 186, h: 24, u: '1U', name: 'Patch Panel (24-Port RJ-45)', fill: 'var(--accent-soft)', stroke: 'var(--accent)', ink: 'var(--accent-ink)' },
+      { y: 214, h: 22, u: '1U', name: 'Cable Management (รางเก็บสาย)', fill: 'var(--surface-muted)', stroke: 'var(--border-strong)', ink: 'var(--ink-muted)' },
+      { y: 240, h: 26, u: '1U', name: 'Core Switch (24-Port PoE)', fill: 'var(--primary-soft)', stroke: 'var(--primary)', ink: 'var(--primary-ink)' },
+      { y: 270, h: 26, u: '1U', name: 'Router / Firewall', fill: 'var(--amber-soft)', stroke: 'var(--amber)', ink: 'var(--amber-ink)' },
+      { y: 300, h: 36, u: '2U', name: 'UPS สำรองไฟ (วางล่างสุด รับน้ำหนัก)', fill: 'var(--success-soft)', stroke: 'var(--success)', ink: 'var(--success-ink)' }
+    ];
+    for (var u = 0; u < rackUnits.length; u++) {
+      var ru = rackUnits[u];
+      body += '<rect x="46" y="' + ru.y + '" width="294" height="' + ru.h + '" rx="5" fill="' + ru.fill + '" stroke="' + ru.stroke + '" stroke-width="1.2"/>';
+      body += '<text x="64" y="' + (ru.y + ru.h / 2 + 4) + '" text-anchor="middle" font-size="10.5" font-weight="700" font-family="var(--font-mono)" fill="' + ru.ink + '">' + esc(ru.u) + '</text>';
+      body += '<line x1="82" y1="' + (ru.y + 4) + '" x2="82" y2="' + (ru.y + ru.h - 4) + '" stroke="' + ru.stroke + '" stroke-width="1"/>';
+      body += '<text x="92" y="' + (ru.y + ru.h / 2 + 4) + '" font-size="10.5" font-weight="700" fill="var(--ink)">' + esc(ru.name) + '</text>';
+    }
+
+    /* Bottom Right: Packet Tracer Link-LED States */
+    body += '<rect x="378" y="146" width="322" height="210" rx="11" fill="var(--surface-muted)" stroke="var(--border-strong)" stroke-width="1.2"/>';
+    body += '<text x="392" y="168" font-size="12" font-weight="700" fill="var(--ink)">3. สถานะไฟ Link LED (Packet Tracer)</text>';
+
+    var leds = [
+      { y: 180, dot: '#16A34A', title: 'สีเขียว (Up / Forwarding)', desc: 'สายถูกต้อง พอร์ตเปิด พร้อมรับ-ส่งข้อมูล', stroke: 'var(--success)', ink: 'var(--success-ink)' },
+      { y: 232, dot: '#D97706', title: 'สีส้ม (STP / Booting)', desc: 'Switch กำลังตรวจลูป STP (รอ ~30 วิ)', stroke: 'var(--amber)', ink: 'var(--amber-ink)' },
+      { y: 284, dot: '#DC2626', title: 'สีแดง (Down / Shutdown)', desc: 'สายผิดชนิด ปลั๊กหลุด หรือพอร์ตถูกปิดอยู่', stroke: 'var(--danger)', ink: 'var(--danger-ink)' }
+    ];
+    for (var l = 0; l < leds.length; l++) {
+      var ld = leds[l];
+      body += '<rect x="392" y="' + ld.y + '" width="294" height="44" rx="8" fill="var(--surface)" stroke="' + ld.stroke + '" stroke-width="1.3"/>';
+      body += '<circle cx="412" cy="' + (ld.y + 22) + '" r="8" fill="' + ld.dot + '" stroke="var(--border-strong)" stroke-width="1"/>';
+      body += '<text x="430" y="' + (ld.y + 18) + '" font-size="11" font-weight="700" fill="' + ld.ink + '">' + esc(ld.title) + '</text>';
+      body += '<text x="430" y="' + (ld.y + 34) + '" font-size="10" fill="var(--ink-muted)">' + esc(ld.desc) + '</text>';
+    }
+
+    body += '<rect x="392" y="334" width="294" height="16" rx="4" fill="var(--primary-soft)"/>';
+    body += '<text x="539" y="346" text-anchor="middle" font-size="10" font-weight="700" font-family="var(--font-mono)" fill="var(--primary-ink)">เปิดพอร์ตเราเตอร์: int g0/0 → no shutdown</text>';
+
+    return svgOpen('0 0 720 376', 'แผนภาพโครงสร้างเครือข่าย SOHO การจัดตู้ Rack 19 นิ้ว และไฟสถานะ Link LED ใน Packet Tracer') + body + '</svg>';
+  }
+
+  /* 19. cloud-321-backup: รูปแบบ Cloud (IaaS/PaaS/SaaS) & กลยุทธ์สำรอง 3-2-1 (w16) */
+  function renderCloud321Backup() {
+    var body = '';
+    body += '<rect x="8" y="8" width="704" height="356" rx="14" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.2"/>';
+
+    /* Left Panel: Cloud Service Models */
+    body += '<rect x="20" y="20" width="338" height="292" rx="11" fill="var(--surface-muted)" stroke="var(--primary)" stroke-width="1.5"/>';
+    body += '<rect x="32" y="30" width="314" height="26" rx="6" fill="var(--primary-soft)"/>';
+    body += '<text x="189" y="47" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--primary-ink)">1. รูปแบบบริการ Cloud (IaaS / PaaS / SaaS)</text>';
+
+    var models = [
+      { y: 66, code: 'IaaS', name: 'Infrastructure (โครงสร้างพื้นฐาน)', desc: 'เช่า VM, Storage, Network • เราคุม OS + App', ex: 'ตัวอย่าง: AWS EC2, Azure VM', fill: 'var(--amber-soft)', stroke: 'var(--amber)', ink: 'var(--amber-ink)' },
+      { y: 148, code: 'PaaS', name: 'Platform (แพลตฟอร์มพัฒนา)', desc: 'ผู้ให้บริการคุมถึง OS/Runtime • เราเขียนโค้ด', ex: 'ตัวอย่าง: Firebase, App Engine', fill: 'var(--accent-soft)', stroke: 'var(--accent)', ink: 'var(--accent-ink)' },
+      { y: 230, code: 'SaaS', name: 'Software (ซอฟต์แวร์พร้อมใช้)', desc: 'ผู้ให้บริการดูแลทั้งหมด • เปิดเว็บใช้ได้ทันที', ex: 'ตัวอย่าง: Google Workspace, M365', fill: 'var(--success-soft)', stroke: 'var(--success)', ink: 'var(--success-ink)' }
+    ];
+    for (var i = 0; i < models.length; i++) {
+      var m = models[i];
+      body += '<rect x="32" y="' + m.y + '" width="314" height="72" rx="9" fill="var(--surface)" stroke="' + m.stroke + '" stroke-width="1.4"/>';
+      body += '<rect x="42" y="' + (m.y + 10) + '" width="54" height="24" rx="6" fill="' + m.fill + '"/>';
+      body += '<text x="69" y="' + (m.y + 26) + '" text-anchor="middle" font-size="12" font-weight="700" font-family="var(--font-mono)" fill="' + m.ink + '">' + esc(m.code) + '</text>';
+      body += '<text x="104" y="' + (m.y + 26) + '" font-size="11" font-weight="700" fill="var(--ink)">' + esc(m.name) + '</text>';
+      body += '<text x="42" y="' + (m.y + 48) + '" font-size="10.5" fill="var(--ink)">' + esc(m.desc) + '</text>';
+      body += '<text x="42" y="' + (m.y + 64) + '" font-size="10" font-weight="600" fill="var(--ink-muted)">' + esc(m.ex) + '</text>';
+    }
+
+    /* Right Panel: 3-2-1 Backup Strategy */
+    body += '<rect x="370" y="20" width="330" height="292" rx="11" fill="var(--surface-muted)" stroke="var(--danger)" stroke-width="1.5"/>';
+    body += '<rect x="382" y="30" width="306" height="26" rx="6" fill="var(--danger-soft)"/>';
+    body += '<text x="535" y="47" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--danger-ink)">2. กลยุทธ์สำรองข้อมูล 3-2-1 (ต้าน Ransomware)</text>';
+
+    var b321 = [
+      { y: 66, num: '3', title: '3 Copies (มีข้อมูลอย่างน้อย 3 ชุด)', d1: 'ไฟล์ต้นฉบับที่ใช้งานอยู่ 1 ชุด', d2: 'บวกไฟล์สำรองอีกอย่างน้อย 2 ชุด', fill: 'var(--primary-soft)', stroke: 'var(--primary)', ink: 'var(--primary-ink)' },
+      { y: 148, num: '2', title: '2 Media Types (สื่อต่างกัน 2 ชนิด)', d1: 'เก็บแยกต่างชนิดกัน ลดความเสี่ยงพังพร้อมกัน', d2: 'เช่น NAS / SSD ภายใน + External HDD', fill: 'var(--accent-soft)', stroke: 'var(--accent)', ink: 'var(--accent-ink)' },
+      { y: 230, num: '1', title: '1 Offsite / Cloud (นอกสถานที่ 1 ชุด)', d1: 'เก็บแยกอาคารหรือขึ้น Cloud แบบ Immutable', d2: 'ตัดขาดจาก LAN ป้องกันไฟไหม้ & Ransomware', fill: 'var(--success-soft)', stroke: 'var(--success)', ink: 'var(--success-ink)' }
+    ];
+    for (var j = 0; j < b321.length; j++) {
+      var bk = b321[j];
+      body += '<rect x="382" y="' + bk.y + '" width="306" height="72" rx="9" fill="var(--surface)" stroke="' + bk.stroke + '" stroke-width="1.4"/>';
+      body += '<rect x="392" y="' + (bk.y + 12) + '" width="46" height="48" rx="9" fill="' + bk.fill + '" stroke="' + bk.stroke + '" stroke-width="1.4"/>';
+      body += '<text x="415" y="' + (bk.y + 44) + '" text-anchor="middle" font-size="22" font-weight="700" font-family="var(--font-mono)" fill="' + bk.ink + '">' + esc(bk.num) + '</text>';
+      body += '<text x="450" y="' + (bk.y + 24) + '" font-size="11" font-weight="700" fill="' + bk.ink + '">' + esc(bk.title) + '</text>';
+      body += '<text x="450" y="' + (bk.y + 44) + '" font-size="10" fill="var(--ink)">' + esc(bk.d1) + '</text>';
+      body += '<text x="450" y="' + (bk.y + 60) + '" font-size="10" fill="var(--ink-muted)">' + esc(bk.d2) + '</text>';
+    }
+
+    /* Footer */
+    body += '<rect x="20" y="322" width="680" height="30" rx="8" fill="var(--surface-muted)" stroke="var(--border-strong)" stroke-width="1"/>';
+    body += '<text x="360" y="341" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ink)">หัวใจการกู้คืน (DR): สำรองแล้วต้องทดสอบกู้คืน (Restore Test) จริง และต้องมีชุด Offline กันไวรัสเรียกค่าไถ่</text>';
+
+    return svgOpen('0 0 720 372', 'แผนภาพเปรียบเทียบรูปแบบบริการ Cloud IaaS PaaS SaaS และกลยุทธ์สำรองข้อมูล 3-2-1 ป้องกัน Ransomware') + body + '</svg>';
+  }
+
+  /* 20. cyberlaw-papa-trends: พ.ร.บ. คอมฯ + จริยธรรม PAPA + เทคโนโลยีอนาคต (w17) */
+  function renderCyberlawPapaTrends() {
+    var body = '';
+    body += '<rect x="8" y="8" width="704" height="360" rx="14" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.2"/>';
+
+    /* Top Left: พ.ร.บ. คอมพิวเตอร์ฯ */
+    body += '<rect x="20" y="18" width="336" height="224" rx="11" fill="var(--surface-muted)" stroke="var(--danger)" stroke-width="1.5"/>';
+    body += '<rect x="32" y="28" width="312" height="26" rx="6" fill="var(--danger-soft)"/>';
+    body += '<text x="188" y="45" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--danger-ink)">1. พ.ร.บ. คอมพิวเตอร์ฯ (4 มาตราหลัก)</text>';
+
+    var laws = [
+      { code: 'ม.5', desc: 'เข้าถึงระบบคอมพิวเตอร์โดยมิชอบ', pen: 'คุก ≤ 6 ด.' },
+      { code: 'ม.7', desc: 'เข้าถึงข้อมูลคอมพิวเตอร์โดยมิชอบ', pen: 'คุก ≤ 2 ปี' },
+      { code: 'ม.9', desc: 'แก้ไข/ลบ/ทำให้ข้อมูลผู้อื่นเสียหาย', pen: 'คุก ≤ 5 ปี' },
+      { code: 'ม.14', desc: 'นำเข้าข้อมูลเท็จ/บิดเบือน/ลามก', pen: 'คุก ≤ 5 ปี' }
+    ];
+    for (var i = 0; i < laws.length; i++) {
+      var lw = laws[i];
+      var ly = 62 + i * 43;
+      body += '<rect x="32" y="' + ly + '" width="312" height="36" rx="7" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1"/>';
+      body += '<rect x="40" y="' + (ly + 6) + '" width="44" height="24" rx="5" fill="var(--danger-soft)"/>';
+      body += '<text x="62" y="' + (ly + 22) + '" text-anchor="middle" font-size="11" font-weight="700" fill="var(--danger-ink)">' + esc(lw.code) + '</text>';
+      body += '<text x="92" y="' + (ly + 22) + '" font-size="10.5" font-weight="600" fill="var(--ink)">' + esc(lw.desc) + '</text>';
+      body += '<text x="336" y="' + (ly + 22) + '" text-anchor="end" font-size="10" font-weight="700" fill="var(--danger-ink)">' + esc(lw.pen) + '</text>';
+    }
+
+    /* Top Right: PAPA Ethics */
+    body += '<rect x="368" y="18" width="332" height="224" rx="11" fill="var(--surface-muted)" stroke="var(--primary)" stroke-width="1.5"/>';
+    body += '<rect x="380" y="28" width="308" height="26" rx="6" fill="var(--primary-soft)"/>';
+    body += '<text x="534" y="45" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--primary-ink)">2. จริยธรรมสารสนเทศ PAPA (4 มิติ)</text>';
+
+    var papas = [
+      { x: 380, y: 64, ltr: 'P', title: 'Privacy', sub: 'ความเป็นส่วนตัว (PDPA)', fill: 'var(--primary-soft)', stroke: 'var(--primary)', ink: 'var(--primary-ink)' },
+      { x: 540, y: 64, ltr: 'A', title: 'Accuracy', sub: 'ความถูกต้องของข้อมูล', fill: 'var(--accent-soft)', stroke: 'var(--accent)', ink: 'var(--accent-ink)' },
+      { x: 380, y: 152, ltr: 'P', title: 'Property', sub: 'ทรัพย์สินทางปัญญา/ลิขสิทธิ์', fill: 'var(--amber-soft)', stroke: 'var(--amber)', ink: 'var(--amber-ink)' },
+      { x: 540, y: 152, ltr: 'A', title: 'Accessibility', sub: 'สิทธิ์เข้าถึงอย่างเป็นธรรม', fill: 'var(--success-soft)', stroke: 'var(--success)', ink: 'var(--success-ink)' }
+    ];
+    for (var p = 0; p < papas.length; p++) {
+      var pp = papas[p];
+      body += '<rect x="' + pp.x + '" y="' + pp.y + '" width="148" height="78" rx="9" fill="var(--surface)" stroke="' + pp.stroke + '" stroke-width="1.4"/>';
+      body += '<rect x="' + (pp.x + 10) + '" y="' + (pp.y + 10) + '" width="28" height="28" rx="6" fill="' + pp.fill + '"/>';
+      body += '<text x="' + (pp.x + 24) + '" y="' + (pp.y + 29) + '" text-anchor="middle" font-size="14" font-weight="700" font-family="var(--font-mono)" fill="' + pp.ink + '">' + esc(pp.ltr) + '</text>';
+      body += '<text x="' + (pp.x + 46) + '" y="' + (pp.y + 29) + '" font-size="12" font-weight="700" fill="' + pp.ink + '">' + esc(pp.title) + '</text>';
+      body += '<text x="' + (pp.x + 74) + '" y="' + (pp.y + 58) + '" text-anchor="middle" font-size="10.5" fill="var(--ink)">' + esc(pp.sub) + '</text>';
+    }
+
+    /* Bottom: Future Network Trends */
+    body += '<rect x="20" y="252" width="680" height="104" rx="11" fill="var(--surface-muted)" stroke="var(--accent)" stroke-width="1.4"/>';
+    body += '<text x="34" y="273" font-size="12" font-weight="700" fill="var(--accent-ink)">3. แนวโน้มเทคโนโลยีเครือข่ายอนาคต (Future Network Tech)</text>';
+
+    var trends = [
+      { x: 34, title: '5G Cellular', d1: 'ความหน่วงต่ำมาก (< 1 ms)', d2: 'รองรับ IoT & Smart City มหาศาล', fill: 'var(--primary-soft)', stroke: 'var(--primary)', ink: 'var(--primary-ink)' },
+      { x: 255, title: 'Wi-Fi 7 (802.11be)', d1: 'ช่อง 320 MHz + Multi-Link (MLO)', d2: 'ความเร็วสูงสุดระดับ ~46 Gbps', fill: 'var(--accent-soft)', stroke: 'var(--accent)', ink: 'var(--accent-ink)' },
+      { x: 476, title: 'AI Network (AIOps)', d1: 'วิเคราะห์ภัยคุกคามอัตโนมัติ', d2: 'ปรับและซ่อมเส้นทางเอง (Self-Healing)', fill: 'var(--success-soft)', stroke: 'var(--success)', ink: 'var(--success-ink)' }
+    ];
+    for (var t = 0; t < trends.length; t++) {
+      var tr = trends[t];
+      body += '<rect x="' + tr.x + '" y="282" width="210" height="64" rx="8" fill="var(--surface)" stroke="' + tr.stroke + '" stroke-width="1.4"/>';
+      body += '<rect x="' + (tr.x + 10) + '" y="289" width="190" height="20" rx="5" fill="' + tr.fill + '"/>';
+      body += '<text x="' + (tr.x + 105) + '" y="303" text-anchor="middle" font-size="11" font-weight="700" fill="' + tr.ink + '">' + esc(tr.title) + '</text>';
+      body += '<text x="' + (tr.x + 105) + '" y="323" text-anchor="middle" font-size="10" fill="var(--ink)">' + esc(tr.d1) + '</text>';
+      body += '<text x="' + (tr.x + 105) + '" y="338" text-anchor="middle" font-size="9.5" fill="var(--ink-muted)">' + esc(tr.d2) + '</text>';
+    }
+
+    return svgOpen('0 0 720 376', 'แผนภาพสรุป พ.ร.บ. คอมพิวเตอร์ มาตรา 5 7 9 14 จริยธรรม PAPA และเทคโนโลยีเครือข่ายอนาคต 5G Wi-Fi 7 AI Network') + body + '</svg>';
+  }
+
   NetLab.DIAGRAMS = {
     'comm-duplex': {
       id: 'comm-duplex',
@@ -915,6 +1438,54 @@
       title: 'แผนภาพเปรียบเทียบ 4 โหมดเครือข่ายของ Virtual Machine (Bridged / NAT / Host-Only / Internal)',
       caption: 'เลือกโหมดให้ตรงงาน: Bridged สำหรับ Server ใน LAN, NAT สำหรับออกเน็ต, และ Internal/Host-Only สำหรับแล็บ DHCP/Security',
       renderSvg: renderVmNetworkModes
+    },
+    'binary-8bit-weights': {
+      id: 'binary-8bit-weights',
+      title: 'แผนภาพน้ำหนักประจำหลักเลขฐานสอง 8 บิต (128 → 1) ตัวอย่าง 192 = 11000000',
+      caption: 'เปิดบิตที่มีค่า 1 แล้วนำน้ำหนักประจำหลักมาบวกกัน: 128 + 64 = 192 (ค่าใน 1 Octet อยู่ในช่วง 0–255)',
+      renderSvg: renderBinary8bitWeights
+    },
+    'ipv6-compression': {
+      id: 'ipv6-compression',
+      title: 'แผนภาพกฎการย่อเลข IPv6 (2 ขั้นตอน) และลำดับทดสอบ CLI จากใกล้ไปไกล (4 ขั้น)',
+      caption: 'ตัดเลข 0 นำหน้าทุกกลุ่มแล้วใช้ :: ยุบกลุ่ม 0000 ยาวสุดได้ 1 ครั้ง • ทดสอบ Ping ไล่จาก 127.0.0.1 → Local IP → Gateway → 8.8.8.8',
+      renderSvg: renderIpv6Compression
+    },
+    'subnet-troubleshoot-flow': {
+      id: 'subnet-troubleshoot-flow',
+      title: 'แผนภาพตารางอ้างอิง CIDR (/24–/28) และบันไดตรวจแก้ปัญหาเครือข่าย L1 → L7',
+      caption: 'ใช้สูตร Block = 256 − Mask และ Usable = 2ʰ − 2 พร้อมแก้ปัญหาหน้างานตามลำดับชั้น L1 สาย/ไฟ → L2 Switch → L3 IP → L7 DNS/App',
+      renderSvg: renderSubnetTroubleshootFlow
+    },
+    'linux-chmod-ntfs': {
+      id: 'linux-chmod-ntfs',
+      title: 'แผนภาพสิทธิ์ไฟล์ Linux chmod (r=4, w=2, x=1 → 755) และกฎ Windows NTFS vs Share',
+      caption: 'Linux รวมเลขฐานแปดแยก Owner/Group/Others • Windows รวมสิทธิ์ Share กับ NTFS โดยยึดฝั่งที่จำกัดสิทธิ์กว่าเสมอ (Most Restrictive Wins)',
+      renderSvg: renderLinuxChmodNtfs
+    },
+    'dns-resolution-flow': {
+      id: 'dns-resolution-flow',
+      title: 'แผนภาพการทำงานของ Recursive DNS Lookup และประเภท DNS Resource Records',
+      caption: 'Resolver ไล่ถาม Root → .th TLD → Authoritative DNS แทนเครื่องลูกข่าย พร้อมสรุป Record หลัก A, AAAA, CNAME, MX และ PTR',
+      renderSvg: renderDnsResolutionFlow
+    },
+    'soho-rack-topology': {
+      id: 'soho-rack-topology',
+      title: 'แผนภาพโครงสร้างเครือข่าย SOHO, การจัดตู้ Rack 19 นิ้ว (1U/2U) และไฟสถานะ Packet Tracer',
+      caption: 'ลำดับเชื่อมต่อ ISP → Router/FW → Core Switch → VLAN/AP/PC การวางอุปกรณ์ 1U/2U ในตู้ Rack และความหมายไฟ Link LED เขียว/ส้ม/แดง',
+      renderSvg: renderSohoRackTopology
+    },
+    'cloud-321-backup': {
+      id: 'cloud-321-backup',
+      title: 'แผนภาพเปรียบเทียบรูปแบบ Cloud (IaaS / PaaS / SaaS) และกลยุทธ์สำรองข้อมูล 3-2-1',
+      caption: 'แยกขอบเขตการดูแลของ Cloud ทั้ง 3 ระดับ และใช้กฎ 3-2-1 (3 ชุด • 2 ชนิดสื่อ • 1 นอกสถานที่) ป้องกัน Ransomware',
+      renderSvg: renderCloud321Backup
+    },
+    'cyberlaw-papa-trends': {
+      id: 'cyberlaw-papa-trends',
+      title: 'แผนภาพสรุป พ.ร.บ. คอมพิวเตอร์ฯ (ม.5/7/9/14), จริยธรรม PAPA และเทคโนโลยีเครือข่ายอนาคต',
+      caption: 'สรุป 4 มาตราหลัก พ.ร.บ. คอมพิวเตอร์ฯ หลักจริยธรรม PAPA และแนวโน้มเครือข่ายยุคใหม่ 5G, Wi-Fi 7 และ AI Network',
+      renderSvg: renderCyberlawPapaTrends
     }
   };
 
@@ -927,7 +1498,13 @@
     var cls = 'nl-diagram-figure' + (extraClass ? ' ' + esc(extraClass) : '');
     return (
       '<figure class="' + cls + '" data-testid="diagram-' + safeId + '">' +
-      '  <div class="nl-diagram-canvas">' + entry.renderSvg() + '</div>' +
+      '  <div class="nl-diagram-toolbar">' +
+      '    <button type="button" class="nl-diagram-zoom-btn" data-diagram-zoom="' + safeId + '" aria-label="ขยายดูแผนภาพ: ' + esc(entry.title) + '">' +
+      '      <span class="nl-diagram-zoom-glyph" aria-hidden="true">⤢</span>' +
+      '      <span>ขยายภาพ</span>' +
+      '    </button>' +
+      '  </div>' +
+      '  <div class="nl-diagram-canvas" data-diagram-canvas-id="' + safeId + '" title="คลิกเพื่อขยายดูแผนภาพ">' + entry.renderSvg() + '</div>' +
       '  <figcaption class="nl-diagram-caption">' +
       '    <strong>' + esc(entry.title) + '</strong>' +
       (entry.caption ? '<span>' + esc(entry.caption) + '</span>' : '') +
