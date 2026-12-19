@@ -519,11 +519,26 @@
         tag: '4.1 • สถานการณ์หน้างาน',
         title: 'ทำไม Windows 11 ใช้ทำ Server หลักไม่ได้? และจำลองหลาย Server อย่างไร?',
         lead: 'เจาะลึกเหตุผลที่องค์กรต้องใช้ระบบปฏิบัติการเครือข่าย (NOS) และเทคโนโลยีจำลองเครื่องเสมือน (Virtual Machine)',
-        bullets: [
-          'ข้อจำกัดของ Desktop OS (Windows 11 / macOS): ออกแบบให้ใช้งานหน้าจอ 1 คน ไม่รองรับ Client นับร้อยพร้อมกันตลอด 24/7 และคุมสิทธิ์รวมศูนย์ไม่ได้',
-          'ทางออกระดับองค์กร: ใช้ NOS (Windows Server / Linux Server) ทำงานร่วมกับฮาร์ดแวร์ Server (ECC RAM & Hot-Swap RAID)',
-          'จำลองหลายระบบบนเครื่องเดียว: ใช้เทคโนโลยี Virtualization ผ่าน Hypervisor เพื่อประหยัดฮาร์ดแวร์ แยกอิสระ (Isolation) และทำ Snapshot ย้อนสถานะได้'
-        ],
+        compare: {
+          left: {
+            title: 'Desktop OS (Windows 11 / macOS)',
+            badge: 'ผู้ใช้ 1 คน',
+            items: [
+              'ออกแบบให้ใช้งานหน้าจอส่วนตัว 1 คนต่อเครื่อง',
+              'ไม่รองรับการเชื่อมต่อ Client นับร้อยพร้อมกัน 24/7',
+              'ไม่สามารถคุมบัญชีผู้ใช้และนโยบายทั้งองค์กรจากศูนย์กลางได้'
+            ]
+          },
+          right: {
+            title: 'NOS + Virtual Machine',
+            badge: 'บริการ 24/7 ระดับองค์กร',
+            items: [
+              'ใช้ Windows Server / Linux Server คู่ฮาร์ดแวร์ ECC RAM & RAID',
+              'รันหลาย Server แยกอิสระ (Isolation) บนเครื่องจริงเดียวผ่าน Hypervisor',
+              'ทำ Snapshot ย้อนสถานะได้ทันทีเมื่อทดสอบผิดพลาด'
+            ]
+          }
+        },
         takeaway: 'Desktop OS เน้นผู้ใช้ 1 คนหน้าจอ ส่วน NOS เน้นให้บริการ Client นับร้อย 24/7 และนิยมรันบน VM เพื่อความคุ้มค่าและความปลอดภัย'
       },
       {
@@ -531,12 +546,16 @@
         tag: '4.1.1 • บทบาท NOS 4 เสาหลัก',
         title: '4 เสาหลักของระบบปฏิบัติการเครือข่าย (NOS) และฮาร์ดแวร์เซิร์ฟเวอร์',
         lead: 'NOS ถูกปรับจูนเคอร์เนลให้เสถียร 24/7 บริหารแบบไร้หน้าจอ (Headless) และรองรับฮาร์ดแวร์ที่ซ่อมได้โดยไม่ดับเครื่อง',
-        bullets: [
-          'เสาที่ 1 File & Print: แชร์ไฟล์ส่วนกลาง (SMB) และจัดคิวเครื่องพิมพ์ (Print Spooler) อย่างเป็นระเบียบ',
-          'เสาที่ 2 Auth & Security: ยืนยันตัวตนกลาง คุมสิทธิ์เข้าถึง และบังคับใช้นโยบายความปลอดภัยองค์กร',
-          'เสาที่ 3 Network Services: ให้บริการโครงสร้างเครือข่าย เช่น แจก IP (DHCP), แปลงชื่อ (DNS), Web และ Database',
-          'เสาที่ 4 Monitoring & Log: เฝ้าดู CPU/RAM สำรองข้อมูล (Backup) และเก็บ Audit Log ตรวจสอบย้อนหลัง',
-          'ฮาร์ดแวร์เซิร์ฟเวอร์สำคัญ: ECC RAM (ตรวจแก้บิตเพี้ยนอัตโนมัติ), Hot-Swap SAS RAID (ถอดเปลี่ยนดิสก์ขณะเครื่องเปิดได้), Dual PSU (แหล่งจ่ายไฟคู่สำรอง)'
+        visualCards: [
+          { icon: 'layers', badge: 'เสาที่ 1', title: 'File & Print Services', desc: 'แชร์ไฟล์ส่วนกลาง (SMB) และจัดคิวเครื่องพิมพ์ (Print Spooler) อย่างเป็นระเบียบ' },
+          { icon: 'shield', badge: 'เสาที่ 2', title: 'Auth & Security', desc: 'ยืนยันตัวตนกลาง คุมสิทธิ์เข้าถึง และบังคับใช้นโยบายความปลอดภัยองค์กร' },
+          { icon: 'network', badge: 'เสาที่ 3', title: 'Network Services', desc: 'ให้บริการโครงสร้างพื้นฐาน เช่น DHCP แจก IP, DNS แปลงชื่อ, Web และ Database' },
+          { icon: 'terminal', badge: 'เสาที่ 4', title: 'Monitoring & Log', desc: 'เฝ้าดู CPU/RAM สำรองข้อมูล (Backup) และเก็บ Audit Log ตรวจสอบย้อนหลัง' }
+        ],
+        keyStats: [
+          { value: 'ECC RAM', label: 'แก้บิตเพี้ยนอัตโนมัติ', note: 'ลดโอกาสเครื่องแฮงก์' },
+          { value: 'Hot-Swap RAID', label: 'เปลี่ยนดิสก์ไม่ดับเครื่อง', note: 'ป้องกันข้อมูลสูญหาย' },
+          { value: 'Dual PSU', label: 'แหล่งจ่ายไฟคู่สำรอง', note: 'ทำงานต่อเนื่อง 24/7' }
         ],
         takeaway: 'ความเสถียร 24/7 ของเซิร์ฟเวอร์เกิดจากการผสานกันระหว่างซอฟต์แวร์ NOS และฮาร์ดแวร์ระดับ Enterprise (ECC RAM + Hot-Swap RAID + Dual PSU)'
       },
@@ -545,10 +564,26 @@
         tag: '4.1.2 • Windows Server vs Linux Server',
         title: 'เปรียบเทียบ Windows Server กับ Linux Server ใน 6 มิติสำคัญ',
         lead: 'เลือก NOS ให้ตรงกับโครงสร้างพื้นฐาน งบประมาณลิขสิทธิ์ และประเภทแอปพลิเคชันขององค์กร',
-        bullets: [
-          'Windows Server (2022/2025): จุดแข็งคือ GUI (Server Manager) + PowerShell และ Active Directory (AD DS) + GPO คุมเครื่อง PC Windows ทั้งองค์กร แต่มีค่า License + CAL และกิน RAM มากกว่า',
-          'Linux Server (Ubuntu Server / RHEL / Rocky / Debian): บริหารผ่าน CLI (SSH) น้ำหนักเบา กิน RAM ต่ำมาก (~300–512 MB) เสถียรภาพสูง Open Source (ไม่มีค่า License ต่อเครื่อง) เด่นงาน Web/API, Docker, DB และ Cloud'
-        ],
+        compare: {
+          left: {
+            title: 'Windows Server (2022/2025)',
+            badge: 'GUI + Active Directory',
+            items: [
+              'บริหารผ่าน Server Manager (GUI) ควบคู่ PowerShell',
+              'เด่นด้าน AD DS, GPO, NTFS และคุมเครื่อง PC Windows ทั้งองค์กร',
+              'มีค่า Commercial License + CAL และใช้ RAM สูงกว่า (~2–4 GB)'
+            ]
+          },
+          right: {
+            title: 'Linux Server (Ubuntu / RHEL)',
+            badge: 'CLI + Open Source',
+            items: [
+              'บริหารผ่าน CLI / SSH (Headless) เบาและรีโมตเร็วมาก',
+              'Open Source ไม่มีค่า License กิน RAM ต่ำ (~300–512 MB)',
+              'เด่นงาน Web/API, Docker, Database และ Cloud'
+            ]
+          }
+        },
         table: {
           headers: ['มิติเปรียบเทียบ', 'Windows Server (2022/2025)', 'Linux Server (Ubuntu / RHEL)'],
           rows: [
@@ -566,10 +601,15 @@
         tag: '4.1.3 • ทำไมต้อง Virtualization?',
         title: 'จาก 1 เครื่องจริงต่อ 1 OS (ใช้ CPU < 15%) สู่ Virtual Machine',
         lead: 'Virtualization เปลี่ยนเซิร์ฟเวอร์จริง 1 เครื่องให้รันระบบปฏิบัติการเสมือนได้หลายระบบพร้อมกันอย่างแยกอิสระ',
-        bullets: [
-          'ปัญหาในอดีต: แยก Web, File, Database คนละเครื่องจริง ใช้กำลัง CPU เฉลี่ยไม่ถึง 15% เปลืองงบ ค่าไฟ และพื้นที่ตู้แร็ก',
-          'สถาปัตยกรรม Virtual Machine: มี Hypervisor เป็นตัวกลางจัดสรร vCPU, vRAM, Virtual Disk (VDI/VMDK) และการ์ดแลนเสมือนให้แต่ละ VM',
-          'ประโยชน์หลัก 3 ข้อ: ประหยัดฮาร์ดแวร์และค่าไฟ, แยกสภาพแวดล้อมอิสระ (Isolation — VM หนึ่งล่มไม่กระทบตัวอื่น), และทำ Snapshot บันทึกสถานะก่อนทดลองแล็บได้'
+        keyStats: [
+          { value: '< 15%', label: 'การใช้ CPU แบบเดิม', note: '1 เครื่องจริงต่อ 1 OS เปลืองไฟ' },
+          { value: 'VT-x / AMD-V', label: 'ฟีเจอร์ BIOS ที่ต้องเปิด', note: 'จำเป็นสำหรับ VM 64-bit' },
+          { value: 'Snapshot', label: 'จุดย้อนสถานะ', note: 'พังแล้วย้อนกลับได้ในไม่กี่วินาที' }
+        ],
+        visualCards: [
+          { icon: 'cpu', badge: 'ประหยัดงบ', title: 'รวมหลายเซิร์ฟเวอร์ไว้เครื่องเดียว', desc: 'Hypervisor แบ่ง vCPU, vRAM และ Virtual Disk (VDI/VMDK) ให้ Web, File, DB รันพร้อมกัน' },
+          { icon: 'shield', badge: 'Isolation', title: 'แยกสภาพแวดล้อมอิสระ', desc: 'หาก VM ตัวหนึ่งแฮงก์หรือติดมัลแวร์ จะไม่ลุกลามกระทบ VM ตัวอื่นบนเครื่องเดียวกัน' },
+          { icon: 'refresh', badge: 'Snapshot', title: 'บันทึกและย้อนสถานะได้', desc: 'เหมาะกับห้องเรียนและงานทดสอบอัปเดต กด Restore กลับจุดเดิมก่อนแก้ได้ทันที' }
         ],
         takeaway: 'สำคัญมากก่อนรัน VM: CPU เครื่องจริงต้องเปิด Intel VT-x หรือ AMD-V (SVM) ในหน้า BIOS/UEFI มิฉะนั้นจะเปิด VM 64-bit ไม่ได้'
       },
@@ -578,10 +618,26 @@
         tag: '4.1.3 • Hypervisor Type 1 vs Type 2',
         title: 'เปรียบเทียบ Hypervisor Type 1 (Bare-Metal) กับ Type 2 (Hosted)',
         lead: 'เลือกประเภท Hypervisor ให้เหมาะระหว่างงานเซิร์ฟเวอร์ Data Center กับเครื่องพีซีฝึกปฏิบัติการในห้องเรียน',
-        bullets: [
-          'Type 1 (Bare-Metal Hypervisor): ติดตั้งลงบนฮาร์ดแวร์ Server เปล่าโดยตรง ไม่มี Host OS คั่นกลาง รีดประสิทธิภาพสูงสุด เสถียรสูงสุด (เช่น VMware ESXi, Proxmox VE, Microsoft Hyper-V)',
-          'Type 2 (Hosted Hypervisor): ติดตั้งเป็นโปรแกรมบน Host OS ปกติ (Windows 10/11, macOS) ใช้งานง่าย เหมาะสำหรับห้องแล็บฝึกทดลองและนักพัฒนา (เช่น Oracle VirtualBox, VMware Workstation)'
-        ],
+        compare: {
+          left: {
+            title: 'Type 1 — Bare-Metal',
+            badge: 'Production / Data Center',
+            items: [
+              'ติดตั้งลงบนฮาร์ดแวร์เปล่าโดยตรง ไม่มี Host OS คั่นกลาง',
+              'รีดประสิทธิภาพสูงสุด ความหน่วงต่ำ เสถียร 24/7',
+              'ตัวอย่าง: VMware ESXi, Proxmox VE, Microsoft Hyper-V'
+            ]
+          },
+          right: {
+            title: 'Type 2 — Hosted',
+            badge: 'ห้องเรียน / โน้ตบุ๊ก',
+            items: [
+              'ติดตั้งเป็นโปรแกรมบน Host OS (Windows 10/11, macOS)',
+              'ใช้งานง่าย สลับทำงานร่วมกับแอปปกติบนเครื่องได้ทันที',
+              'ตัวอย่าง: Oracle VirtualBox, VMware Workstation'
+            ]
+          }
+        },
         table: {
           headers: ['หัวข้อ', 'Hypervisor Type 1 (Bare-Metal)', 'Hypervisor Type 2 (Hosted)'],
           rows: [
@@ -598,12 +654,7 @@
         tag: '4.1.3 • โหมดเครือข่ายของ VM (4 โหมด)',
         title: 'เลือกโหมดการ์ดแลนเสมือน: Bridged • NAT • Host-Only • Internal',
         lead: 'การเลือก Virtual Network Mode ผิดอาจทำให้เพื่อนเข้าทดสอบ Server ไม่ได้ หรือเผลอปล่อย DHCP จำลองไปรบกวนเราเตอร์จริงในวิทยาลัย',
-        bullets: [
-          'Bridged Adapter: VM เสมือนเป็นเครื่องจริงอีกตัวต่อเข้า Switch เดียวกับ Host ได้ IP จากเราเตอร์จริง สื่อสารสองทางกับ LAN/Internet เหมาะกับเปิด Server ให้เครื่องอื่นเข้าทดสอบ',
-          'NAT (ค่าเริ่มต้น): VM ได้ IP วงจำลอง (เช่น 10.0.2.15) แชร์เน็ตออกผ่าน Host ได้ แต่ภายนอกติดต่อเข้ามาหา VM ตรงๆ ไม่ได้ เหมาะกับใช้งานทั่วไปและอัปเดตแพ็กเกจ',
-          'Host-Only Adapter: สร้างวงปิด (เช่น 192.168.56.x) คุยได้เฉพาะ Host กับ VM และระหว่าง VM ด้วยกัน ตัดขาดจากอินเทอร์เน็ต 100% เหมาะกับแล็บทดสอบความปลอดภัย/มัลแวร์',
-          'Internal Network: คุยได้เฉพาะระหว่าง VM ด้วยกันเองเท่านั้น ตัดขาดทั้งจาก Host, LAN และ Internet เหมาะกับฝึกตั้ง DHCP/Router จำลองโดยไม่กวนเครือข่ายจริง'
-        ],
+        diagram: 'vm-network-modes',
         table: {
           headers: ['โหมดเครือข่าย VM', 'Host ↔ VM', 'VM ↔ VM', 'VM ↔ LAN จริง', 'VM ↔ Internet', 'งานที่เหมาะสม'],
           rows: [
@@ -620,10 +671,17 @@
         tag: 'ปฏิบัติการติดตั้ง NOS บน VM',
         title: 'เช็กลิสต์ตั้งค่า VM และ 5 ขั้นตอนติดตั้ง NOS จากไฟล์ ISO',
         lead: 'สรุปค่าทรัพยากรมาตรฐานและขั้นตอน Clean Install สำหรับการปฏิบัติการใบงานที่ 11',
-        bullets: [
-          'กำหนด Virtual Hardware: vCPU 2 Cores, RAM 2–4 GB, Virtual Disk 40–60 GB (Dynamically Allocated ขยายตามการใช้งานจริง), Optical Drive Mount ไฟล์ ISO',
-          'ขั้นตอนติดตั้ง: (1) ภาษา English/Keyboard US เพื่อความเสถียรของ Log → (2) เลือก Desktop Experience (GUI) หรือ Ubuntu Server → (3) Custom Clean Install → (4) แบ่งพาร์ติชัน Drive 0 Unallocated → (5) ตั้งรหัสผ่าน Administrator/Root ที่ซับซ้อน',
-          'การแก้ปัญหาที่พบบ่อย: หากขึ้น "VT-x/AMD-V hardware acceleration is not available" ให้รีสตาร์ตเข้า BIOS/UEFI (Del/F2) เปิด Intel Virtualization Technology (หรือ AMD SVM) แล้วกด F10 Save'
+        keyStats: [
+          { value: '2 Cores', label: 'vCPU มาตรฐาน', note: 'เปิด VT-x / AMD-V' },
+          { value: '2–4 GB', label: 'vRAM แนะนำ', note: 'GUI 4 GB / CLI 2 GB' },
+          { value: '40–60 GB', label: 'Virtual Disk', note: 'Dynamically Allocated' }
+        ],
+        steps: [
+          { label: 'ขั้น 1', title: 'ภาษา & คีย์บอร์ด', desc: 'เลือก English / Keyboard US เพื่อความเสถียรของ Log และ CLI' },
+          { label: 'ขั้น 2', title: 'เลือก Edition', desc: 'Windows Server Desktop Experience (GUI) หรือ Ubuntu Server' },
+          { label: 'ขั้น 3', title: 'Custom Install', desc: 'เลือกติดตั้งแบบ Clean Install และแบ่งพาร์ติชัน Drive 0 Unallocated' },
+          { label: 'ขั้น 4', title: 'ตั้งรหัสผ่าน Admin', desc: 'กำหนดรหัสผ่าน Administrator/Root ที่ซับซ้อนและจดบันทึก' },
+          { label: 'ขั้น 5', title: 'ตรวจ BIOS (หากติด)', desc: 'ถ้าขึ้น VT-x/AMD-V Error ให้เข้า BIOS (Del/F2) เปิด Virtualization แล้ว F10' }
         ],
         takeaway: 'ทดลองเลือก NOS และจำลองการเชื่อมต่อ VM ทั้ง 4 โหมดได้ที่แท็บ "กิจกรรมโต้ตอบ" เพื่อดูการไหลของแพ็กเก็ตและ IP แบบเรียลไทม์'
       }
@@ -652,6 +710,7 @@
         },
         {
           heading: '3. Virtualization, Hypervisor และโหมดการ์ดแลนเสมือน (VM Network Modes)',
+          diagram: 'vm-network-modes',
           body: 'Virtualization ใช้ซอฟต์แวร์ Hypervisor แบ่งปันทรัพยากรเครื่องจริงให้รันหลาย VM แยกอิสระ (Isolation) และทำ Snapshot ได้ แบ่งเป็น Type 1 (Bare-Metal: VMware ESXi, Proxmox VE, Hyper-V ติดตั้งตรงบนฮาร์ดแวร์) และ Type 2 (Hosted: Oracle VirtualBox, VMware Workstation ติดตั้งบน Host OS) โดยต้องเปิดฟีเจอร์ Intel VT-x หรือ AMD-V ใน BIOS/UEFI ก่อนใช้งาน และเลือกโหมดการ์ดแลนเสมือนให้ตรงวัตถุประสงค์',
           table: {
             headers: ['โหมดเครือข่าย VM', 'พฤติกรรมและการรับ IP', 'การเชื่อมต่อ', 'ความเหมาะสมในการใช้งาน'],

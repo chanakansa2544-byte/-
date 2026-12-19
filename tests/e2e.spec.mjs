@@ -1063,11 +1063,14 @@ test.describe('21900-1005 E-Learning Demo v2.0 Acceptance Suite', () => {
     const diagrams = [
       { id: 'comm-duplex', unitId: 'w01', slideIndex: 4 },
       { id: 'network-scope', unitId: 'w02', slideIndex: 3 },
+      { id: 'p2p-vs-client-server', unitId: 'w03', slideIndex: 1 },
       { id: 'topology-types', unitId: 'w04', slideIndex: 0 },
       { id: 'osi-7-layers', unitId: 'w04', slideIndex: 1 },
       { id: 't568ab-pinout', unitId: 'w05', slideIndex: 1 },
+      { id: 'network-devices-wifi', unitId: 'w06', slideIndex: 1 },
       { id: 'tcpip-encapsulation', unitId: 'w07', slideIndex: 2 },
       { id: 'subnet-cidr', unitId: 'w08', slideIndex: 8 },
+      { id: 'vm-network-modes', unitId: 'w11', slideIndex: 5 },
       { id: 'dhcp-dora', unitId: 'w13', slideIndex: 1 },
       { id: 'firewall-dmz', unitId: 'w15', slideIndex: 4 },
     ];
@@ -1268,5 +1271,64 @@ test.describe('21900-1005 E-Learning Demo v2.0 Acceptance Suite', () => {
     await expect(page.getByTestId('course-completion-meter')).toContainText('0 / 17 สัปดาห์ (0%)');
 
     assertCleanGuards(errors, 'R4 Student Progress View');
+  });
+
+  test('19. v2.7.0 Visual Slide Engine & Pilot Weeks (w03, w06, w11): keyStats, visualCards, compare, steps, cliExample, split layout, progress bar & Mobile 390px zero overflow', async ({
+    page,
+  }) => {
+    const errors = attachGuards(page);
+
+    for (const vp of [
+      { width: 1440, height: 900, label: 'Desktop' },
+      { width: 390, height: 844, label: 'Mobile' },
+    ]) {
+      await page.setViewportSize({ width: vp.width, height: vp.height });
+
+      // w03: slide 1 (keyStats + visualCards), slide 2 (split + SVG), slide 4 (compare), slide 6 (split + steps + cliExample)
+      await gotoHash(page, '#/unit/w03/slides');
+      await page.locator('[data-slide-index="0"]').click();
+      await expect(page.getByTestId('slide-progress-fill')).toBeVisible();
+      await expect(page.getByTestId('slide-key-stats')).toBeVisible();
+      await expect(page.getByTestId('slide-visual-cards')).toBeVisible();
+      await assertNoHorizontalOverflow(page, `${vp.label} w03 slide 1`);
+
+      await page.locator('[data-slide-index="1"]').click();
+      await expect(page.getByTestId('slide-split-layout')).toBeVisible();
+      await expect(page.getByTestId('diagram-p2p-vs-client-server')).toBeVisible();
+      await assertNoHorizontalOverflow(page, `${vp.label} w03 slide 2`);
+
+      await page.locator('[data-slide-index="3"]').click();
+      await expect(page.getByTestId('slide-compare')).toBeVisible();
+      await assertNoHorizontalOverflow(page, `${vp.label} w03 slide 4`);
+
+      await page.locator('[data-slide-index="5"]').click();
+      await expect(page.getByTestId('slide-steps')).toBeVisible();
+      await expect(page.getByTestId('slide-cli-example')).toBeVisible();
+      await assertNoHorizontalOverflow(page, `${vp.label} w03 slide 6`);
+
+      // w06: slide 2 (network-devices-wifi SVG + steps), slide 6 (cliExample)
+      await gotoHash(page, '#/unit/w06/slides');
+      await page.locator('[data-slide-index="1"]').click();
+      await expect(page.getByTestId('diagram-network-devices-wifi')).toBeVisible();
+      await expect(page.getByTestId('slide-steps')).toBeVisible();
+      await assertNoHorizontalOverflow(page, `${vp.label} w06 slide 2`);
+
+      await page.locator('[data-slide-index="5"]').click();
+      await expect(page.getByTestId('slide-cli-example')).toBeVisible();
+      await assertNoHorizontalOverflow(page, `${vp.label} w06 slide 6`);
+
+      // w11: slide 6 (vm-network-modes SVG), slide 7 (keyStats + steps)
+      await gotoHash(page, '#/unit/w11/slides');
+      await page.locator('[data-slide-index="5"]').click();
+      await expect(page.getByTestId('diagram-vm-network-modes')).toBeVisible();
+      await assertNoHorizontalOverflow(page, `${vp.label} w11 slide 6`);
+
+      await page.locator('[data-slide-index="6"]').click();
+      await expect(page.getByTestId('slide-key-stats')).toBeVisible();
+      await expect(page.getByTestId('slide-steps')).toBeVisible();
+      await assertNoHorizontalOverflow(page, `${vp.label} w11 slide 7`);
+    }
+
+    assertCleanGuards(errors, 'v2.7.0 Visual Slide Engine Pilot');
   });
 });

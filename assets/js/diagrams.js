@@ -645,6 +645,204 @@
     return svgOpen('0 0 720 350', 'แผนภาพสถาปัตยกรรมความปลอดภัย 3 โซน WAN Firewall DMZ และ Trusted LAN') + body + '</svg>';
   }
 
+  /* 10. p2p-vs-client-server: สถาปัตยกรรม Peer-to-Peer กับ Client-Server (w03) */
+  function renderP2pVsClientServer() {
+    var body = markerDefs('arch');
+    body += '<rect x="8" y="8" width="704" height="344" rx="14" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.2"/>';
+
+    /* Left Panel: Peer-to-Peer */
+    body += '<rect x="20" y="22" width="328" height="270" rx="12" fill="var(--surface-muted)" stroke="var(--amber)" stroke-width="1.4"/>';
+    body += '<rect x="34" y="34" width="196" height="24" rx="6" fill="var(--amber-soft)"/>';
+    body += '<text x="44" y="50" font-size="11.5" font-weight="700" fill="var(--amber-ink)">1. PEER-TO-PEER (P2P • ≤ 10 เครื่อง)</text>';
+    body += '<text x="184" y="74" text-anchor="middle" font-size="11" fill="var(--ink-muted)">ทุกเครื่องเท่าเทียมกัน (Workgroup) ไม่มี Server กลาง</text>';
+
+    /* P2P 4 nodes + mesh links */
+    var pNodes = [
+      { x: 96, y: 120, lbl: 'PC-1', sub: 'Peer' },
+      { x: 272, y: 120, lbl: 'PC-2', sub: 'Peer' },
+      { x: 96, y: 224, lbl: 'PC-3', sub: 'Peer' },
+      { x: 272, y: 224, lbl: 'Printer', sub: 'Shared' }
+    ];
+    body += '<line x1="138" y1="120" x2="230" y2="120" stroke="var(--amber)" stroke-width="1.8"/>';
+    body += '<line x1="96" y1="146" x2="96" y2="198" stroke="var(--amber)" stroke-width="1.8"/>';
+    body += '<line x1="272" y1="146" x2="272" y2="198" stroke="var(--amber)" stroke-width="1.8"/>';
+    body += '<line x1="138" y1="224" x2="230" y2="224" stroke="var(--amber)" stroke-width="1.8"/>';
+    body += '<line x1="128" y1="142" x2="240" y2="202" stroke="var(--amber)" stroke-width="1.3" stroke-dasharray="4 3"/>';
+    body += '<line x1="240" y1="142" x2="128" y2="202" stroke="var(--amber)" stroke-width="1.3" stroke-dasharray="4 3"/>';
+    for (var i = 0; i < pNodes.length; i++) {
+      var pn = pNodes[i];
+      body += '<rect x="' + (pn.x - 42) + '" y="' + (pn.y - 24) + '" width="84" height="48" rx="8" fill="var(--surface)" stroke="var(--amber)" stroke-width="1.6"/>';
+      body += '<text x="' + pn.x + '" y="' + (pn.y - 3) + '" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">' + esc(pn.lbl) + '</text>';
+      body += '<text x="' + pn.x + '" y="' + (pn.y + 14) + '" text-anchor="middle" font-size="10" fill="var(--ink-muted)">' + esc(pn.sub) + '</text>';
+    }
+    body += '<text x="184" y="276" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--amber-ink)">ประหยัด ติดตั้งง่าย แต่ขยายและคุมสิทธิ์ยาก</text>';
+
+    /* Right Panel: Client-Server */
+    body += '<rect x="372" y="22" width="328" height="270" rx="12" fill="var(--surface-muted)" stroke="var(--primary)" stroke-width="1.4"/>';
+    body += '<rect x="386" y="34" width="218" height="24" rx="6" fill="var(--primary-soft)"/>';
+    body += '<text x="396" y="50" font-size="11.5" font-weight="700" fill="var(--primary-ink)">2. CLIENT-SERVER (องค์กร &gt; 10 เครื่อง)</text>';
+    body += '<text x="536" y="74" text-anchor="middle" font-size="11" fill="var(--ink-muted)">รวมศูนย์การจัดการ สิทธิ์ผู้ใช้ และ Backup ที่ Server</text>';
+
+    /* Central Server */
+    body += '<rect x="460" y="92" width="152" height="58" rx="10" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="2"/>';
+    body += '<text x="536" y="116" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--primary-ink)">Central Server</text>';
+    body += '<text x="536" y="135" text-anchor="middle" font-size="10" fill="var(--ink)">Auth • File • DB • Web</text>';
+
+    /* Switch */
+    body += '<rect x="486" y="168" width="100" height="24" rx="6" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5"/>';
+    body += '<text x="536" y="184" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--accent-ink)">LAN Switch</text>';
+    body += '<line x1="536" y1="150" x2="536" y2="168" stroke="var(--primary)" stroke-width="2"/>';
+
+    /* 3 Clients */
+    var cNodes = [
+      { x: 432, lbl: 'Client 1' },
+      { x: 536, lbl: 'Client 2' },
+      { x: 640, lbl: 'Client N' }
+    ];
+    for (var j = 0; j < cNodes.length; j++) {
+      var cn = cNodes[j];
+      body += '<line x1="536" y1="192" x2="' + cn.x + '" y2="218" stroke="var(--accent)" stroke-width="1.8"/>';
+      body += '<rect x="' + (cn.x - 42) + '" y="218" width="84" height="36" rx="8" fill="var(--surface)" stroke="var(--primary)" stroke-width="1.4"/>';
+      body += '<text x="' + cn.x + '" y="240" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">' + esc(cn.lbl) + '</text>';
+    }
+    body += '<text x="536" y="276" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--primary-ink)">ปลอดภัยสูง ขยายได้ไกล (ระวัง Single Point of Failure)</text>';
+
+    /* Footer */
+    body += '<rect x="20" y="304" width="680" height="34" rx="8" fill="var(--surface-muted)" stroke="var(--border-strong)" stroke-width="1"/>';
+    body += '<text x="360" y="325" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ink)">เกณฑ์เลือกเร็ว: ร้านเล็ก ≤ 10 เครื่อง งบจำกัด → P2P  |  องค์กร &gt; 10 เครื่อง หรือข้อมูลลับสูง → Client-Server</text>';
+
+    return svgOpen('0 0 720 360', 'แผนภาพเปรียบเทียบสถาปัตยกรรมเครือข่าย Peer-to-Peer และ Client-Server') + body + '</svg>';
+  }
+
+  /* 11. network-devices-wifi: เส้นทางอุปกรณ์เครือข่าย Modem-Router-Switch-AP & ช่อง Wi-Fi 2.4/5 GHz (w06) */
+  function renderNetworkDevicesWifi() {
+    var body = markerDefs('dev');
+    body += '<rect x="8" y="8" width="704" height="354" rx="14" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.2"/>';
+
+    /* Top Title */
+    body += '<rect x="22" y="20" width="676" height="28" rx="8" fill="var(--primary-soft)"/>';
+    body += '<text x="360" y="39" text-anchor="middle" font-size="12" font-weight="700" fill="var(--primary-ink)">เส้นทางเชื่อมต่ออุปกรณ์เครือข่ายจริง: ISP → Modem → Router (L3) → Switch (L2) → Access Point (Wi-Fi)</text>';
+
+    /* 5 Device Chain Boxes */
+    var chain = [
+      { x: 24, w: 108, title: 'ISP / Fiber', sub: 'WAN Internet', layer: 'WAN', stroke: 'var(--ink-muted)', fill: 'var(--surface-muted)' },
+      { x: 158, w: 112, title: 'Modem', sub: 'แปลงสัญญาณ', layer: 'L1', stroke: 'var(--amber)', fill: 'var(--amber-soft)' },
+      { x: 296, w: 122, title: 'Router', sub: 'หาเส้นทางด้วย IP', layer: 'L3 IP', stroke: 'var(--primary)', fill: 'var(--primary-soft)' },
+      { x: 444, w: 122, title: 'Switch', sub: 'ส่งเจาะจงด้วย MAC', layer: 'L2 MAC', stroke: 'var(--accent)', fill: 'var(--accent-soft)' },
+      { x: 592, w: 104, title: 'Access Point', sub: 'กระจาย Wi-Fi', layer: 'L2 802.11', stroke: 'var(--success)', fill: 'var(--success-soft)' }
+    ];
+    for (var i = 0; i < chain.length; i++) {
+      var d = chain[i];
+      body += '<rect x="' + d.x + '" y="66" width="' + d.w + '" height="88" rx="10" fill="var(--surface)" stroke="' + d.stroke + '" stroke-width="1.8"/>';
+      body += '<rect x="' + (d.x + 8) + '" y="74" width="' + (d.w - 16) + '" height="20" rx="5" fill="' + d.fill + '"/>';
+      body += '<text x="' + (d.x + d.w / 2) + '" y="88" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ink)">' + esc(d.layer) + '</text>';
+      body += '<text x="' + (d.x + d.w / 2) + '" y="116" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">' + esc(d.title) + '</text>';
+      body += '<text x="' + (d.x + d.w / 2) + '" y="136" text-anchor="middle" font-size="10" fill="var(--ink-muted)">' + esc(d.sub) + '</text>';
+      if (i < chain.length - 1) {
+        var x1 = d.x + d.w + 2;
+        var x2 = chain[i + 1].x - 4;
+        body += '<line x1="' + x1 + '" y1="110" x2="' + x2 + '" y2="110" stroke="var(--primary)" stroke-width="2" marker-end="url(#dev-arr-primary)"/>';
+      }
+    }
+
+    /* Bottom Left: Hub vs Switch */
+    body += '<rect x="24" y="176" width="318" height="132" rx="10" fill="var(--surface-muted)" stroke="var(--border-strong)" stroke-width="1.2"/>';
+    body += '<text x="38" y="198" font-size="12" font-weight="700" fill="var(--ink)">ทำไม Switch แทนที่ Hub?</text>';
+    body += '<rect x="38" y="210" width="290" height="38" rx="8" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="1"/>';
+    body += '<text x="50" y="227" font-size="11" font-weight="700" fill="var(--danger-ink)">Hub (L1): ส่งออกทุกพอร์ต (Broadcast)</text>';
+    body += '<text x="50" y="242" font-size="10" fill="var(--ink)">เกิด Collision สูง แย่งแบนด์วิดท์กัน (เลิกใช้แล้ว)</text>';
+    body += '<rect x="38" y="258" width="290" height="38" rx="8" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1"/>';
+    body += '<text x="50" y="275" font-size="11" font-weight="700" fill="var(--success-ink)">Switch (L2): อ่าน MAC Table → ส่งเจาะจงพอร์ต</text>';
+    body += '<text x="50" y="290" font-size="10" fill="var(--ink)">Full-Duplex ไม่ชนกัน • Managed Switch แบ่ง VLAN ได้</text>';
+
+    /* Bottom Right: Wi-Fi 2.4 GHz Non-overlapping Channels 1, 6, 11 */
+    body += '<rect x="362" y="176" width="334" height="132" rx="10" fill="var(--surface-muted)" stroke="var(--border-strong)" stroke-width="1.2"/>';
+    body += '<text x="376" y="198" font-size="12" font-weight="700" fill="var(--ink)">ช่องสัญญาณ Wi-Fi 2.4 GHz ไม่ทับซ้อน (1 • 6 • 11)</text>';
+    body += '<line x1="382" y1="278" x2="678" y2="278" stroke="var(--border-strong)" stroke-width="1.5"/>';
+    /* 3 clean non-overlapping arches */
+    body += '<path d="M 392 278 Q 438 206 484 278" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="2"/>';
+    body += '<text x="438" y="266" text-anchor="middle" font-size="11" font-weight="700" fill="var(--primary-ink)">Ch 1</text>';
+    body += '<path d="M 484 278 Q 530 206 576 278" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>';
+    body += '<text x="530" y="266" text-anchor="middle" font-size="11" font-weight="700" fill="var(--accent-ink)">Ch 6</text>';
+    body += '<path d="M 576 278 Q 622 206 668 278" fill="var(--success-soft)" stroke="var(--success)" stroke-width="2"/>';
+    body += '<text x="622" y="266" text-anchor="middle" font-size="11" font-weight="700" fill="var(--success-ink)">Ch 11</text>';
+    body += '<text x="530" y="296" text-anchor="middle" font-size="10" font-weight="600" fill="var(--ink-muted)">2.4 GHz ไกลทะลุผนัง | 5 GHz เร็วกว่าคลื่นกวนน้อย | ใช้ WPA2/WPA3</text>';
+
+    /* Footer */
+    body += '<rect x="24" y="320" width="672" height="30" rx="8" fill="var(--surface-muted)" stroke="var(--border-strong)" stroke-width="1"/>';
+    body += '<text x="360" y="339" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">จำแม่น: Switch ทำงานชั้น L2 (MAC) • Router ทำงานชั้น L3 (IP ข้ามวง) • Access Point แปลงสาย LAN เป็น Wi-Fi</text>';
+
+    return svgOpen('0 0 720 370', 'แผนภาพเส้นทางอุปกรณ์เครือข่าย Modem Router Switch Access Point และช่องสัญญาณ Wi-Fi 1 6 11') + body + '</svg>';
+  }
+
+  /* 12. vm-network-modes: โหมดการ์ดแลนเสมือนของ Virtual Machine (Bridged / NAT / Host-Only / Internal) (w11) */
+  function renderVmNetworkModes() {
+    var body = markerDefs('vm');
+    body += '<rect x="8" y="8" width="704" height="354" rx="14" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.2"/>';
+
+    body += '<rect x="22" y="20" width="676" height="28" rx="8" fill="var(--primary-soft)"/>';
+    body += '<text x="360" y="39" text-anchor="middle" font-size="12" font-weight="700" fill="var(--primary-ink)">เปรียบเทียบ 4 โหมดเครือข่ายของ Virtual Machine (VirtualBox / VMware)</text>';
+
+    var modes = [
+      {
+        x: 22,
+        title: '1. Bridged',
+        badge: 'รับ IP จากเราเตอร์จริง',
+        stroke: 'var(--primary)',
+        fill: 'var(--primary-soft)',
+        ink: 'var(--primary-ink)',
+        lines: ['• VM = เครื่องจริงอีกตัวใน LAN', '• Host ↔ VM ↔ LAN ↔ Net', '• เหมาะ: เปิด Server ให้เพื่อนเข้า', '⚠ ห้ามเปิด DHCP จำลอง!']
+      },
+      {
+        x: 194,
+        title: '2. NAT (เริ่มต้น)',
+        badge: 'ออกเน็ตผ่าน Host',
+        stroke: 'var(--accent)',
+        fill: 'var(--accent-soft)',
+        ink: 'var(--accent-ink)',
+        lines: ['• ได้ IP วงจำลอง 10.0.2.x', '• ออก Internet ได้ทางเดียว', '• ภายนอกเข้าหา VM ตรงไม่ได้', '✓ เหมาะ: อัปเดตแพ็กเกจทั่วไป']
+      },
+      {
+        x: 366,
+        title: '3. Host-Only',
+        badge: 'วงปิด Host ↔ VM',
+        stroke: 'var(--amber)',
+        fill: 'var(--amber-soft)',
+        ink: 'var(--amber-ink)',
+        lines: ['• วงปิด 192.168.56.x', '• คุยได้เฉพาะ Host กับ VM', '• ตัดขาดจาก Internet 100%', '✓ เหมาะ: แล็บ Security/Malware']
+      },
+      {
+        x: 538,
+        title: '4. Internal',
+        badge: 'เฉพาะ VM ↔ VM',
+        stroke: 'var(--success)',
+        fill: 'var(--success-soft)',
+        ink: 'var(--success-ink)',
+        lines: ['• สวิตช์เสมือนเฉพาะกลุ่ม VM', '• ตัดขาด Host, LAN และ Net', '• ปลอดภัยต่อเครือข่ายจริงสุด', '✓ เหมาะ: ฝึกตั้ง DHCP/Router']
+      }
+    ];
+
+    for (var i = 0; i < modes.length; i++) {
+      var m = modes[i];
+      body += '<rect x="' + m.x + '" y="62" width="160" height="238" rx="10" fill="var(--surface-muted)" stroke="' + m.stroke + '" stroke-width="1.6"/>';
+      body += '<rect x="' + (m.x + 10) + '" y="74" width="140" height="24" rx="6" fill="' + m.fill + '"/>';
+      body += '<text x="' + (m.x + 80) + '" y="90" text-anchor="middle" font-size="11.5" font-weight="700" fill="' + m.ink + '">' + esc(m.title) + '</text>';
+      body += '<text x="' + (m.x + 80) + '" y="114" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--ink)">' + esc(m.badge) + '</text>';
+      /* Mini visual schematic box */
+      body += '<rect x="' + (m.x + 16) + '" y="124" width="128" height="44" rx="8" fill="var(--surface)" stroke="' + m.stroke + '" stroke-width="1.2"/>';
+      var schem = i === 0 ? 'VM ⇄ LAN Switch ⇄ Net' : i === 1 ? 'VM → NAT(Host) → Net' : i === 2 ? 'Host ⇄ VM (No Net)' : 'VM1 ⇄ VM2 (Isolated)';
+      body += '<text x="' + (m.x + 80) + '" y="150" text-anchor="middle" font-size="10" font-weight="700" fill="' + m.ink + '">' + esc(schem) + '</text>';
+      for (var k = 0; k < m.lines.length; k++) {
+        body += '<text x="' + (m.x + 12) + '" y="' + (192 + k * 25) + '" font-size="10" fill="var(--ink)">' + esc(m.lines[k]) + '</text>';
+      }
+    }
+
+    body += '<rect x="22" y="314" width="676" height="34" rx="8" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="1.2"/>';
+    body += '<text x="360" y="335" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--danger-ink)">กฎปลอดภัยห้องแล็บ: ฝึกตั้ง DHCP Server จำลอง ต้องเลือก Internal หรือ Host-Only เท่านั้น เพื่อไม่ให้ปล่อย IP ชนวิทยาลัย</text>';
+
+    return svgOpen('0 0 720 370', 'แผนภาพเปรียบเทียบ 4 โหมดเครือข่ายของ Virtual Machine ได้แก่ Bridged NAT Host-Only และ Internal') + body + '</svg>';
+  }
+
   NetLab.DIAGRAMS = {
     'comm-duplex': {
       id: 'comm-duplex',
@@ -699,6 +897,24 @@
       title: 'แผนภาพสถาปัตยกรรมความปลอดภัย 3 โซน (WAN / DMZ / Trusted LAN)',
       caption: 'Firewall ใช้ Stateful Inspection + Top-Down ACL เปิดเฉพาะบริการจำเป็นใน DMZ และกัน DMZ → LAN',
       renderSvg: renderFirewallDmz
+    },
+    'p2p-vs-client-server': {
+      id: 'p2p-vs-client-server',
+      title: 'แผนภาพเปรียบเทียบสถาปัตยกรรม Peer-to-Peer (P2P) กับ Client-Server',
+      caption: 'P2P เหมาะกับกลุ่มงานเล็ก ≤ 10 เครื่อง ส่วน Client-Server รวมศูนย์การคุมสิทธิ์และ Backup สำหรับองค์กร',
+      renderSvg: renderP2pVsClientServer
+    },
+    'network-devices-wifi': {
+      id: 'network-devices-wifi',
+      title: 'แผนภาพเส้นทางอุปกรณ์เครือข่าย (ISP → Modem → Router → Switch → AP) & ช่องสัญญาณ Wi-Fi',
+      caption: 'Switch ทำงานชั้น L2 (MAC), Router ชั้น L3 (IP), และ Wi-Fi 2.4 GHz ควรเลือกช่องไม่ทับซ้อน 1, 6 หรือ 11',
+      renderSvg: renderNetworkDevicesWifi
+    },
+    'vm-network-modes': {
+      id: 'vm-network-modes',
+      title: 'แผนภาพเปรียบเทียบ 4 โหมดเครือข่ายของ Virtual Machine (Bridged / NAT / Host-Only / Internal)',
+      caption: 'เลือกโหมดให้ตรงงาน: Bridged สำหรับ Server ใน LAN, NAT สำหรับออกเน็ต, และ Internal/Host-Only สำหรับแล็บ DHCP/Security',
+      renderSvg: renderVmNetworkModes
     }
   };
 

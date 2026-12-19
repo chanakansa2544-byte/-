@@ -3,7 +3,7 @@
 เว็บไซต์สื่อการสอนแบบโต้ตอบในรูปแบบ **E-Learning 3 เสาหลัก + 1 เสาเสริมปฏิบัติการ (Slides ↔ Study & Self-Check Worksheet ↔ Interactive Lab + Lab Practice & Rubric)** สำหรับนักศึกษาระดับ ปวช.1 สาขาวิชาเทคโนโลยีสารสนเทศ ครอบคลุมเนื้อหา **ครบทั้ง 6 หน่วยการเรียนรู้ (17 สัปดาห์เรียน: `w01`–`w17`)** พร้อมไดอะแกรม SVG คลังคำศัพท์ Flashcards และระบบติดตามสถานะเฉพาะเครื่องสำหรับใช้ประกอบการเรียนการสอนและงานวิจัยในชั้นเรียน (Classroom Action Research)
 
 **เจ้าของผลงานและผู้วิจัย:** **คุณ ชนกันต์ แสงขัติย์** (Chanakan) — สาขาวิชาเทคโนโลยีสารสนเทศ วิทยาลัยเทคโนโลยีโปลิเทคนิคลานนา เชียงใหม่  
-**เวอร์ชันปัจจุบัน:** **`v2.6.1` (Phase A — Student UI Polish)** — Branch `v2.6.1-student-ui-cleanup` / `main` | Tag `v2.6.1`  
+**เวอร์ชันปัจจุบัน:** **`v2.7.0` (Visual Slide Engine & 3-Week Pilot)** — Branch `v2.7.0-visual-slides-pilot` / `main` | Tag `v2.7.0`  
 **GitHub Repository:** `https://github.com/chanakansa2544-byte/-.git`
 
 ---
@@ -14,7 +14,8 @@
 
 | เวอร์ชัน / Tag | Branch | วันที่อัปเดต | สรุปสิ่งที่อัปเดตและพัฒนาในเวอร์ชันนี้ | แพตช์โน้ตฉบับเต็ม |
 |---|---|---|---|---|
-| **`v2.6.1`** *(ล่าสุด)* | `v2.6.1-student-ui-cleanup` / `main` | 2026-12-19 | **ปรับหน้าเว็บผู้เรียนให้สะอาดขึ้น & แยกเครื่องมือครูไปเฟส 2:** นำหน้า "สรุปเดโม" ออกจากเมนูและหน้าเว็บจริง, เปลี่ยนหน้า "คู่มือครู & สถานะ" เป็น **"ความก้าวหน้า" (`#/progress`)** แสดงเฉพาะสรุปความก้าวหน้าผู้เรียน 17 สัปดาห์, และย้ายแผงควบคุมครูผู้สอน + คู่มือการสอนครูไปเก็บไว้ในแผนเฟส 2 (`v3.0.0`) | [`PATCH_NOTES/v2.6.1.md`](./PATCH_NOTES/v2.6.1.md) |
+| **`v2.7.0`** *(ล่าสุด)* | `v2.7.0-visual-slides-pilot` / `main` | 2026-12-19 | **Visual Slide Engine & ต้นแบบ 3 สัปดาห์ (`w03`, `w06`, `w11`):** เพิ่มโครงสร้างสไลด์เชิงภาพ 5 รูปแบบ (`keyStats`, `visualCards`, `compare`, `steps`, `cliExample`) + Split View + Slide Progress Bar, ขยายไดอะแกรม SVG จาก 9 → 12 ภาพ, อัปเกรดสไลด์ 3 สัปดาห์ต้นแบบครบ 19/19 หน้า, และกระชับส่วนหัวห้องเรียน | [`PATCH_NOTES/v2.7.0.md`](./PATCH_NOTES/v2.7.0.md) |
+| **`v2.6.1`** | `v2.6.1-student-ui-cleanup` | 2026-12-19 | **ปรับหน้าเว็บผู้เรียนให้สะอาดขึ้น & แยกเครื่องมือครูไปเฟส 2:** นำหน้า "สรุปเดโม" ออกจากเมนูและหน้าเว็บจริง, เปลี่ยนหน้า "คู่มือครู & สถานะ" เป็น **"ความก้าวหน้า" (`#/progress`)** แสดงเฉพาะสรุปความก้าวหน้าผู้เรียน 17 สัปดาห์, และย้ายแผงควบคุมครูผู้สอน + คู่มือการสอนครูไปเก็บไว้ในแผนเฟส 2 (`v3.0.0`) | [`PATCH_NOTES/v2.6.1.md`](./PATCH_NOTES/v2.6.1.md) |
 | **`v2.6.0`** | `v2.6-phase-a` | 2026-12-19 | **Phase A — ปฏิบัติการจริง 17 สัปดาห์ & เครื่องมือชั้นเรียน:** เพิ่มเสาเสริม "คู่มือปฏิบัติการ & Rubric Checklist (`w01`–`w17`)", 9 ไดอะแกรม SVG, คลังคำศัพท์ & Flashcards 48 คำ (`#/glossary`), Topbar Global Search, และหน้าคู่มือครู & สถานะการเรียนเฉพาะเครื่อง (`#/teacher-guide`) พร้อมแผงควบคุมครูแบบล็อก (`Ctrl+Alt+Shift+D` / PIN `21900`) | [`PATCH_NOTES/v2.6.0.md`](./PATCH_NOTES/v2.6.0.md) |
 | **`v2.5.0`** | `v2.5-units-5-6` | 2026-12-18 | **ครบสมบูรณ์ 100% ทั้ง 6 หน่วย / 17 สัปดาห์ (`w14, w16, w17`):** เพิ่มสไลด์, ใบเนื้อหา, ใบงาน และ 3 ห้องแล็บสุดท้าย (SOHO Designer & Packet Tracer LED, Search Operators & Cloud/3-2-1, พ.ร.บ. คอมพิวเตอร์ฯ & จรรยาบรรณ) ครบทุกสัปดาห์เรียนของภาคเรียน | [`PATCH_NOTES/v2.5.0.md`](./PATCH_NOTES/v2.5.0.md) |
 | **`v2.4.0`** | `v2.4-units-3-4` | 2026-12-18 | **หน่วยที่ 3–4 ครบสมบูรณ์ 100% (`w07, w10, w11, w12`):** เพิ่มสไลด์, ใบเนื้อหา, ใบงาน และ 4 ห้องแล็บใหม่ (TCP/IP Encapsulation & Ports, Subnetting & Helpdesk L1–L7, NOS & VM Network Modes, Linux `chmod` & NTFS Effective Permissions) | [`PATCH_NOTES/v2.4.0.md`](./PATCH_NOTES/v2.4.0.md) |
@@ -30,7 +31,7 @@
 
 ---
 
-## จุดเด่นและขอบเขตในเวอร์ชัน `v2.6.1` (Phase A — พร้อมใช้งานจริงในชั้นเรียน)
+## จุดเด่นและขอบเขตในเวอร์ชัน `v2.7.0` (Visual Slide Engine & 3-Week Pilot — พร้อมใช้งานจริงในชั้นเรียน)
 
 1. **รูปแบบการเรียนรู้ 3 เสาหลัก + 1 เสาเสริมปฏิบัติการ ครบทุกสัปดาห์ (`w01`–`w17`):**
    - **เสาที่ 1 — สไลด์บทเรียน (`Slides`):** สรุปแนวคิดสำคัญอ่านง่าย รองรับปุ่มนำทาง สารบัญสไลด์ คีย์บอร์ดลูกศรซ้าย/ขวา และไดอะแกรม SVG ประกอบ
@@ -38,7 +39,7 @@
    - **เสาที่ 3 — ห้องแล็บโต้ตอบ (`Interactive Lab`):** ลงมือทดลองจริงครบทั้ง 17 สัปดาห์ พร้อมแถบ **`review-bridge`** เชื่อมไปทบทวนสไลด์ ใบเนื้อหา และคู่มือปฏิบัติการได้ทันที
    - **เสาเสริมที่ 4 — คู่มือปฏิบัติการจริง & Rubric (`Lab Practice & Rubric`):** ถอดขั้นตอนและเกณฑ์ประเมินจาก `แผนรายสัปดาห์\แผนปฏิบัติ` ครบ `w01`–`w17` พร้อม **Interactive Practice Checklist** ให้นักศึกษาติ๊กตรวจขั้นตอนหน้างาน และตาราง Rubric ระดับ `ดี / พอใช้ / ปรับปรุง`
 2. **สื่อภาพ SVG, คลังคำศัพท์ Flashcards และ Global Search (`R3`):**
-   - **9 ไดอะแกรม Vector SVG (`diagrams.js`):** `comm-duplex`, `network-scope`, `topology-types`, `osi-7-layers`, `t568ab-pinout`, `tcpip-encapsulation`, `subnet-cidr`, `dhcp-dora`, และ `firewall-dmz` รองรับทั้ง Light/Dark Mode
+   - **12 ไดอะแกรม Vector SVG (`diagrams.js`):** `comm-duplex`, `network-scope`, `p2p-vs-client-server`, `topology-types`, `osi-7-layers`, `t568ab-pinout`, `network-devices-wifi`, `tcpip-encapsulation`, `subnet-cidr`, `vm-network-modes`, `dhcp-dora`, และ `firewall-dmz` รองรับทั้ง Light/Dark Mode (พร้อม Visual Slide Engine 5 รูปแบบ + Split View ต้นแบบใน `w03`, `w06`, `w11`)
    - **คลังคำศัพท์ & Flashcards (`#/glossary`):** 48 คำศัพท์ ปวช.1 (8 คำ × 6 หน่วย) พลิกการ์ด กรองหน่วย/สถานะ สุ่มลำดับ และบันทึกสถานะการจำลงเครื่อง
    - **Topbar Global Search:** ค้นหาสัปดาห์ สไลด์ ใบเนื้อหา ปฏิบัติการ และคำศัพท์ได้ทันทีจากทุกหน้า (กด `/` บนคีย์บอร์ด) พร้อมปรับ Breakpoint มือถือ/แท็บเล็ตที่ `<= 1024px`
 3. **หน้าความก้าวหน้าการเรียนเฉพาะเครื่องและความปลอดภัยในห้องเรียน (`#/progress` & `security-guard.js`):**
@@ -52,7 +53,7 @@
    - **หน่วยที่ 4 (`w11`–`w13`):** NOS & โหมดเครือข่าย VM, สิทธิ์ไฟล์ `chmod` & NTFS, บริการ DHCP (DORA) & DNS `nslookup`
    - **หน่วยที่ 5 (`w14`–`w15`):** ออกแบบ SOHO, Rack Mount 19" & Packet Tracer Link-LED, Firewall ACL & Phishing Forensics
    - **หน่วยที่ 6 (`w16`–`w17`):** Search Operators & Cloud 3-2-1 Backup, พ.ร.บ. คอมพิวเตอร์ฯ & จรรยาบรรณ PAPA / 5G / Wi-Fi 7
-5. **ขอบเขตที่รอทำในเฟส 2 (`v3.0.0`):** ยัง **ไม่เปิดใช้** ระบบข้อสอบปลายภาค (`w18`), ระบบล็อกอิน (Login/SSO), หรือฐานข้อมูลหลังบ้าน
+5. **ขอบเขตที่รอทำในเฟส 2 (`v3.0.0` / `v3.0.0+` — มติ 2026-12-19):** ยัง **ไม่เปิดใช้** ระบบข้อสอบปลายภาค (`w18` — เริ่มเมื่อสไลด์และห้องแล็บทดลองเล่นเสร็จ **> 89%**), **Pre-test / Post-test** (จะเก็บใน Database จริงพร้อมระบบ Login/SSO), และการเก็บข้อมูลวิจัย CAR / การแยกสิทธิ์ / การยินยอม (Consent — เฟสหลัง `v3.0.0+`)
 
 ---
 
@@ -60,14 +61,14 @@
 
 ```text
 เว็ปสื่อการสอน/
-├── index.html                        # หน้าแอปหลัก E-Learning SPA (v2.6.1)
+├── index.html                        # หน้าแอปหลัก E-Learning SPA (v2.7.0)
 ├── .nojekyll                         # กำหนดให้ GitHub Pages เสิร์ฟไฟล์ Static ตรงๆ
 ├── .gitignore                        # ยกเว้น node_modules/, playwright-report/, test-results/
 ├── DEVELOPMENT_PLAN.md               # แผนการพัฒนาฉบับสมบูรณ์ครบ 17 สัปดาห์ + Phase A + แผนเฟส 2
 ├── DEMO_SUMMARY.md                   # สรุปเปรียบเทียบ v1.0 vs v2.5.0 vs v2.6.0 vs แผนเฟส 2
 ├── CHANGELOG.md                      # ประวัติการเปลี่ยนแปลงทุกเวอร์ชัน
-├── PATCH_NOTES/                      # แพตช์โน้ตฉบับเต็มแยกตามแต่ละเวอร์ชัน (v1.0.0 – v2.6.1)
-│   └── v2.6.1.md                     # แพตช์โน้ต v2.6.1 (Student UI Cleanup)
+├── PATCH_NOTES/                      # แพตช์โน้ตฉบับเต็มแยกตามแต่ละเวอร์ชัน (v1.0.0 – v2.7.0)
+│   └── v2.7.0.md                     # แพตช์โน้ต v2.7.0 (Visual Slide Engine Pilot)
 ├── archive/
 │   └── v1.0-original/                # สำเนาโค้ดต้นฉบับ v1.0.0 (7 ไฟล์ ไม่แก้ไข)
 ├── assets/
@@ -75,7 +76,7 @@
 │   └── js/
 │       ├── icons.js                  # Bootstrap window.NetLab, SVG Icons, Theme & escapeHtml
 │       ├── course-data.js            # ข้อมูลหลักสูตร 6 หน่วย 17 สัปดาห์ & แผนเฟส 2
-│       ├── diagrams.js               # 9 ไดอะแกรม Vector SVG ประกอบสไลด์และใบเนื้อหา
+│       ├── diagrams.js               # 12 ไดอะแกรม Vector SVG ประกอบสไลด์และใบเนื้อหา
 │       ├── demo-content.js           # เนื้อหาชุดหลัก (w04, w08, w09, w13, w15)
 │       ├── content/                  # เนื้อหาครบทุกสัปดาห์ (u12, u34, u56), practice-data.js (17 สัปดาห์), glossary-data.js (48 คำ)
 │       ├── progress-store.js         # ระบบบันทึกสถานะเฉพาะเครื่อง (netlab-progress-v1) & NetLab.teacherAuth
@@ -87,7 +88,7 @@
 │       ├── labs/                     # โมดูลกิจกรรมโต้ตอบครบทั้ง 17 สัปดาห์ (w01–w17)
 │       └── app.js                    # Hash Router, Global Search & Guided Course Hub
 ├── labs/                             # ลิงก์เดิมจาก v1.0 (อัปเกรด Wrapper รองรับ UI ใหม่)
-├── package.json                      # เวอร์ชัน 2.6.1 และสคริปต์รัน Playwright E2E Tests
+├── package.json                      # เวอร์ชัน 2.7.0 และสคริปต์รัน Playwright E2E Tests
 ├── playwright.config.mjs             # ค่าคอนฟิก Playwright
 └── tests/                            # ชุดทดสอบอัตโนมัติ (E2E & Regression Security)
 ```

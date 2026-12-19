@@ -146,6 +146,110 @@
     );
   }
 
+  function renderSlideKeyStats(stats) {
+    if (!Array.isArray(stats) || !stats.length) return '';
+    return (
+      '<div class="slide-stats-grid" data-testid="slide-key-stats">' +
+      stats.map(function (st) {
+        return (
+          '<div class="slide-stat-card">' +
+          '  <div class="slide-stat-val mono">' + esc(st.value) + '</div>' +
+          '  <div class="slide-stat-label">' + esc(st.label) + '</div>' +
+          (st.note ? '  <div class="slide-stat-note">' + esc(st.note) + '</div>' : '') +
+          '</div>'
+        );
+      }).join('') +
+      '</div>'
+    );
+  }
+
+  function renderSlideVisualCards(cards) {
+    if (!Array.isArray(cards) || !cards.length) return '';
+    return (
+      '<div class="slide-visual-cards" data-testid="slide-visual-cards">' +
+      cards.map(function (c) {
+        return (
+          '<article class="slide-visual-card">' +
+          '  <div class="slide-visual-card-head">' +
+          '    <span class="slide-visual-icon">' + icon(c.icon || 'layers', 'nl-icon-sm') + '</span>' +
+          (c.badge ? '    <span class="badge badge-primary">' + esc(c.badge) + '</span>' : '') +
+          '  </div>' +
+          '  <h3 class="slide-visual-card-title">' + esc(c.title) + '</h3>' +
+          '  <p class="slide-visual-card-desc">' + esc(c.desc) + '</p>' +
+          '</article>'
+        );
+      }).join('') +
+      '</div>'
+    );
+  }
+
+  function renderSlideCompare(compare) {
+    if (!compare || !compare.left || !compare.right) return '';
+    function renderCol(col, cls) {
+      var itemsHtml = Array.isArray(col.items) && col.items.length
+        ? '<ul class="slide-compare-list">' +
+          col.items.map(function (it) { return '<li>' + esc(it) + '</li>'; }).join('') +
+          '</ul>'
+        : '';
+      return (
+        '<div class="slide-compare-col ' + cls + '">' +
+        '  <div class="slide-compare-head">' +
+        '    <h3 class="slide-compare-title">' + esc(col.title) + '</h3>' +
+        (col.badge ? '    <span class="badge ' + (cls === 'is-left' ? 'badge-primary' : 'badge-accent') + '">' + esc(col.badge) + '</span>' : '') +
+        '  </div>' +
+        itemsHtml +
+        '</div>'
+      );
+    }
+    return (
+      '<div class="slide-compare-grid" data-testid="slide-compare">' +
+      renderCol(compare.left, 'is-left') +
+      renderCol(compare.right, 'is-right') +
+      '</div>'
+    );
+  }
+
+  function renderSlideSteps(steps) {
+    if (!Array.isArray(steps) || !steps.length) return '';
+    return (
+      '<ol class="slide-steps-flow" data-testid="slide-steps">' +
+      steps.map(function (st, idx) {
+        return (
+          '<li class="slide-step-card">' +
+          '  <div class="slide-step-head">' +
+          '    <span class="slide-step-num mono">' + (idx + 1) + '</span>' +
+          (st.label ? '    <span class="slide-step-tag">' + esc(st.label) + '</span>' : '') +
+          '  </div>' +
+          '  <strong class="slide-step-title">' + esc(st.title) + '</strong>' +
+          (st.desc ? '  <p class="slide-step-desc">' + esc(st.desc) + '</p>' : '') +
+          '</li>'
+        );
+      }).join('') +
+      '</ol>'
+    );
+  }
+
+  function renderSlideCliExample(cli) {
+    if (!cli || !Array.isArray(cli.lines) || !cli.lines.length) return '';
+    var linesHtml = cli.lines.map(function (line) {
+      if (typeof line === 'string') {
+        var isCmd = /^(\$|C:\\>|PS>|#|>)/.test(line.trim());
+        return '<span class="slide-cli-line' + (isCmd ? ' is-cmd' : '') + '">' + esc(line) + '</span>';
+      }
+      var cls = line.kind === 'cmd' ? ' is-cmd' : line.kind === 'ok' ? ' is-ok' : line.kind === 'warn' ? ' is-warn' : '';
+      return '<span class="slide-cli-line' + cls + '">' + esc(line.text) + '</span>';
+    }).join('');
+    return (
+      '<div class="slide-cli-box" data-testid="slide-cli-example">' +
+      '  <div class="slide-cli-bar">' +
+      '    <span class="slide-cli-dots" aria-hidden="true"><span></span><span></span><span></span></span>' +
+      '    <span class="slide-cli-title mono">' + esc(cli.title || 'Command Prompt / Terminal') + '</span>' +
+      '  </div>' +
+      '  <pre class="slide-cli-body"><code>' + linesHtml + '</code></pre>' +
+      '</div>'
+    );
+  }
+
   function renderDiagramFigure(diagramId, extraClass) {
     if (!diagramId || typeof NetLab.renderDiagram !== 'function') return '';
     var rendered = NetLab.renderDiagram(diagramId, extraClass || '');
@@ -378,6 +482,11 @@
             s.bullets.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') +
             '</ul>'
           : '';
+        var keyStatsHtml = renderSlideKeyStats(s.keyStats);
+        var visualCardsHtml = renderSlideVisualCards(s.visualCards);
+        var compareHtml = renderSlideCompare(s.compare);
+        var stepsHtml = renderSlideSteps(s.steps);
+        var cliHtml = renderSlideCliExample(s.cliExample);
         var diagramHtml = s.diagram ? renderDiagramFigure(s.diagram, 'nl-diagram-slide') : '';
         var tableHtml = s.table ? renderTableHtml(s.table, 'slide-table') : '';
         var takeawayHtml = s.takeaway
@@ -389,16 +498,44 @@
             '</div>'
           : '';
 
+        var pct = Math.round(((idx + 1) / slides.length) * 100);
+        var leftCol = bulletsHtml + visualCardsHtml + stepsHtml;
+        var rightCol = diagramHtml + cliHtml;
+        var useSplit = s.layout === 'split' && Boolean(leftCol) && Boolean(rightCol);
+        var bodyContentHtml = '';
+
+        if (useSplit) {
+          bodyContentHtml =
+            keyStatsHtml +
+            '<div class="slide-split-grid" data-testid="slide-split-layout">' +
+            '  <div class="slide-split-col">' + leftCol + '</div>' +
+            '  <div class="slide-split-col">' + rightCol + '</div>' +
+            '</div>' +
+            compareHtml +
+            tableHtml;
+        } else {
+          bodyContentHtml =
+            keyStatsHtml +
+            diagramHtml +
+            visualCardsHtml +
+            compareHtml +
+            stepsHtml +
+            cliHtml +
+            bulletsHtml +
+            tableHtml;
+        }
+
         stageEl.innerHTML =
+          '<div class="slide-progress-track" aria-hidden="true">' +
+          '  <div class="slide-progress-fill" data-testid="slide-progress-fill" style="width: ' + pct + '%;"></div>' +
+          '</div>' +
           '<div class="slide-stage-meta">' +
           '  <span class="badge badge-primary">' + esc(s.tag || unit.weekLabel) + '</span>' +
           '  <span class="badge">สไลด์ที่ ' + (idx + 1) + ' จาก ' + slides.length + ' (ใช้ปุ่มลูกศรซ้าย/ขวาได้)</span>' +
           '</div>' +
           '<h2 class="slide-stage-title">' + esc(s.title) + '</h2>' +
           (s.lead ? '<p class="slide-stage-lead">' + esc(s.lead) + '</p>' : '') +
-          bulletsHtml +
-          diagramHtml +
-          tableHtml +
+          bodyContentHtml +
           takeawayHtml +
           '<div class="slide-controls">' +
           '  <button type="button" class="btn btn-secondary btn-sm" data-testid="slide-prev"' + (idx === 0 ? ' disabled' : '') + '>' +

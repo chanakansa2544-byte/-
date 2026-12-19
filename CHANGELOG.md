@@ -7,9 +7,22 @@
 
 ## [Unreleased / Planned Roadmap]
 
-แผนพัฒนาต่อเนื่องตามเอกสาร [`DEVELOPMENT_PLAN.md`](./DEVELOPMENT_PLAN.md):
-- **`v2.7.0` (Phase B)** — ระบบแบบทดสอบก่อนเรียน/หลังเรียน (Pre-test / Post-test), โหมดสอบปลายภาคสัปดาห์ที่ 18 (`w18`) และแบบประเมินความพึงพอใจ 5 ระดับ
-- **`v3.0.0` (Phase C / เฟส 2)** — ระบบผู้เรียน (Login/SSO), แผงควบคุมและคู่มือสำหรับครูผู้สอนเฉพาะสิทธิ์ผู้สอน, การบันทึกคะแนนและประวัติการเรียนฝั่ง Backend (ย้ายการตรวจเฉลยขึ้น Server) และ Teacher Analytics Dashboard สำหรับเก็บข้อมูลวิจัยในชั้นเรียน
+แผนพัฒนาต่อเนื่องตามเอกสาร [`DEVELOPMENT_PLAN.md`](./DEVELOPMENT_PLAN.md) (ยืนยันมติเจ้าของงาน 2026-12-19):
+- **`v2.7.1` – `v2.7.2` (โฟกัสปัจจุบัน — Visual Slides ครบ 17 สัปดาห์ & UX Polish)** — ขยายไดอะแกรม SVG ครบทั้ง 17 สัปดาห์ (`20+` ภาพ) ปรับสไลด์ตัวหนังสือล้วนทุกหน่วยให้ครบเกณฑ์ **>= 90% แยก 3 หมวด (สไลด์ / Study / แล็บ)** พร้อม Continue Learning, Focus Mode และ Diagram Lightbox
+- **`v3.0.0` (Phase 2 — Backend, Login & Assessment)** — ระบบล็อกอิน (Login/SSO), **ฐานข้อมูลจริงฝั่ง Backend** สำหรับเก็บคะแนน **Pre-test / Post-test**, และโหมดสอบปลายภาคสัปดาห์ที่ 18 (`w18` — เริ่มเมื่อสไลด์และห้องแล็บเสร็จ > 89%)
+- **`v3.0.0+` (เฟสหลัง — Teacher Panel & CAR Research)** — แผงควบคุมและคู่มือสำหรับครูผู้สอน การแยกสิทธิ์ การยินยอมเก็บข้อมูล (Consent) และ Teacher Analytics Dashboard สำหรับงานวิจัยในชั้นเรียน (CAR)
+
+---
+
+## [v2.7.0] — 2026-12-19
+- **Patch Note ฉบับเต็ม:** [`PATCH_NOTES/v2.7.0.md`](./PATCH_NOTES/v2.7.0.md)
+- **Tag / Branch:** `v2.7.0` / `v2.7.0-visual-slides-pilot` (และรวมเข้า `main`)
+
+### สรุปการเปลี่ยนแปลงสำคัญ (Visual Slide Engine + 3-Week Pilot `w03`, `w06`, `w11` + Compact Header)
+- **สร้าง Visual Slide Engine 5 รูปแบบ + Split View + Progress Bar (`unit-workspace.js`, `app.css`):** รองรับ `keyStats`, `visualCards`, `compare`, `steps`, `cliExample` และ `layout: 'split'` ที่ปรับเรียงอัตโนมัติบนมือถือ `390px` และคมชัดทั้ง Light/Dark Mode
+- **ขยายคลังไดอะแกรม SVG จาก 9 → 12 ภาพ (`diagrams.js`):** เพิ่ม `p2p-vs-client-server` (`w03`), `network-devices-wifi` (`w06`) และ `vm-network-modes` (`w11`) พร้อมฝังในทั้งหน้าสไลด์และใบเนื้อหา Study
+- **ต้นแบบ 3 สัปดาห์ครบ 100% (`w03`, `w06`, `w11` = 19/19 สไลด์):** เปลี่ยนสไลด์ข้อความล้วนเป็นสไลด์เชิงภาพครบทุกหน้า + ปรับกระชับส่วนหัวห้องเรียน (`.unit-switcher`, `.workspace-header`)
+- **Playwright E2E & Regression (`npm test`):** ขยาย Test 15 ตรวจครบ 12 ไดอะแกรม SVG + เพิ่ม Test 19 ตรวจ Visual Slide Engine ผ่าน **`28/28 PASS`**
 
 ---
 
