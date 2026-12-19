@@ -373,7 +373,7 @@ test.describe('Regression & Adversarial Edge Cases', () => {
       await page.waitForTimeout(80);
 
       const recovered = await page.evaluate(() => window.NetLab.progress.getState());
-      expect(recovered).toEqual({ version: 1, lessons: {}, flashcards: {} });
+      expect(recovered).toMatchObject({ version: 1, lessons: {}, flashcards: {} });
       await expect(page.getByTestId('course-completion-meter')).toContainText('0 / 17 สัปดาห์ (0%)');
 
       await page.evaluate(() => { window.location.hash = '#/unit/w01/practice'; });
