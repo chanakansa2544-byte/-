@@ -305,9 +305,16 @@ test.describe('21900-1005 E-Learning Demo v2.0 Acceptance Suite', () => {
     expect(roadmapText).toMatch(/\b1\s+สัปดาห์/);
     expect(roadmapText).toMatch(/\b17\s+สัปดาห์/);
 
+    // Verify internal Demo Guide & Teacher Guide are NOT exposed in student Topbar / Drawer
+    await expect(page.locator('.topbar-nav')).not.toContainText(/สรุปเดโม|คู่มือครู/);
+    await expect(page.locator('.topbar-nav')).toContainText('ความก้าวหน้า');
+
+    // Backward-compatible redirect: #/demo-guide -> #/home
     await gotoHash(page, '#/demo-guide');
-    await expect(page.getByTestId('demo-guide-view')).toBeVisible();
-    await assertNoHorizontalOverflow(page, 'Desktop #/demo-guide');
+    await expect(page).toHaveURL(/#\/home$/);
+    await expect(page.locator('#home-root')).toBeVisible();
+    await expect(page.getByTestId('demo-guide-view')).toHaveCount(0);
+    await assertNoHorizontalOverflow(page, 'Desktop #/demo-guide redirect -> #/home');
 
     for (const unitId of DEMO_UNITS) {
       for (const mode of PILLAR_MODES) {
@@ -321,9 +328,14 @@ test.describe('21900-1005 E-Learning Demo v2.0 Acceptance Suite', () => {
     await expect(page.getByTestId('glossary-view')).toBeVisible();
     await assertNoHorizontalOverflow(page, 'Desktop #/glossary');
 
+    await gotoHash(page, '#/progress');
+    await expect(page.getByTestId('progress-panel')).toBeVisible();
+    await assertNoHorizontalOverflow(page, 'Desktop #/progress');
+
+    // Backward-compatible redirect: #/teacher-guide -> #/progress
     await gotoHash(page, '#/teacher-guide');
-    await expect(page.getByTestId('teacher-guide-panel')).toBeVisible();
-    await assertNoHorizontalOverflow(page, 'Desktop #/teacher-guide');
+    await expect(page).toHaveURL(/#\/progress$/);
+    await expect(page.getByTestId('progress-panel')).toBeVisible();
 
     // Planned unit & unknown route fallbacks
     await gotoHash(page, '#/unit/w18/lab');
@@ -338,7 +350,7 @@ test.describe('21900-1005 E-Learning Demo v2.0 Acceptance Suite', () => {
 
     // Tablet 1024x768 unified compact breakpoint pass
     await page.setViewportSize({ width: 1024, height: 768 });
-    for (const hash of ['#/home', '#/roadmap', '#/demo-guide', '#/glossary', '#/teacher-guide', '#/unit/w04/slides', '#/unit/w01/practice']) {
+    for (const hash of ['#/home', '#/roadmap', '#/glossary', '#/progress', '#/unit/w04/slides', '#/unit/w01/practice']) {
       await gotoHash(page, hash);
       await assertNoHorizontalOverflow(page, `Tablet 1024x768 ${hash}`);
     }
@@ -370,16 +382,13 @@ test.describe('21900-1005 E-Learning Demo v2.0 Acceptance Suite', () => {
     await gotoHash(page, '#/roadmap');
     await assertNoHorizontalOverflow(page, 'Mobile #/roadmap');
 
-    await gotoHash(page, '#/demo-guide');
-    await assertNoHorizontalOverflow(page, 'Mobile #/demo-guide');
-
     await gotoHash(page, '#/glossary');
     await expect(page.getByTestId('glossary-view')).toBeVisible();
     await assertNoHorizontalOverflow(page, 'Mobile #/glossary');
 
-    await gotoHash(page, '#/teacher-guide');
-    await expect(page.getByTestId('teacher-guide-panel')).toBeVisible();
-    await assertNoHorizontalOverflow(page, 'Mobile #/teacher-guide');
+    await gotoHash(page, '#/progress');
+    await expect(page.getByTestId('progress-panel')).toBeVisible();
+    await assertNoHorizontalOverflow(page, 'Mobile #/progress');
 
     for (const unitId of DEMO_UNITS) {
       for (const mode of PILLAR_MODES) {
@@ -912,7 +921,7 @@ test.describe('21900-1005 E-Learning Demo v2.0 Acceptance Suite', () => {
     assertCleanGuards(errors, 'Units 5-6 interactive labs');
   });
 
-  test('13. v2.6.0 Theme & Viewport Matrix: Practice routes (w01-w17), Glossary, Teacher Guide in Light & Dark modes, zero backend/login calls', async ({
+  test('13. v2.6.1 Theme & Viewport Matrix: Practice routes (w01-w17), Glossary, Progress in Light & Dark modes, zero backend/login calls', async ({
     page,
   }) => {
     test.setTimeout(90_000);
@@ -931,7 +940,7 @@ test.describe('21900-1005 E-Learning Demo v2.0 Acceptance Suite', () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await gotoHash(page, '#/home');
 
-    // Light & Dark passes on #/glossary, #/teacher-guide across 1440x900, 1024x768, 390x844
+    // Light & Dark passes on #/glossary, #/progress across 1440x900, 1024x768, 390x844
     // plus all 17 practice routes in Dark mode on Desktop and Mobile
     for (const theme of ['light', 'dark']) {
       await page.evaluate((t) => {
@@ -948,9 +957,9 @@ test.describe('21900-1005 E-Learning Demo v2.0 Acceptance Suite', () => {
         await expect(page.getByTestId('glossary-view')).toBeVisible();
         await assertNoHorizontalOverflow(page, `${vp.label} (${theme}) #/glossary`);
 
-        await gotoHash(page, '#/teacher-guide');
-        await expect(page.getByTestId('teacher-guide-panel')).toBeVisible();
-        await assertNoHorizontalOverflow(page, `${vp.label} (${theme}) #/teacher-guide`);
+        await gotoHash(page, '#/progress');
+        await expect(page.getByTestId('progress-panel')).toBeVisible();
+        await assertNoHorizontalOverflow(page, `${vp.label} (${theme}) #/progress`);
       }
 
       for (const vp of [
@@ -1221,67 +1230,43 @@ test.describe('21900-1005 E-Learning Demo v2.0 Acceptance Suite', () => {
     assertCleanGuards(errors, 'R3 Topbar Global Search');
   });
 
-  test('18. R4 Teacher Guide & Locked Control Panel: default lock, wrong PIN, PIN 21900 unlock, overrides/bulk, lock btn, Ctrl+Alt+Shift+D, reload auto-lock', async ({
+  test('18. R4 Student Progress View (#/progress): clean 17-week summary only, zero teacher controls/manuals, live local progress & reload persistence', async ({
     page,
   }) => {
     const errors = attachGuards(page);
     await page.setViewportSize({ width: 1440, height: 900 });
-    await gotoHash(page, '#/teacher-guide');
+    await gotoHash(page, '#/progress');
 
-    await expect(page.getByTestId('teacher-guide-panel')).toBeVisible();
+    const panel = page.getByTestId('progress-panel');
+    await expect(panel).toBeVisible();
     await expect(page.getByTestId('local-only-notice')).toBeVisible();
-    await expect(page.getByTestId('teacher-progress-table').locator('tbody tr')).toHaveCount(17);
+    await expect(page.getByTestId('progress-table').locator('tbody tr')).toHaveCount(17);
 
-    // Locked by default
-    await expect(page.getByTestId('teacher-panel-locked')).toBeVisible();
+    // Must NOT expose teacher control panel, PIN unlock, or teacher usage manual on student-facing view
+    await expect(page.getByTestId('teacher-panel-locked')).toHaveCount(0);
     await expect(page.getByTestId('teacher-panel-unlocked')).toHaveCount(0);
+    await expect(page.getByTestId('teacher-unlock-btn')).toHaveCount(0);
+    await expect(panel).not.toContainText(/แผงควบคุมสำหรับครูผู้สอน|คู่มือการใช้งานสื่อการสอนสำหรับครูผู้สอน|ปลดล็อกด้วยรหัสผ่านผู้สอน/);
 
-    // Wrong PIN error
-    await page.getByTestId('teacher-unlock-btn').click();
-    await expect(page.getByTestId('teacher-pin-form')).toBeVisible();
-    await page.getByTestId('teacher-pin-input').fill('99999');
-    await page.getByTestId('teacher-pin-submit').click();
-    await expect(page.getByTestId('teacher-pin-error')).toContainText('รหัสผ่านผู้สอนไม่ถูกต้อง');
-    await expect(page.getByTestId('teacher-panel-locked')).toBeVisible();
-
-    // Correct PIN 21900 unlocks
-    await page.getByTestId('teacher-pin-input').fill('21900');
-    await page.getByTestId('teacher-pin-submit').click();
-    await expect(page.getByTestId('teacher-panel-unlocked')).toBeVisible();
-
-    // Per-week manual override on w02
-    const overrideDisclosure = page.getByTestId('teacher-panel-unlocked').locator('details.objectives-disclosure summary');
-    await overrideDisclosure.click();
-    await page.locator('[data-teacher-override="w02"]').selectOption('true');
-    await expect(page.getByTestId('teacher-progress-row-w02')).toContainText('✓ เรียนแล้ว');
-
-    // Bulk mark all 17 weeks complete
-    await page.getByTestId('teacher-mark-all-btn').click();
-    await expect(page.getByTestId('course-completion-meter')).toContainText('17 / 17 สัปดาห์ (100%)');
-
-    // Lock immediately via button
-    await page.getByTestId('teacher-lock-btn').click();
-    await expect(page.getByTestId('teacher-panel-locked')).toBeVisible();
-    await expect(page.getByTestId('teacher-panel-unlocked')).toHaveCount(0);
-
-    // Unlock via Ctrl+Alt+Shift+D and verify auto-lock on page reload
-    await page.keyboard.press('Control+Alt+Shift+D');
-    await expect(page.getByTestId('teacher-panel-unlocked')).toBeVisible();
+    // Complete slides + study for w01 and verify progress updates & persists across reload
+    await gotoHash(page, '#/unit/w01/slides');
+    await gotoHash(page, '#/unit/w01/study');
+    await gotoHash(page, '#/progress');
+    await expect(page.getByTestId('progress-row-w01')).toContainText('อ่านแล้ว');
+    await expect(page.getByTestId('progress-row-w01')).toContainText('✓ เรียนแล้ว');
+    await expect(page.getByTestId('course-completion-meter')).toContainText('1 / 17 สัปดาห์');
 
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(100);
-    await expect(page.getByTestId('teacher-panel-locked')).toBeVisible();
-    await expect(page.getByTestId('teacher-panel-unlocked')).toHaveCount(0);
+    await expect(page.getByTestId('progress-row-w01')).toContainText('✓ เรียนแล้ว');
 
-    // Clean up test progress via PIN unlock -> reset all -> lock
-    await page.getByTestId('teacher-unlock-btn').click();
-    await page.getByTestId('teacher-pin-input').fill('21900');
-    await page.getByTestId('teacher-pin-submit').click();
-    await page.getByTestId('teacher-reset-all-btn').click();
+    // Clean up local test progress
+    await page.evaluate(() => {
+      window.localStorage.removeItem('netlab-progress-v1');
+    });
+    await page.reload({ waitUntil: 'domcontentloaded' });
     await expect(page.getByTestId('course-completion-meter')).toContainText('0 / 17 สัปดาห์ (0%)');
-    await page.getByTestId('teacher-lock-btn').click();
-    await expect(page.getByTestId('teacher-panel-locked')).toBeVisible();
 
-    assertCleanGuards(errors, 'R4 Teacher Guide & Control Panel');
+    assertCleanGuards(errors, 'R4 Student Progress View');
   });
 });

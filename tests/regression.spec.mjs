@@ -369,7 +369,7 @@ test.describe('Regression & Adversarial Edge Cases', () => {
       }, bad);
 
       await page.reload({ waitUntil: 'domcontentloaded' });
-      await page.evaluate(() => { window.location.hash = '#/teacher-guide'; });
+      await page.evaluate(() => { window.location.hash = '#/progress'; });
       await page.waitForTimeout(80);
 
       const recovered = await page.evaluate(() => window.NetLab.progress.getState());
@@ -385,50 +385,52 @@ test.describe('Regression & Adversarial Edge Cases', () => {
     expect(pageErrors).toEqual([]);
   });
 
-  test('R8. Projector safety on Locked Teacher Panel and re-lock synchronization with security guard', async ({ page }) => {
+  test('R8. Student-facing UI hides Demo Guide & Teacher Controls/Manuals and redirects legacy hashes cleanly', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto(`${baseUrl}/index.html#/teacher-guide`, { waitUntil: 'domcontentloaded' });
+    await page.goto(`${baseUrl}/index.html#/progress`, { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(120);
 
-    const lockedPanel = page.getByTestId('teacher-panel-locked');
-    await expect(lockedPanel).toBeVisible();
-    await expect(page.getByTestId('teacher-panel-unlocked')).toHaveCount(0);
+    const panel = page.getByTestId('progress-panel');
+    await expect(panel).toBeVisible();
 
-    // Locked DOM must NEVER expose Ctrl+Alt+Shift+D, PIN 21900, or student-clickable reset/override controls
-    const lockedCheck = await lockedPanel.evaluate((el) => ({
+    // Student-facing progress page must never render teacher control panel, PIN, shortcut, or teacher manual
+    const pageCheck = await panel.evaluate((el) => ({
       text: el.textContent || '',
       html: el.innerHTML || '',
     }));
-    expect(lockedCheck.text).not.toMatch(/Ctrl\+Alt\+Shift\+D/i);
-    expect(lockedCheck.html).not.toMatch(/Ctrl\+Alt\+Shift\+D/i);
-    expect(lockedCheck.text).not.toContain('21900');
-    expect(lockedCheck.html).not.toContain('21900');
+    expect(pageCheck.text).not.toMatch(/Ctrl\+Alt\+Shift\+D/i);
+    expect(pageCheck.text).not.toContain('แผงควบคุมสำหรับครูผู้สอน');
+    expect(pageCheck.text).not.toContain('คู่มือการใช้งานสื่อการสอนสำหรับครูผู้สอน');
+    expect(pageCheck.text).not.toContain('ปลดล็อกด้วยรหัสผ่านผู้สอน');
 
+    await expect(page.getByTestId('teacher-panel-locked')).toHaveCount(0);
+    await expect(page.getByTestId('teacher-panel-unlocked')).toHaveCount(0);
     await expect(page.getByTestId('teacher-mark-all-btn')).toHaveCount(0);
-    await expect(page.getByTestId('teacher-reset-checklists-btn')).toHaveCount(0);
-    await expect(page.getByTestId('teacher-reset-flashcards-btn')).toHaveCount(0);
     await expect(page.getByTestId('teacher-reset-all-btn')).toHaveCount(0);
     await expect(page.locator('[data-teacher-override]')).toHaveCount(0);
 
-    // Unlock via Ctrl+Alt+Shift+D, then re-lock via teacher-lock-btn
-    await page.keyboard.press('Control+Alt+Shift+D');
-    await expect(page.getByTestId('teacher-panel-unlocked')).toBeVisible();
-    expect(await page.evaluate(() => window.NetLab.security.isProtected())).toBe(false);
+    // Topbar & Footer must not link to #/demo-guide or #/teacher-guide
+    await expect(page.locator('a[href="#/demo-guide"]')).toHaveCount(0);
+    await expect(page.locator('a[href="#/teacher-guide"]')).toHaveCount(0);
 
-    await page.getByTestId('teacher-lock-btn').click();
-    await expect(page.getByTestId('teacher-panel-locked')).toBeVisible();
-    await expect(page.getByTestId('teacher-panel-unlocked')).toHaveCount(0);
-    expect(await page.evaluate(() => window.NetLab.teacherAuth.isUnlocked())).toBe(false);
-    expect(await page.evaluate(() => window.NetLab.security.isProtected())).toBe(true);
+    // Legacy hashes redirect cleanly
+    await page.evaluate(() => { window.location.hash = '#/demo-guide'; });
+    await page.waitForTimeout(80);
+    expect(page.url()).toMatch(/#\/home$/);
+
+    await page.evaluate(() => { window.location.hash = '#/teacher-guide'; });
+    await page.waitForTimeout(80);
+    expect(page.url()).toMatch(/#\/progress$/);
+    await expect(page.getByTestId('progress-panel')).toBeVisible();
   });
 
-  test('R9. Repeated navigation across #/glossary <-> #/teacher-guide <-> #/unit/w01/practice does not stack listeners', async ({ page }) => {
+  test('R9. Repeated navigation across #/glossary <-> #/progress <-> #/unit/w01/practice does not stack listeners', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(`${baseUrl}/index.html#/glossary`, { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(100);
 
     for (let i = 0; i < 4; i++) {
-      for (const hash of ['#/teacher-guide', '#/unit/w01/practice', '#/glossary']) {
+      for (const hash of ['#/progress', '#/unit/w01/practice', '#/glossary']) {
         await page.evaluate((h) => { window.location.hash = h; }, hash);
         await page.waitForTimeout(40);
       }
@@ -441,40 +443,11 @@ test.describe('Regression & Adversarial Edge Cases', () => {
     await expect(card).toHaveAttribute('aria-pressed', 'true');
     await expect(card).toHaveClass(/is-flipped/);
 
-    // 2. Teacher Guide handles single netlab:teacher-toggle & single pin-form toggle without duplicate renders
-    await page.evaluate(() => { window.location.hash = '#/teacher-guide'; });
+    // 2. Progress view renders cleanly with 17 rows after repeated revisits
+    await page.evaluate(() => { window.location.hash = '#/progress'; });
     await page.waitForTimeout(60);
-
-    await page.evaluate(() => {
-      window.__toggleEvents = 0;
-      window.__tgRenders = 0;
-      window.addEventListener('netlab:teacher-toggle', () => { window.__toggleEvents++; });
-      const main = document.getElementById('app-main');
-      window.__tgObs = new MutationObserver(() => {
-        if (document.getElementById('teacher-guide-root')) window.__tgRenders++;
-      });
-      window.__tgObs.observe(main, { childList: true });
-    });
-
-    await page.keyboard.press('Control+Alt+Shift+D');
-    await page.waitForTimeout(50);
-    const unlockedMetrics = await page.evaluate(() => ({
-      events: window.__toggleEvents,
-      renders: window.__tgRenders,
-      unlocked: window.NetLab.teacherAuth.isUnlocked(),
-    }));
-    expect(unlockedMetrics.unlocked).toBe(true);
-    expect(unlockedMetrics.events).toBe(1);
-    expect(unlockedMetrics.renders).toBe(1);
-
-    await page.getByTestId('teacher-lock-btn').click();
-    await page.waitForTimeout(50);
-    await page.getByTestId('teacher-unlock-btn').click();
-    await expect(page.getByTestId('teacher-pin-form')).toBeVisible();
-
-    await page.evaluate(() => {
-      if (window.__tgObs) window.__tgObs.disconnect();
-    });
+    await expect(page.getByTestId('progress-panel')).toBeVisible();
+    await expect(page.getByTestId('progress-table').locator('tbody tr')).toHaveCount(17);
 
     // 3. Practice view single checklist click updates cleanly
     await page.evaluate(() => { window.location.hash = '#/unit/w01/practice'; });

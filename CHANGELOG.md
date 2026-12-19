@@ -8,7 +8,20 @@
 ## [Unreleased / Planned Roadmap]
 
 แผนพัฒนาต่อเนื่องตามเอกสาร [`DEVELOPMENT_PLAN.md`](./DEVELOPMENT_PLAN.md):
-- **`v3.0.0`** — ระบบผู้เรียน (Login/SSO), โหมดสอบปลายภาค (`w18`), การบันทึกคะแนนและประวัติการเรียนฝั่ง Backend (ย้ายการตรวจเฉลยขึ้น Server) และ Teacher Analytics Dashboard สำหรับเก็บข้อมูลวิจัยในชั้นเรียน
+- **`v2.7.0` (Phase B)** — ระบบแบบทดสอบก่อนเรียน/หลังเรียน (Pre-test / Post-test), โหมดสอบปลายภาคสัปดาห์ที่ 18 (`w18`) และแบบประเมินความพึงพอใจ 5 ระดับ
+- **`v3.0.0` (Phase C / เฟส 2)** — ระบบผู้เรียน (Login/SSO), แผงควบคุมและคู่มือสำหรับครูผู้สอนเฉพาะสิทธิ์ผู้สอน, การบันทึกคะแนนและประวัติการเรียนฝั่ง Backend (ย้ายการตรวจเฉลยขึ้น Server) และ Teacher Analytics Dashboard สำหรับเก็บข้อมูลวิจัยในชั้นเรียน
+
+---
+
+## [v2.6.1] — 2026-12-19
+- **Patch Note ฉบับเต็ม:** [`PATCH_NOTES/v2.6.1.md`](./PATCH_NOTES/v2.6.1.md)
+- **Tag / Branch:** `v2.6.1` / `v2.6.1-student-ui-cleanup` (และรวมเข้า `main`)
+
+### สรุปการเปลี่ยนแปลงสำคัญ (Student-Facing UI Cleanup & Phase 2 Teacher Panel Deferral)
+- **นำหน้า "สรุปเดโม" (`#/demo-guide`) ออกจากเว็บจริง:** ลบออกจาก Topbar, Mobile Drawer, Footer, หน้าหลัก, หน้าแผน 17 สัปดาห์ และ Modal แผนเฟส 2 พร้อม Redirect `#/demo-guide` → `#/home`
+- **ปรับหน้า "คู่มือครู & สถานะ" → "ความก้าวหน้า" (`#/progress`):** แสดงเฉพาะสรุปความก้าวหน้าการเรียนบนเครื่องนี้ (แถบความคืบหน้า, Flashcards, ตาราง 17 สัปดาห์ 7 คอลัมน์) โดยสร้าง `assets/js/views/progress-view.js` แทน `teacher-guide-view.js` และ Redirect `#/teacher-guide` → `#/progress`
+- **ย้ายแผงควบคุมครูผู้สอนและคู่มือการสอนครูไปเก็บไว้ในแผนเฟส 2 (`v3.0.0`):** นำปุ่มปลดล็อกครู ฟอร์ม PIN และการ์ดคู่มือครูออกจากหน้าเว็บฝั่งผู้เรียน และระบุไว้ในแผนเฟส 2 ของ `course-data.js` และ `DEVELOPMENT_PLAN.md`
+- **อัปเดต Playwright Test Suite & Dual Independent QA:** ผ่าน `27/27 PASS` และ `32/32` JS syntax
 
 ---
 

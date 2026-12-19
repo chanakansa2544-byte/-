@@ -415,10 +415,6 @@
         closeFutureModal();
         return;
       }
-
-      if (target.closest('#future-modal-guide-link')) {
-        closeFutureModal();
-      }
     });
 
     document.addEventListener('keydown', function (evt) {
@@ -582,8 +578,8 @@
       icon('flask', 'nl-icon-sm') + '<span>เริ่มเรียนทันที (' + esc(firstLiveLabel) + ')</span>' + icon('arrow-right', 'nl-icon-sm') + '</a>' +
       '          <a href="#/glossary" class="btn btn-secondary">' +
       icon('book', 'nl-icon-sm') + '<span>คลังคำศัพท์ &amp; Flashcards</span></a>' +
-      '          <a href="#/teacher-guide" class="btn btn-ghost">' +
-      icon('users', 'nl-icon-sm') + '<span>คู่มือครู &amp; สถานะ</span></a>' +
+      '          <a href="#/progress" class="btn btn-ghost">' +
+      icon('award', 'nl-icon-sm') + '<span>ความก้าวหน้าของฉัน</span></a>' +
       '        </div>' +
       '        <div class="local-notice-banner" style="margin-top: 14px;" data-testid="home-local-notice">' +
       icon('info', 'nl-icon-sm') +
@@ -629,7 +625,7 @@
       '          <strong class="course-strip-title">ภาพรวมหลักสูตรครบ 6 หน่วยการเรียนรู้ (17 สัปดาห์ • 72 ชม.)</strong>' +
       '          <span class="course-strip-note">จุดสีเขียว = มีบทเรียนพร้อมทดลองใช้งานจริงแล้ว</span>' +
       '        </div>' +
-      '        <a href="#/demo-guide" class="btn btn-ghost btn-sm">' + icon('info', 'nl-icon-sm') + '<span>สรุปเทียบแผนกับเดโม</span></a>' +
+      '        <a href="#/roadmap" class="btn btn-ghost btn-sm">' + icon('layers', 'nl-icon-sm') + '<span>ดูแผนครบ 17 สัปดาห์</span></a>' +
       '      </div>' +
       '      <div class="unit-mini-row">' + unitOverviewHtml + '</div>' +
       '    </div>' +
@@ -808,7 +804,7 @@
       '        <strong>สัปดาห์ที่ 18: การสอบปลายภาคและการประเมินสมรรถนะรายวิชา</strong>' +
       '        <p style="font-size: var(--text-sm); color: var(--ink-muted); margin-top: 4px;">ทฤษฎี 1 ชั่วโมง + ปฏิบัติ 3 ชั่วโมง ประเมินผลรวมหน่วยที่ 1 ถึง 6 (ยังไม่เปิดโหมดสอบในเวอร์ชันนี้ — เตรียมเชื่อมพร้อมระบบล็อกอินและคลังคะแนนในเฟส 2)</p>' +
       '      </div>' +
-      '      <a href="#/demo-guide" class="btn btn-secondary btn-sm">ดูสรุปความก้าวหน้าล่าสุด v2.6.0</a>' +
+      '      <a href="#/progress" class="btn btn-secondary btn-sm">ดูความก้าวหน้าการเรียนของฉัน</a>' +
       '    </div>' +
       '  </section>' +
       '</div>';
@@ -867,102 +863,7 @@
   }
 
   /* ========================================================================
-     View 3: #/demo-guide — What Demo v2.0 Implemented vs Full Plan
-     ======================================================================== */
-  function renderDemoGuideView(container) {
-    var meta = NetLab.COURSE_META;
-    document.title = 'สรุปเวอร์ชัน v2.6.0 | ' + meta.code + ' ' + meta.titleTh;
-
-    container.innerHTML =
-      '<div class="container" data-testid="demo-guide-view">' +
-      '  <section class="page-header-card">' +
-      '    <span class="badge badge-demo">สรุปวิวัฒนาการระบบเทียบแผนพัฒนาครบ 17 สัปดาห์ (ระยะ A)</span>' +
-      '    <h1 class="page-title" style="margin-top: 10px;">ความก้าวหน้าจาก v1.0.0 สู่แพลตฟอร์มอีเลิร์นนิงระยะ A (v2.6.0)</h1>' +
-      '    <p class="section-subtitle">ตารางด้านล่างสรุปผลต่อยอดจากเว็บไซต์เดิม (v1.0.0) จนถึงเวอร์ชันปัจจุบัน (v2.6.0) ที่ครบ 17 สัปดาห์ พร้อมคู่มือปฏิบัติการจริง ไดอะแกรม SVG คลังคำศัพท์ และสถานะเฉพาะเครื่อง และส่วนที่วางแผนไว้ในเฟส 2 (v3.0.0)</p>' +
-      '  </section>' +
-
-      '  <section class="card">' +
-      '    <h2 class="section-title" style="margin-bottom: 16px;">ตารางเปรียบเทียบ v1.0.0 เดิม • v2.6.0 ปัจจุบัน • แผนเฟส 2</h2>' +
-      '    <div class="table-scroll">' +
-      '      <table class="data-table">' +
-      '        <thead>' +
-      '          <tr>' +
-      '            <th>องค์ประกอบในแผนพัฒนา</th>' +
-      '            <th>เว็บไซต์เดิม (v1.0.0)</th>' +
-      '            <th>สิ่งที่พัฒนาจริงถึงปัจจุบัน (v2.6.0)</th>' +
-      '            <th>แผนพัฒนาต่อในเฟส 2 (v3.0.0)</th>' +
-      '          </tr>' +
-      '        </thead>' +
-      '        <tbody>' +
-      '          <tr>' +
-      '            <td><strong>โครงสร้างเว็บอีเลิร์นนิงและ UI/UX</strong></td>' +
-      '            <td>พอร์ทัลรวม 4 แล็บ (Theme ไม่เท่ากันทุกหน้า และบางตารางล้นบนมือถือ)</td>' +
-      '            <td>ระบบสี Crisp Academic Studio (สว่าง/มืดคมชัด 4 ระดับ), Topbar Global Search, Smart Unit Switcher, เมนูมือถือ ไร้การล้นกรอบ</td>' +
-      '            <td>ปรับแต่ง Dashboard แยกบทบาทผู้เรียนกับครูผู้สอน</td>' +
-      '          </tr>' +
-      '          <tr>' +
-      '            <td><strong>ความครอบคลุม 17 สัปดาห์ (6 หน่วย) &amp; เสาปฏิบัติการ</strong></td>' +
-      '            <td>มีเฉพาะสัปดาห์ 8, 9-10, 13, 15</td>' +
-      '            <td><strong>ครบ 100% ทั้ง 17 สัปดาห์ (w01–w17)</strong> มีห้องแล็บโต้ตอบ + เสาเสริม <strong>คู่มือปฏิบัติการ &amp; Rubric</strong> พร้อม Checklist ครบทุกสัปดาห์</td>' +
-      '            <td>เชื่อมโหมดสอบปลายภาค (สัปดาห์ที่ 18) และชุด Pre/Post-test เฉพาะกิจ</td>' +
-      '          </tr>' +
-      '          <tr>' +
-      '            <td><strong>สไลด์ ไดอะแกรม SVG คลังคำศัพท์ และใบงาน</strong></td>' +
-      '            <td>ยังไม่มี</td>' +
-      '            <td>มีครบทั้ง <strong>17 สัปดาห์</strong> เสริมไดอะแกรม SVG 9 ภาพ, <strong>คลังคำศัพท์ &amp; Flashcards 48 คำ</strong>, และใบงานตรวจคะแนนพร้อมเฉลยทันที</td>' +
-      '            <td>บันทึกเวลาการอ่านและคะแนนรายสัปดาห์ลงฐานข้อมูลอัตโนมัติ</td>' +
-      '          </tr>' +
-      '          <tr>' +
-      '            <td><strong>ความปลอดภัยในห้องเรียน &amp; หน้าคู่มือครู</strong></td>' +
-      '            <td>ไม่มี</td>' +
-      '            <td>บล็อก F12 / Ctrl+Shift+I / คลิกขวา Inspect คืนค่าคะแนนอัตโนมัติ + หน้า <strong>คู่มือครู &amp; สถานะเฉพาะเครื่อง</strong> พร้อมแผงควบคุมแบบล็อกป้องกันหน้าจอโปรเจกเตอร์</td>' +
-      '            <td>ย้ายเฉลยและการตรวจคะแนนไปประมวลผลบน Backend เพื่อป้องกัน 100%</td>' +
-      '          </tr>' +
-      '          <tr>' +
-      '            <td><strong>ระบบล็อกอินและการเก็บข้อมูล (R3/R5)</strong></td>' +
-      '            <td>ไม่มี</td>' +
-      '            <td><strong>เก็บสถานะเฉพาะเครื่อง (Local-Only)</strong> โดยไม่ติดกำแพง Login เพื่อให้ใช้งานในห้องเรียนได้ทันที</td>' +
-      '            <td>v3.0.0: Login/SSO ผู้เรียน, โปรไฟล์, เก็บคะแนนและแดชบอร์ดวิจัยในชั้นเรียน (CAR)</td>' +
-      '          </tr>' +
-      '        </tbody>' +
-      '      </table>' +
-      '    </div>' +
-      '  </section>' +
-
-      '  <section class="page-section">' +
-      '    <div class="lab-grid-2">' +
-      '      <article class="card">' +
-      '        <span class="badge badge-demo">ครบทั้ง 6 หน่วยการเรียนรู้</span>' +
-      '        <h2 style="margin-top: 10px; font-size: var(--text-xl);">ทางเข้าด่วนเริ่มต้นแต่ละหน่วย (v2.6.0)</h2>' +
-      '        <div style="display: grid; gap: 10px; margin-top: 14px;">' +
-      '          <a href="#/unit/w01/lab" class="btn btn-primary btn-wrap">หน่วยที่ 1 (ส.1–3): พื้นฐานสื่อสาร, PAN–WAN, P2P/Client-Server</a>' +
-      '          <a href="#/unit/w04/lab" class="btn btn-secondary btn-wrap">หน่วยที่ 2 (ส.4–6): OSI 7 Layers, เข้าหัวสาย T568A/B, อุปกรณ์ &amp; AP</a>' +
-      '          <a href="#/unit/w07/lab" class="btn btn-secondary btn-wrap">หน่วยที่ 3 (ส.7–10): TCP/IP, Binary &amp; Subnet, IPv6 &amp; CLI, Tickets</a>' +
-      '          <a href="#/unit/w11/lab" class="btn btn-secondary btn-wrap">หน่วยที่ 4 (ส.11–13): NOS &amp; VM, chmod &amp; NTFS, DHCP &amp; DNS</a>' +
-      '          <a href="#/unit/w14/lab" class="btn btn-secondary btn-wrap">หน่วยที่ 5 (ส.14–15): SOHO &amp; Packet Tracer, Firewall &amp; Phishing</a>' +
-      '          <a href="#/unit/w16/lab" class="btn btn-secondary btn-wrap">หน่วยที่ 6 (ส.16–17): Search &amp; Cloud 3-2-1, พ.ร.บ.คอมฯ &amp; จรรยาบรรณ</a>' +
-      '        </div>' +
-      '      </article>' +
-      '      <article class="card">' +
-      '        <span class="badge badge-planned">การเก็บรักษาโค้ดเดิมและการแยกเวอร์ชัน (R5)</span>' +
-      '        <h2 style="margin-top: 10px; font-size: var(--text-xl);">สายเวอร์ชันบน GitHub</h2>' +
-      '        <p style="color: var(--ink-muted); font-size: var(--text-sm); margin-top: 10px;">' +
-      '          แยกเก็บครบทุกช่วงตั้งแต่ <code>v1.0.0-original</code> (ใน <code>archive/v1.0-original/</code>), <code>v2.0.0-demo</code>, <code>v2.1.0-demo</code> (UX/Dark Mode), <code>v2.2.0-demo</code> (กัน F12), <code>v2.3.0</code> (หน่วย 1–2), <code>v2.4.0</code> (หน่วย 3–4), <code>v2.5.0</code> (ครบ 17 สัปดาห์), จนถึง <code>v2.6.0</code> (ระยะ A: คู่มือปฏิบัติการ SVG คลังคำศัพท์ และสถานะเฉพาะเครื่อง) พร้อม Patch Notes ครบทุกเวอร์ชัน' +
-      '        </p>' +
-      '        <div style="margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px;">' +
-      '          <a href="#/roadmap" class="btn btn-ghost">กลับไปดูแผน 17 สัปดาห์</a>' +
-      '          <a href="#/glossary" class="btn btn-ghost">ไปที่คลังคำศัพท์</a>' +
-      '          <a href="#/teacher-guide" class="btn btn-ghost">ไปที่คู่มือครู &amp; สถานะ</a>' +
-      '          <a href="#/home" class="btn btn-ghost">กลับหน้าหลัก</a>' +
-      '        </div>' +
-      '      </article>' +
-      '    </div>' +
-      '  </section>' +
-      '</div>';
-  }
-
-  /* ========================================================================
-     View 4: Planned Unit / Invalid Route Fallback
+     View 3: Planned Unit / Invalid Route Fallback
      ======================================================================== */
   function renderPlannedFallback(container, unitId) {
     var weeks = NetLab.WEEKS || [];
@@ -1046,22 +947,27 @@
       } else {
         renderPlannedFallback(main, '');
       }
-    } else if (route === 'teacher-guide') {
-      updateActiveNav('teacher-guide');
-      if (typeof NetLab.renderTeacherGuideView === 'function') {
+    } else if (route === 'progress' || route === 'teacher-guide') {
+      if (route === 'teacher-guide') {
+        global.history.replaceState(null, '', '#/progress');
+      }
+      updateActiveNav('progress');
+      if (typeof NetLab.renderProgressView === 'function') {
         activeController = new AbortController();
-        var tgUnmount = NetLab.renderTeacherGuideView(main, {
+        var prUnmount = NetLab.renderProgressView(main, {
           signal: activeController.signal
         });
-        if (typeof tgUnmount === 'function') {
-          activeUnmount = tgUnmount;
+        if (typeof prUnmount === 'function') {
+          activeUnmount = prUnmount;
         }
       } else {
         renderPlannedFallback(main, '');
       }
     } else if (route === 'demo-guide') {
-      updateActiveNav('demo-guide');
-      renderDemoGuideView(main);
+      global.history.replaceState(null, '', '#/home');
+      updateActiveNav('home');
+      activeController = new AbortController();
+      renderHomeView(main, { signal: activeController.signal });
     } else if (route === 'unit') {
       updateActiveNav('unit');
       var unitId = parsed.parts[1] || '';
